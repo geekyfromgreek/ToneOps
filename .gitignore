@@ -1,0 +1,43 @@
+# Secrets, local docs & environment
+.env
+.env.*
+!.env.example
+ToneOps PRD.md
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local runtime artifacts & audio outputs
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.wav
+!frontend/public/samples/*.wav
+*.mp3
+*.ogg
+*.flac
+*.aac
+*.opus
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.next-verify/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

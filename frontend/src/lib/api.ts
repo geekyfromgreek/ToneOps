@@ -1,0 +1,131 @@
+import { SAMPLE_RUNS, SAMPLE_SCORECARD } from "./fixtures";
+import type {
+  BenchmarkRun,
+  CaseEvaluation,
+  CreateRunPayload,
+  HumanLabel,
+  ScorecardSummary,
+} from "./types";
+
+export interface ApiResult<T> {
+  data: T;
+  isSampleData: boolean;
+}
+
+const API_BASE = "/api/v1";
+
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`Request failed (${response.status})`);
+  }
+  return (await response.json()) as T;
+}
+
+export async function listRuns(useSampleOnly = true): Promise<ApiResult<BenchmarkRun[]>> {
+  if (useSampleOnly) {
+    return { data: structuredClone(SAMPLE_RUNS), isSampleData: true };
+  }
+  try {
+    const data = await fetchJson<BenchmarkRun[]>("/runs");
+    return { data, isSampleData: false };
+  } catch {
+    return { data: structuredClone(SAMPLE_RUNS), isSampleData: true };
+  }
+}
+
+export async function getRun(runId: string, useSampleOnly = true): Promise<ApiResult<BenchmarkRun | null>> {
+  if (useSampleOnly) {
+    const found = SAMPLE_RUNS.find((run) => run.id === runId) ?? null;
+    return { data: found ? structuredClone(found) : null, isSampleData: true };
+  }
+  try {
+    const data = await fetchJson<BenchmarkRun>(`/runs/${encodeURIComponent(runId)}`);
+    return { data, isSampleData: false };
+  } catch {
+    const found = SAMPLE_RUNS.find((run) => run.id === runId) ?? null;
+    return { data: found ? structuredClone(found) : null, isSampleData: true };
+  }
+}
+
+export async function createRun(
+  payload: CreateRunPayload,
+  useSampleOnly = true,
+): Promise<ApiResult<BenchmarkRun>> {
+  if (useSampleOnly) {
+    const newRun: BenchmarkRun = {
+      id: `run-sample-${Date.now().toString().slice(-4)}`,
+      title: payload.title.trim() || "Custom sample benchmark",
+      createdAt: "Just now",
+      packs: payload.packs,
+      models: payload.models,
+      speaker: payload.speaker,
+      creditCap: payload.creditCap,
+      creditsUsed: 0,
+      totalCases: payload.packs.length * 2,
+      completedCases: 0,
+      failedCount: 0,
+      reviewCount: 0,
+      passCount: 0,
+      status: "running",
+      items: structuredClone(SAMPLE_RUNS[0].items),
+    };
+    return { data: newRun, isSampleData: true };
+  }
+  const data = await fetchJson<BenchmarkRun>("/runs", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return { data, isSampleData: false };
+}
+
+export async function submitHumanReview(
+  evalId: string,
+  humanLabel: HumanLabel,
+  useSampleOnly = true,
+): Promise<ApiResult<{ id: string; humanLabel: HumanLabel }>> {
+  if (useSampleOnly) {
+    return { data: { id: evalId, humanLabel }, isSampleData: true };
+  }
+  const data = await fetchJson<{ id: string; humanLabel: HumanLabel }>(
+    `/evaluations/${encodeURIComponent(evalId)}/review`,
+    {
+      method: "POST",
+      body: JSON.stringify({ humanLabel }),
+    },
+  );
+  return { data, isSampleData: false };
+}
+
+export async function triggerFixRetest(
+  evalId: string,
+  useSampleOnly = true,
+): Promise<ApiResult<CaseEvaluation["fixAttempt"]>> {
+  if (useSampleOnly) {
+    const fallback = SAMPLE_RUNS[0].items[0].fixAttempt;
+    return { data: structuredClone(fallback), isSampleData: true };
+  }
+  const data = await fetchJson<CaseEvaluation["fixAttempt"]>(
+    `/evaluations/${encodeURIComponent(evalId)}/fix`,
+    { method: "POST" },
+  );
+  return { data, isSampleData: false };
+}
+
+export async function getScorecard(useSampleOnly = true): Promise<ApiResult<ScorecardSummary>> {
+  if (useSampleOnly) {
+    return { data: structuredClone(SAMPLE_SCORECARD), isSampleData: true };
+  }
+  try {
+    const data = await fetchJson<ScorecardSummary>("/scorecard");
+    return { data, isSampleData: false };
+  } catch {
+    return { data: structuredClone(SAMPLE_SCORECARD), isSampleData: true };
+  }
+}
