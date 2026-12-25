@@ -26,7 +26,10 @@ export function useUiState() {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview" },
+  { href: "/", label: "Home" },
+  { href: "/#Service", label: "Harness" },
+  { href: "/#About", label: "About" },
+  { href: "/#Work", label: "Work" },
   { href: "/runs/run-sample-001", label: "Inspector" },
   { href: "/scorecard", label: "Scorecard" },
 ];
@@ -35,6 +38,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [viewState, setViewState] = useState<ViewState>("ready");
   const [isDark, setIsDark] = useState(false);
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -80,6 +85,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem("toneops-theme", next ? "dark" : "light");
   };
 
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribed(true);
+    setEmail("");
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <UiContext.Provider value={{ viewState, setViewState, isDark, toggleDark }}>
@@ -90,44 +102,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="fixed top-0 left-0 right-0 h-[2px] bg-[var(--accent)] z-50"
           />
 
-          <header className="sticky top-3 z-40 mx-auto w-full max-w-6xl px-3 sm:px-4">
-            <div className="rounded-2xl md:rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shadow-sm">
+          <header className="relative z-40 mx-auto w-full max-w-[1320px] px-4 sm:px-6 pt-4 pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 text-base font-bold font-display text-[var(--accent)] whitespace-nowrap"
+                className="inline-flex items-center gap-2.5 text-xl font-bold font-display text-[#6750B9] whitespace-nowrap"
               >
                 <img
                   src="/images/toneops-logo.svg"
                   alt="ToneOps logo"
-                  width={26}
-                  height={26}
-                  className="w-6.5 h-6.5 rounded-lg shrink-0"
+                  width={34}
+                  height={34}
+                  className="w-8.5 h-8.5 rounded-full shrink-0 shadow-sm"
                 />
                 <span>ToneOps</span>
               </Link>
 
               <nav
                 aria-label="Primary navigation"
-                className="flex flex-wrap items-center gap-1 rounded-full bg-[#24242C] px-1.5 py-1"
+                className="flex flex-wrap items-center gap-1 rounded-full bg-[#14141A] px-2.5 py-2 shadow-sm"
               >
                 {NAV_ITEMS.map((item) => {
                   const active =
                     item.href === "/"
                       ? pathname === "/"
-                      : pathname.startsWith(item.href.split("/").slice(0, 2).join("/"));
+                      : !item.href.startsWith("/#") &&
+                        pathname.startsWith(item.href.split("/").slice(0, 2).join("/"));
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`relative px-3 py-1 text-xs md:text-sm rounded-full transition-colors duration-150 whitespace-nowrap ${
-                        active ? "text-white font-medium" : "text-white/75 hover:text-white"
+                      className={`relative px-3.5 py-1.5 text-xs sm:text-sm rounded-full transition-colors duration-150 whitespace-nowrap ${
+                        active ? "text-white font-medium" : "text-white/80 hover:text-white"
                       }`}
                     >
                       {active ? (
                         <motion.span
                           layoutId="pixgro-nav-pill"
                           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                          className="absolute inset-0 rounded-full bg-[#644CE0]"
+                          className="absolute inset-0 rounded-full bg-[#6750B9]"
                         />
                       ) : null}
                       <span className="relative z-10">{item.label}</span>
@@ -136,107 +149,192 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 })}
               </nav>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center px-2.5 py-1 text-xs rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] whitespace-nowrap">
-                  Sample data
-                </span>
-                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                  <span>State</span>
-                  <select
-                    aria-label="Preview screen state"
-                    value={viewState}
-                    onChange={(e) => setViewState(e.target.value as ViewState)}
-                    className="px-2.5 py-1 leading-normal text-xs rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
-                  >
-                    <option value="ready">Ready</option>
-                    <option value="loading">Loading</option>
-                    <option value="empty">Empty</option>
-                    <option value="error">Error</option>
-                    <option value="partial">Partial</option>
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  onClick={toggleDark}
-                  className="px-3 py-1 text-xs font-medium rounded-full bg-[var(--action)] text-white hover:bg-[var(--action-hover)] transition-colors duration-150 whitespace-nowrap"
+              <div className="flex items-center gap-2.5">
+                <Link
+                  href="/#run-launcher"
+                  className="pixgro-cta inline-flex items-center justify-center px-6 py-3 text-sm font-medium rounded-full text-white whitespace-nowrap"
                 >
-                  {isDark ? "Light mode" : "Dark mode"}
-                </button>
+                  Open Runner
+                </Link>
               </div>
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center justify-end gap-2 text-xs text-[var(--text-muted)]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
+                Sample data
+              </span>
+              <label className="inline-flex items-center gap-1.5">
+                <span>State</span>
+                <select
+                  aria-label="Preview screen state"
+                  value={viewState}
+                  onChange={(e) => setViewState(e.target.value as ViewState)}
+                  className="px-2 py-0.5 leading-normal text-xs rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                >
+                  <option value="ready">Ready</option>
+                  <option value="loading">Loading</option>
+                  <option value="empty">Empty</option>
+                  <option value="error">Error</option>
+                  <option value="partial">Partial</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                onClick={toggleDark}
+                className="px-2.5 py-0.5 text-xs font-medium rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)] transition-colors duration-150 whitespace-nowrap"
+              >
+                {isDark ? "Light mode" : "Dark mode"}
+              </button>
             </div>
           </header>
 
-          <main className="flex-1 mx-auto w-full max-w-6xl px-3 sm:px-4 pt-8 pb-14">{children}</main>
+          <main className="flex-1 mx-auto w-full max-w-[1320px] px-4 sm:px-6 pt-2 pb-16">
+            {children}
+          </main>
 
-          <footer className="mx-auto w-full max-w-6xl px-3 sm:px-4 pb-6">
-            <div className="rounded-[28px] bg-[#14141A] text-white px-6 md:px-10 pt-10 pb-6 space-y-10 overflow-hidden relative">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-sm">
-                <div className="md:col-span-5 space-y-3">
-                  <div className="inline-flex items-center gap-2.5 text-base font-bold font-display text-white">
-                    <img
-                      src="/images/toneops-logo.svg"
-                      alt="ToneOps logo"
-                      width={26}
-                      height={26}
-                      className="w-6.5 h-6.5 rounded-lg shrink-0"
-                    />
-                    <span>ToneOps</span>
+          <footer className="mx-auto w-full max-w-[1405px] px-2.5 sm:px-4 pb-4">
+            <div className="relative rounded-[36px] bg-[#14141A] text-white px-6 sm:px-10 md:px-14 pt-14 pb-8 overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#6750B9]/25 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#6750B9]/20 blur-3xl"
+              />
+
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+                  <div className="space-y-3">
+                    <div className="text-xs font-semibold tracking-wider text-white/90">MENUS</div>
+                    <ul className="space-y-2.5 text-white/70">
+                      <li>
+                        <Link href="/" className="hover:text-white transition-colors">
+                          Home
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/#About" className="hover:text-white transition-colors">
+                          Introduction
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/#Work" className="hover:text-white transition-colors">
+                          Recent Audits
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/#Service" className="hover:text-white transition-colors">
+                          Harness
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/#run-launcher" className="hover:text-white transition-colors">
+                          Run Suite
+                        </Link>
+                      </li>
+                    </ul>
                   </div>
-                  <p className="text-sm text-white/70 max-w-sm leading-relaxed">
-                    An AI voice evaluation harness and guardrail for Indian multilingual speech.
-                    Finds spoken mistakes, runs a verified repair loop, and blocks regressions.
+
+                  <div className="space-y-3">
+                    <div className="text-xs font-semibold tracking-wider text-white/90">WORKSPACE</div>
+                    <ul className="space-y-2.5 text-white/70">
+                      <li>
+                        <Link href="/runs/run-sample-001" className="hover:text-white transition-colors">
+                          Failure Inspector
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/scorecard" className="hover:text-white transition-colors">
+                          Judge Scorecard
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/#Testimonial" className="hover:text-white transition-colors">
+                          Audit Evidence
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/#FAQ" className="hover:text-white transition-colors">
+                          FAQ
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="text-xs font-semibold tracking-wider text-white/90">PROJECT</div>
+                    <ul className="space-y-2.5 text-white/70">
+                      <li>
+                        <a
+                          href="https://github.com/geekyfromgreek/ToneOps"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-white transition-colors"
+                        >
+                          GitHub Repo
+                        </a>
+                      </li>
+                      <li>
+                        <span className="text-white/55">Space: Play audio</span>
+                      </li>
+                      <li>
+                        <span className="text-white/55">J / K: Next or prev bug</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6 rounded-[28px] border border-white/15 bg-[#2A2932]/80 p-6 sm:p-8 space-y-5">
+                  <div>
+                    <div className="text-sm text-white/75">Subscribe to Our</div>
+                    <h3 className="font-display text-3xl sm:text-4xl font-bold text-white mt-1">
+                      Release Notes
+                    </h3>
+                  </div>
+
+                  <form
+                    onSubmit={handleSubscribe}
+                    className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-2xl sm:rounded-full bg-[#3D3C46] p-1.5"
+                  >
+                    <input
+                      id="Email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (subscribed) setSubscribed(false);
+                      }}
+                      placeholder="Your email here..."
+                      className="flex-1 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="pixgro-cta px-6 py-2.5 text-sm font-medium rounded-full text-white whitespace-nowrap"
+                    >
+                      {subscribed ? "Saved" : "Subscribe"}
+                    </button>
+                  </form>
+
+                  <p className="text-xs sm:text-sm text-white/65">
+                    {subscribed
+                      ? "Release note updates saved locally for this preview session."
+                      : "Multilingual voice eval benchmarks and guardrail updates, straight to your inbox."}
                   </p>
-                </div>
-
-                <div className="md:col-span-3 space-y-2.5">
-                  <div className="text-xs font-semibold text-white/50">Workspace</div>
-                  <ul className="space-y-2 text-sm text-white/80">
-                    <li>
-                      <Link href="/" className="hover:text-white transition-colors duration-150">
-                        Overview and runner
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/runs/run-sample-001"
-                        className="hover:text-white transition-colors duration-150"
-                      >
-                        Failure inspector
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/scorecard"
-                        className="hover:text-white transition-colors duration-150"
-                      >
-                        Judge scorecard
-                      </Link>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="md:col-span-4 rounded-2xl border border-white/15 bg-white/5 p-5 space-y-2.5">
-                  <div className="text-sm font-semibold text-white">Inspector shortcuts</div>
-                  <ul className="space-y-1.5 text-xs text-white/75 tabular-nums">
-                    <li>Space: Play or pause audio clip</li>
-                    <li>J / K: Next or previous flagged failure</li>
-                    <li>Click marked word: Seek waveform and open field</li>
-                  </ul>
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="relative z-10 mt-10 pt-4 text-center">
                 <div
                   aria-hidden="true"
-                  className="font-display font-bold text-[15vw] md:text-[132px] leading-[0.82] tracking-tight text-white/[0.06] select-none"
+                  className="font-display font-bold text-[19vw] lg:text-[210px] leading-[0.82] tracking-tight text-white/[0.045] select-none"
                 >
                   ToneOps
                 </div>
-              </div>
-
-              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-white/60">
-                <span>Sample data shown for UI review. Real TTS clips connect in Step 4.</span>
-                <span>Sarvam Year-End Hackathon</span>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-white/60">
+                  <span>Built for the Sarvam Year-End Hackathon</span>
+                  <span className="text-[#8B76DF]">Sample data shown for Day 1 review</span>
+                </div>
               </div>
             </div>
           </footer>

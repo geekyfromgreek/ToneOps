@@ -1,13 +1,13 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ScrollProductStage } from "@/components/VisualClips";
 
-const CORE_CAPABILITIES = [
+const SERVICE_ROWS = [
   {
-    title: "AI Evaluation Harness",
+    title: "Evaluation Harness",
     summary: "Stress-tests Hindi-English and Marathi-English prompts on currency, codes, and doses.",
     image: "/images/art-hero-prism.jpg",
   },
@@ -28,7 +28,7 @@ const CORE_CAPABILITIES = [
   },
 ];
 
-const SHOWCASE_WORKS = [
+const WORK_CARDS = [
   {
     index: "01",
     title: "Silent Numeric Audit",
@@ -67,33 +67,58 @@ const SHOWCASE_WORKS = [
   },
 ];
 
-const GALLERY_SCENARIOS = [
+const EVIDENCE_CARDS = [
   {
-    title: "Numeric Precision",
-    subtitle: "Currency and decimal audit",
+    caseId: "BANK-HI-01",
+    domain: "Banking · hi-IN",
+    quote:
+      "Smooth Hindi speech read ₹1,840 as एक सौ चौरासी रुपये (184). Sarvam 105B normalized the comma-formatted number into explicit words, cutting WER from 0.27 to 0.08 on the first retest.",
     image: "/images/art-banking-balance.jpg",
-    alt: "Matte obsidian and copper grid with one rotated block",
+    alt: "Sculptural stone and copper balance grid",
   },
   {
-    title: "Sequence Rhythm",
-    subtitle: "PNR and OTP digit integrity",
+    caseId: "RAIL-MR-02",
+    domain: "Railways · mr-IN",
+    quote:
+      "Unspaced 10-digit PNR 4821950317 dropped digit 5 during fast speech. Dual saaras:v4 verbatim and codemix transcripts pinned the exact millisecond span for human sign-off.",
     image: "/images/art-railways-rhythm.jpg",
-    alt: "Curving warm light threads across dark brushed steel",
-  },
-  {
-    title: "Guardrail Loop",
-    subtitle: "Repair, retest, and release gate",
-    image: "/images/art-repair-arc.jpg",
-    alt: "Copper arc spanning two dark basalt pillars",
+    alt: "Curved steel and amber light strands",
   },
 ];
 
-const GUARDRAIL_PILLS = [
-  "Entity Audit",
-  "Credit Breaker",
-  "Human Review",
-  "Dict ID",
-  "CI Regression Gate",
+const TILTED_PILLS = [
+  { label: "Entity Audit", rotate: "-10deg" },
+  { label: "Credit Breaker", rotate: "8deg" },
+  { label: "Human Review", rotate: "0deg" },
+  { label: "Dict ID", rotate: "11deg" },
+  { label: "CI Regression Gate", rotate: "-7deg" },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: "Why treat transcript mismatches as suspects?",
+    a: "Speech-to-text models can mishear accents or code-mixed words too. ToneOps runs both verbatim and codemix STT and keeps human confirmation in the loop so judge precision is measured honestly.",
+  },
+  {
+    q: "How does the one-retry repair loop work?",
+    a: "When a critical entity like an amount, PNR, or dose fails, Sarvam 105B rewrites the ambiguous span into explicit spoken form or applies a dictionary override, resynthesizes once, and compares before/after WER.",
+  },
+  {
+    q: "Does ToneOps prevent runaway API spending?",
+    a: "Yes. Every run enforces a strict per-run credit cap and credit breaker before synthesis starts, tracking estimated and actual credit usage on every case.",
+  },
+  {
+    q: "When are red regions drawn on the waveform?",
+    a: "Only when real word-level STT timestamps exist. If a case lacks verified timestamps, ToneOps hides waveform markers rather than guessing positions.",
+  },
+  {
+    q: "What languages and packs are covered first?",
+    a: "Day 1 ships Hindi-English and Marathi-English packs across banking amounts, railway PNR codes, and clinical dosage instructions.",
+  },
+  {
+    q: "Can teams use this as a release guardrail?",
+    a: "Yes. Confirmed bugs and repaired prompts export cleanly into regression suites so voice releases cannot silently reintroduce numeric or code errors.",
+  },
 ];
 
 function IntroStatement() {
@@ -102,49 +127,60 @@ function IntroStatement() {
     target: ref,
     offset: ["start 0.85", "end 0.45"],
   });
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.4, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.45, 1]);
 
   return (
-    <div ref={ref} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start py-6">
-      <div className="lg:col-span-3 text-sm font-medium text-[var(--accent)] flex items-center gap-2">
-        <span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)]" />
-        <span>Why ToneOps</span>
+    <div ref={ref} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+      <div className="lg:col-span-3 text-base font-medium text-[#3d4048] dark:text-white flex items-center gap-2.5">
+        <span
+          className="inline-block w-3 h-3 rounded-full shrink-0"
+          style={{ background: "linear-gradient(270deg, #7d64c5 10%, #5a4b99 86%)" }}
+        />
+        <span>Introduction</span>
       </div>
 
-      <div className="lg:col-span-9 space-y-8">
+      <div className="lg:col-span-9 space-y-12">
         <motion.p
           style={{ opacity }}
-          className="font-display text-2xl sm:text-3xl md:text-4xl font-semibold text-[var(--text)] leading-snug"
+          className="font-display text-2xl sm:text-3xl md:text-[36px] font-semibold text-[#3d4048] dark:text-white leading-[1.45] tracking-[-0.03em]"
         >
-          A synthetic voice clip can sound smooth while reading ₹1,840 as 184 or dropping a digit in
-          a 10-digit PNR. ToneOps acts as both an AI evaluation harness and a guardrail, closing the
-          fix-and-retest loop before callers hear the mistake.
+          A synthetic voice clip can sound smooth while reading ₹1,840 as 184 or skipping a digit in
+          a 10-digit PNR. ToneOps acts as an AI evaluation harness and release guardrail, catching
+          spoken mistakes and proving every fix in one retry.
         </motion.p>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-4 border-t border-[var(--border)] tabular-nums">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
           <div>
-            <div className="font-display text-3xl md:text-4xl font-bold text-[var(--text)]">
-              50+
+            <div className="font-display text-2xl sm:text-3xl lg:text-[36px] font-semibold text-[#3d4048] dark:text-white tabular-nums tracking-tight">
+              0.27→0.08
             </div>
-            <div className="mt-1 text-xs text-[var(--text-muted)]">Multilingual cases</div>
+            <div className="mt-2 text-xs sm:text-sm text-[#57576b] dark:text-white/65">
+              WER After One Retry
+            </div>
           </div>
           <div>
-            <div className="font-display text-3xl md:text-4xl font-bold text-[var(--accent)]">
-              2x
+            <div className="font-display text-2xl sm:text-3xl lg:text-[36px] font-semibold text-[#3d4048] dark:text-white tabular-nums tracking-tight">
+              78%→90%
             </div>
-            <div className="mt-1 text-xs text-[var(--text-muted)]">Dual STT cross-check</div>
+            <div className="mt-2 text-xs sm:text-sm text-[#57576b] dark:text-white/65">
+              Judge Precision Target
+            </div>
           </div>
           <div>
-            <div className="font-display text-3xl md:text-4xl font-bold text-[var(--text)]">
-              1-Retry
+            <div className="font-display text-2xl sm:text-3xl lg:text-[36px] font-semibold text-[#3d4048] dark:text-white tabular-nums tracking-tight">
+              140ms
             </div>
-            <div className="mt-1 text-xs text-[var(--text-muted)]">Fix-and-retest loop</div>
+            <div className="mt-2 text-xs sm:text-sm text-[#57576b] dark:text-white/65">
+              Guardrail Overhead
+            </div>
           </div>
           <div>
-            <div className="font-display text-3xl md:text-4xl font-bold text-[var(--accent)]">
-              100%
+            <div className="font-display text-2xl sm:text-3xl lg:text-[36px] font-semibold text-[#3d4048] dark:text-white tabular-nums tracking-tight">
+              3 Packs
             </div>
-            <div className="mt-1 text-xs text-[var(--text-muted)]">Credit-capped guard</div>
+            <div className="mt-2 text-xs sm:text-sm text-[#57576b] dark:text-white/65">
+              Banking, Rail, Clinical
+            </div>
           </div>
         </div>
       </div>
@@ -153,352 +189,573 @@ function IntroStatement() {
 }
 
 export function StorySection() {
-  const [hoveredCapability, setHoveredCapability] = useState<number>(0);
+  const [hoveredService, setHoveredService] = useState<number | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const heroRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const watermarkY = useTransform(heroScroll, [0, 1], ["0%", "-18%"]);
 
   return (
-    <section className="space-y-14 md:space-y-18">
-      <div className="pixgro-grid-bg rounded-[32px] pt-6 pb-2 px-2 sm:px-6 space-y-8">
-        <div className="max-w-3xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-medium text-[var(--text-muted)]">
-            <span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)]" />
-            <span>AI Voice Evaluation Harness and Guardrail</span>
+    <div className="space-y-24 pb-8">
+      {/* 1. PIXGRO HERO + INTEGRATED DARK HARNESS BLOCK */}
+      <section ref={heroRef} className="relative pt-8 sm:pt-12">
+        {/* Subtle vertical guide lines matching Pixgro */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[760px] flex justify-center overflow-hidden"
+        >
+          <div className="w-full max-w-[950px] flex justify-between px-4 sm:px-24">
+            <div className="w-px h-full bg-[#d1d1e3] dark:bg-white/10" />
+            <div className="w-px h-full bg-[#d1d1e3] dark:bg-white/10" />
+          </div>
+        </div>
+
+        <div className="relative z-10 max-w-5xl mx-auto text-center space-y-6">
+          {/* Top trust / status row */}
+          <div className="inline-flex flex-wrap items-center justify-center gap-2.5 text-sm">
+            <span className="font-semibold text-[#3d4048] dark:text-white tabular-nums">3 Packs</span>
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#E5A93B]" aria-hidden="true" />
+            <span className="inline-flex items-center -space-x-2">
+              <span className="w-7 h-7 rounded-full bg-[#1b1a21] text-white text-[10px] font-semibold flex items-center justify-center border-2 border-[#EFEFF6]">
+                HI
+              </span>
+              <span className="w-7 h-7 rounded-full bg-[#6958cc] text-white text-[10px] font-semibold flex items-center justify-center border-2 border-[#EFEFF6]">
+                MR
+              </span>
+              <span className="w-7 h-7 rounded-full bg-[#3d4048] text-white text-[10px] font-semibold flex items-center justify-center border-2 border-[#EFEFF6]">
+                EN
+              </span>
+            </span>
+            <span className="font-semibold text-[#6958cc]">30+</span>
+            <span className="text-[#57576b] dark:text-white/70">Hard Multilingual Cases</span>
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-[var(--text)]">
-            Catch spoken mistakes and prove the fix before release.
+          {/* 2-line Display H1 */}
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-[82px] font-semibold text-[#3d4048] dark:text-white leading-[1.02] tracking-[-0.04em]">
+            Catch Spoken Mistakes
+            <br />
+            Before Release.
           </h1>
 
-          <p className="text-sm md:text-base text-[var(--text-muted)] max-w-2xl mx-auto">
-            Audits Indian multilingual speech on critical amounts, booking codes, and doses, runs a
-            one-retry repair loop, and guards production releases against regressions.
+          {/* Subtitle */}
+          <p className="mx-auto max-w-[680px] text-sm sm:text-[17px] font-medium text-[#57576b] dark:text-white/75 leading-[1.5]">
+            An AI voice evaluation harness and release guardrail for Indian multilingual speech.
+            Verify amounts, booking codes, and doses, then prove every fix in one retry.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          {/* Center CTA Pill */}
+          <div className="pt-2">
             <Link
               href="/runs/run-sample-001"
-              className="px-6 py-2.5 text-sm font-medium rounded-full bg-[var(--action)] text-white hover:bg-[var(--action-hover)] transition-colors duration-150"
+              className="pixgro-cta inline-flex items-center justify-center px-8 py-4 text-sm sm:text-base font-semibold rounded-full text-white"
             >
-              Open inspector
+              Open Inspector
             </Link>
-            <a
-              href="#run-launcher"
-              className="px-6 py-2.5 text-sm font-medium rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--text)] transition-colors duration-150"
-            >
-              Run tests
-            </a>
           </div>
         </div>
 
-        <div className="relative rounded-[28px] overflow-hidden border border-[var(--border)] bg-[#14141A]">
-          <img
-            src="/images/art-hero-prism.jpg"
-            alt="Translucent smoked glass prism filtering amber light onto basalt stone, representing speech verification"
-            className="w-full h-64 sm:h-80 md:h-[420px] object-cover"
-          />
-          <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
-            <Link
-              href="/runs/run-sample-001"
-              aria-label="Open Failure Inspector"
-              className="w-16 h-16 rounded-full bg-white text-[#644CE0] flex items-center justify-center shadow-lg hover:scale-105 transition-transform duration-150"
+        {/* Giant faint watermark behind bottom of hero */}
+        <motion.div
+          style={{ y: watermarkY }}
+          aria-hidden="true"
+          className="pointer-events-none select-none text-center -mt-4 sm:-mt-8 -mb-10 sm:-mb-16 overflow-hidden"
+        >
+          <span className="font-display font-bold text-[20vw] lg:text-[240px] leading-[0.82] tracking-[-0.05em] text-[#d7d7e6] dark:text-white/[0.06]">
+            ToneOps
+          </span>
+        </motion.div>
+
+        {/* Integrated Rounded Hero Media + Dark #Service Container */}
+        <div
+          className="relative z-10 rounded-[36px] sm:rounded-[52px] overflow-visible"
+          style={{
+            backgroundImage: "linear-gradient(223deg, #1b1a21 66.8%, #5a4b99 100%)",
+          }}
+        >
+          {/* Top-center concave notch + rotating circular badge */}
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="hidden sm:flex absolute left-1/2 -top-[2px] -translate-x-1/2 z-20 w-[236px] h-[74px] items-start justify-center pointer-events-none"
             >
-              <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <polygon points="4.5,2.5 13.5,8 4.5,13.5" />
+              <svg viewBox="0 0 240 76" className="w-full h-full fill-[var(--bg)]">
+                <path d="M0,0 L240,0 C205,0 192,74 120,74 C48,74 35,0 0,0 Z" />
               </svg>
-            </Link>
-          </div>
-          <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#14141A]/85 border border-white/15 px-4 py-2.5 text-xs text-white">
-            <span>Inspect sample clip BANK-HI-01 (₹1,840 caught and fixed)</span>
-            <span className="text-white/70 tabular-nums">Sample data</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-[28px] bg-[#14141A] text-white px-5 sm:px-8 py-8 space-y-2 border border-white/10">
-        <div className="pb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
-          <h2 className="font-display text-xl sm:text-2xl font-semibold text-white">
-            Harness and guardrail pipeline
-          </h2>
-          <span className="text-xs text-white/60">Hover any stage to preview scenario art</span>
-        </div>
-
-        <div className="divide-y divide-white/10">
-          {CORE_CAPABILITIES.map((cap, idx) => {
-            const active = hoveredCapability === idx;
-            return (
-              <button
-                key={cap.title}
-                type="button"
-                onMouseEnter={() => setHoveredCapability(idx)}
-                onClick={() => setHoveredCapability(idx)}
-                className="w-full text-left py-5 px-2 flex flex-wrap md:flex-nowrap items-center justify-between gap-4 transition-colors duration-150"
-              >
-                <div className="space-y-1 max-w-xl">
-                  <div
-                    className={`font-display text-2xl sm:text-3xl font-semibold transition-colors duration-150 ${
-                      active ? "text-[#7B64F0]" : "text-white"
-                    }`}
-                  >
-                    {cap.title}
-                  </div>
-                  <p className="text-sm text-white/65">{cap.summary}</p>
-                </div>
-
-                <div className="relative shrink-0">
-                  {active ? (
-                    <motion.div
-                      layoutId="pixgro-service-preview"
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="relative w-28 h-28 sm:w-32 sm:h-32"
-                    >
-                      <div className="absolute inset-0 translate-x-2 -translate-y-2 rounded-2xl bg-[#644CE0]/35 border border-white/15" />
-                      <img
-                        src={cap.image}
-                        alt={cap.title}
-                        className="relative w-full h-full object-cover rounded-2xl border border-white/20"
-                      />
-                    </motion.div>
-                  ) : (
-                    <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-xs text-white/60 tabular-nums">
-                      0{idx + 1}
-                    </div>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <IntroStatement />
-
-      <div className="py-2 overflow-hidden space-y-2">
-        <div className="bg-[#1C1C24] text-white py-3 overflow-hidden rounded-full border border-white/10">
-          <div className="marquee-track items-center gap-8 text-sm font-medium">
-            {[
-              "AI Voice Harness",
-              "Pronunciation Guardrail",
-              "Entity Verification",
-              "One-Retry Repair",
-              "Judge Calibration",
-              "AI Voice Harness",
-              "Pronunciation Guardrail",
-              "Entity Verification",
-              "One-Retry Repair",
-              "Judge Calibration",
-            ].map((item, idx) => (
-              <span key={`${item}-${idx}`} className="inline-flex items-center gap-8 whitespace-nowrap">
-                <span>{item}</span>
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#7B64F0]" />
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="bg-[#644CE0] text-white py-3 overflow-hidden rounded-full">
-          <div className="marquee-track-reverse items-center gap-8 text-sm font-medium">
-            {[
-              "Bulbul v4 Flash",
-              "Bulbul v3",
-              "Saaras v4 Verbatim",
-              "Saaras v4 Codemix",
-              "Sarvam 105B",
-              "Bulbul v4 Flash",
-              "Bulbul v3",
-              "Saaras v4 Verbatim",
-              "Saaras v4 Codemix",
-              "Sarvam 105B",
-            ].map((item, idx) => (
-              <span key={`${item}-${idx}`} className="inline-flex items-center gap-8 whitespace-nowrap">
-                <span>{item}</span>
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-white/80" />
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <div className="text-xs font-medium text-[var(--accent)] flex items-center gap-2">
-              <span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)]" />
-              <span>Scenario breakdown</span>
             </div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-[var(--text)] mt-1">
-              How each square explains the audit loop
-            </h2>
-          </div>
-          <Link
-            href="/runs/run-sample-001"
-            className="text-sm font-medium text-[var(--accent)] hover:underline"
-          >
-            Inspect all clips
-          </Link>
-        </div>
 
-        <div className="space-y-5">
-          {SHOWCASE_WORKS.map((work, idx) => (
-            <motion.div
-              key={work.index}
-              initial={{ opacity: 0.92, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.22, delay: idx * 0.04, ease: "easeOut" }}
-              className="rounded-[28px] bg-[#16161E] text-white p-6 md:p-8 border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
-            >
-              <div className="lg:col-span-4 space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs text-white/60 tabular-nums">
-                  <span className="w-2 h-2 rounded-full bg-[#7B64F0]" />
-                  <span>{work.index}</span>
-                </div>
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white">
-                  {work.title}
-                </h3>
-                <p className="text-sm text-white/70 leading-relaxed">{work.summary}</p>
-              </div>
-
-              <div className="lg:col-span-4 flex justify-center">
-                <img
-                  src={work.image}
-                  alt={work.alt}
-                  className="w-full max-w-[300px] aspect-square object-cover rounded-[22px] border border-white/15"
-                />
-              </div>
-
-              <div className="lg:col-span-4 space-y-5">
-                <div className="space-y-2">
-                  <div className="text-xs text-white/60">Capabilities applied</div>
-                  <div className="flex flex-wrap gap-2">
-                    {work.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-3 py-1 text-xs rounded-full border border-white/20 bg-white/5 text-white/85"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10 tabular-nums">
-                  <div>
-                    <div className="text-xs text-white/55">{work.metricALabel}</div>
-                    <div className="mt-1 font-display text-xl font-bold text-white">
-                      {work.metricAValue}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-white/55">{work.metricBLabel}</div>
-                    <div className="mt-1 font-display text-xl font-bold text-[#9F8CFF]">
-                      {work.metricBValue}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <div className="space-y-5">
-        <div>
-          <div className="text-xs font-medium text-[var(--accent)] flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)]" />
-            <span>Inside the guardrail</span>
-          </div>
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-[var(--text)] mt-1">
-            Interactive proof and measured gains
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 rounded-[24px] bg-[var(--surface)] border border-[var(--border)] p-6 space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[var(--text)]">
-              Compare failing output against the repaired loop
-            </h3>
-            <ScrollProductStage />
-          </div>
-
-          <div className="lg:col-span-5 rounded-[24px] bg-[#644CE0] text-white p-6 md:p-8 flex flex-col justify-between space-y-6">
-            <div className="text-xs font-medium text-white/80">One-retry repair outcome</div>
-            <div>
-              <div className="font-display text-4xl sm:text-5xl font-bold tabular-nums">
-                0.27 to 0.08
-              </div>
-              <div className="mt-2 text-sm text-white/85">
-                Word Error Rate drop after Sarvam 105B expands ₹1,840 cleanly on BANK-HI-01.
-              </div>
-            </div>
             <Link
               href="/runs/run-sample-001"
-              className="inline-flex self-start px-4 py-2 text-xs font-medium rounded-full bg-white text-[#644CE0] hover:bg-white/90 transition-colors duration-150"
+              aria-label="Inspect flagged BANK-HI-01 failure"
+              className="hidden sm:flex absolute left-1/2 -top-[58px] -translate-x-1/2 z-30 w-[124px] h-[124px] rounded-full bg-[#1b1a21] border-4 border-[var(--bg)] items-center justify-center shadow-lg group"
             >
-              Inspect audio
-            </Link>
-          </div>
-
-          <div className="lg:col-span-6 rounded-[24px] bg-[#4D38BD] text-white p-6 md:p-8 flex flex-col justify-between space-y-5">
-            <div className="text-xs font-medium text-white/80">Judge calibration target</div>
-            <div>
-              <div className="font-display text-4xl sm:text-5xl font-bold tabular-nums">
-                78% to 90%
-              </div>
-              <div className="mt-2 text-sm text-white/85">
-                Automated flags are audited against human labels so STT noise never inflates bugs.
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6 rounded-[24px] bg-[var(--surface)] border border-[var(--border)] p-6 flex flex-col justify-between space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
-              <span className="font-display text-lg font-semibold text-[var(--text)]">
-                Guardrail layers
+              <svg
+                viewBox="0 0 120 120"
+                className="w-[106px] h-[106px] spin-slow text-white/90"
+                aria-hidden="true"
+              >
+                <defs>
+                  <path
+                    id="toneops-badge-circle"
+                    d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"
+                  />
+                </defs>
+                <text className="fill-current text-[8.4px] font-semibold tracking-[1.4px] uppercase">
+                  <textPath href="#toneops-badge-circle">
+                    AI VOICE GUARDRAIL • VERIFY BEFORE RELEASE •
+                  </textPath>
+                </text>
+              </svg>
+              <span className="absolute w-10 h-10 rounded-full border border-white/25 flex items-center justify-center text-white group-hover:bg-[#6958cc] transition-colors">
+                <svg className="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
               </span>
-              <span className="text-xs text-[var(--text-muted)]">Built in</span>
+            </Link>
+
+            {/* Hero Media Card */}
+            <div className="relative rounded-t-[36px] sm:rounded-t-[52px] overflow-hidden h-[300px] sm:h-[440px]">
+              <img
+                src="/images/art-hero-prism.jpg"
+                alt="Translucent architectural glass prism refracting warm light"
+                className="w-full h-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-b from-[#6958cc]/30 via-transparent to-[#1b1a21]"
+              />
+              <Link
+                href="/runs/run-sample-001"
+                aria-label="Open Failure Inspector"
+                className="absolute inset-0 flex items-center justify-center group"
+              >
+                <span className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <span className="w-14 h-14 rounded-full bg-white text-[#6958cc] flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform duration-150">
+                    <svg className="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </span>
+                </span>
+              </Link>
+              <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-center justify-between gap-2 text-xs text-white/85">
+                <span className="px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-sm">
+                  Live sample: BANK-HI-01 (₹1,840 caught and repaired)
+                </span>
+                <span className="px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-sm">
+                  Sample data
+                </span>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              {GUARDRAIL_PILLS.map((pill) => (
-                <span
-                  key={pill}
-                  className="px-4 py-2 text-xs font-medium rounded-full bg-[#644CE0] text-white"
-                >
-                  {pill}
+          </div>
+
+          {/* Integrated #Service Rows inside the same dark rounded container */}
+          <div id="Service" className="px-6 sm:px-12 md:px-16 pt-8 pb-12 sm:pb-16">
+            <div className="divide-y divide-white/15">
+              {SERVICE_ROWS.map((row, idx) => {
+                const active = hoveredService === idx;
+                return (
+                  <div
+                    key={row.title}
+                    onMouseEnter={() => setHoveredService(idx)}
+                    onMouseLeave={() => setHoveredService(null)}
+                    className="relative py-8 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-default"
+                  >
+                    <div className="space-y-2 max-w-2xl">
+                      <h2
+                        className={`font-display text-2xl sm:text-4xl md:text-[46px] font-semibold tracking-[-0.03em] transition-colors duration-200 ${
+                          active ? "text-[#8C7AE6]" : "text-white"
+                        }`}
+                      >
+                        {row.title}
+                      </h2>
+                      <p className="text-sm sm:text-base text-white/65">{row.summary}</p>
+                    </div>
+
+                    {/* Floating square hover preview matching Pixgro */}
+                    <div className="hidden md:flex items-center justify-end relative w-48 h-24 shrink-0">
+                      {active ? (
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.92, y: 6 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          className="relative w-32 h-32"
+                        >
+                          <div className="absolute inset-0 rounded-2xl bg-[#6958cc] -rotate-6 translate-x-2 translate-y-1" />
+                          <img
+                            src={row.image}
+                            alt={row.title}
+                            className="relative w-32 h-32 rounded-2xl object-cover shadow-2xl border border-white/15"
+                          />
+                        </motion.div>
+                      ) : (
+                        <span className="text-xs font-medium text-white/35">0{idx + 1}</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. #About - INTRODUCTION & 4-COLUMN METRICS */}
+      <section id="About" className="pt-4">
+        <IntroStatement />
+      </section>
+
+      {/* 3. CROSSED DIAGONAL MARQUEE BANDS */}
+      <section aria-label="Guardrail capabilities marquee" className="relative py-12 overflow-hidden">
+        <div className="relative -mx-8 sm:-mx-16">
+          <div className="rotate-[3deg] bg-[#1c1b22] text-white py-5 border-y border-white/10">
+            <div className="marquee-track items-center gap-8 text-xl sm:text-2xl font-display font-semibold whitespace-nowrap">
+              {[
+                "Dual STT Audit",
+                "Real Word Timestamps",
+                "One-Retry Fix",
+                "Credit Breaker",
+                "Human Sign-Off",
+                "Dual STT Audit",
+                "Real Word Timestamps",
+                "One-Retry Fix",
+                "Credit Breaker",
+                "Human Sign-Off",
+              ].map((item, i) => (
+                <span key={`dark-${item}-${i}`} className="inline-flex items-center gap-8">
+                  <span>{item}</span>
+                  <span className="text-[#8C7AE6]" aria-hidden="true">
+                    ✦
+                  </span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="-mt-6 -rotate-[3deg] text-white py-5 shadow-xl"
+            style={{ background: "linear-gradient(299deg, #7d64c5 10%, #5a4b99 86%)" }}
+          >
+            <div className="marquee-track-reverse items-center gap-8 text-xl sm:text-2xl font-display font-semibold whitespace-nowrap">
+              {[
+                "AI Voice Harness",
+                "Multilingual Guardrail",
+                "Sarvam 105B Repair",
+                "Release Gate",
+                "AI Voice Harness",
+                "Multilingual Guardrail",
+                "Sarvam 105B Repair",
+                "Release Gate",
+              ].map((item, i) => (
+                <span key={`purple-${item}-${i}`} className="inline-flex items-center gap-8">
+                  <span>{item}</span>
+                  <span className="text-white/75" aria-hidden="true">
+                    ✦
+                  </span>
                 </span>
               ))}
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="space-y-6">
-        <div className="text-center space-y-2">
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-[var(--text)]">
-            Visualizing every voice failure mode
+      {/* 4. #Work - RECENT AUDITS (3-COLUMN DARK #1c1b22 CARDS WITH 1:1 SQUARES) */}
+      <section id="Work" className="space-y-10">
+        <div className="text-center space-y-3">
+          <h2 className="font-display text-4xl sm:text-6xl lg:text-[72px] font-semibold text-[#3d4048] dark:text-white tracking-[-0.04em]">
+            Recent Audits
           </h2>
-          <p className="text-sm text-[var(--text-muted)]">
-            Each square represents one class of spoken error guarded by ToneOps.
+          <p className="text-sm sm:text-base text-[#57576b] dark:text-white/70">
+            Three hard multilingual speech failure modes caught and guarded by ToneOps.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {GALLERY_SCENARIOS.map((card) => (
-            <div key={card.title} className="space-y-3">
-              <div className="relative rounded-[24px] overflow-hidden border border-[var(--border)] bg-[#14141A] aspect-square">
-                <img
-                  src={card.image}
-                  alt={card.alt}
-                  className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300"
-                />
-              </div>
-              <div className="text-center space-y-0.5">
-                <div className="font-display text-lg font-semibold text-[var(--text)]">
-                  {card.title}
+        <div className="space-y-6">
+          {WORK_CARDS.map((card) => (
+            <article
+              key={card.index}
+              className="rounded-[36px] sm:rounded-[48px] bg-[#1c1b22] text-white p-6 sm:p-10 md:p-12 relative overflow-hidden"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-24 -bottom-24 w-80 h-80 rounded-full bg-[#6958cc]/25 blur-3xl"
+              />
+
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left column: dot + index, title, description */}
+                <div className="lg:col-span-4 flex flex-col justify-between space-y-6 lg:min-h-[340px]">
+                  <div className="space-y-3">
+                    <div className="inline-flex items-center gap-2 text-xs font-semibold text-white/75">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full"
+                        style={{ background: "linear-gradient(135deg, #9ec3f6, #6958cc)" }}
+                      />
+                      <span>{card.index}</span>
+                    </div>
+                    <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white">
+                      {card.title}
+                    </h3>
+                  </div>
+
+                  <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-xs">
+                    {card.summary}
+                  </p>
                 </div>
-                <div className="text-xs text-[var(--text-muted)]">{card.subtitle}</div>
+
+                {/* Center column: 1:1 square artistic image */}
+                <div className="lg:col-span-4 flex justify-center">
+                  <div className="w-full max-w-[340px] aspect-square rounded-[24px] overflow-hidden border border-white/10">
+                    <img
+                      src={card.image}
+                      alt={card.alt}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+
+                {/* Right column: tags + metrics */}
+                <div className="lg:col-span-4 flex flex-col justify-between space-y-8 lg:min-h-[340px]">
+                  <div className="space-y-3">
+                    <div className="text-xs font-medium text-white/60">Guardrails Applied</div>
+                    <div className="flex flex-wrap gap-2">
+                      {card.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-3.5 py-1.5 text-xs sm:text-sm rounded-full bg-white/[0.08] border border-white/25 text-white"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10">
+                    <div>
+                      <div className="text-xs text-white/60">{card.metricALabel}</div>
+                      <div className="font-display text-2xl sm:text-3xl font-semibold text-white tabular-nums mt-1">
+                        {card.metricAValue}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-white/60">{card.metricBLabel}</div>
+                      <div className="font-display text-2xl sm:text-3xl font-semibold text-[#9B8AFB] tabular-nums mt-1">
+                        {card.metricBValue}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* 5. OUR SPECIALITIES - 2x2 ASYMMETRIC BENTO GRID */}
+      <section className="space-y-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-3 text-base font-medium text-[#3d4048] dark:text-white flex items-center gap-2.5">
+            <span
+              className="inline-block w-3 h-3 rounded-full shrink-0"
+              style={{ background: "linear-gradient(270deg, #7d64c5 10%, #5a4b99 86%)" }}
+            />
+            <span>Our Specialities</span>
+          </div>
+          <p className="lg:col-span-9 font-display text-2xl sm:text-3xl md:text-[36px] font-semibold text-[#3d4048] dark:text-white leading-[1.4]">
+            Interactive proof and measured gains across every repair cycle.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Top-left wide white card: live Before/After comparison */}
+          <div className="lg:col-span-7 rounded-[36px] bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-8 flex flex-col justify-between">
+            <ScrollProductStage />
+          </div>
+
+          {/* Top-right purple gradient card */}
+          <div
+            className="lg:col-span-5 rounded-[36px] text-white p-8 sm:p-10 flex flex-col justify-between min-h-[300px]"
+            style={{ background: "linear-gradient(249deg, #7d64c5 10%, #5a4b99 86%)" }}
+          >
+            <div>
+              <div className="font-display text-4xl sm:text-5xl font-semibold tabular-nums">
+                0.27 to 0.08
+              </div>
+              <div className="mt-2 text-base font-medium text-white/90">
+                Word Error Rate Drop
+              </div>
+            </div>
+            <p className="text-sm text-white/85 leading-relaxed mt-8">
+              Sarvam 105B rewrites ambiguous comma-formatted INR currency into explicit spoken
+              Hindi on BANK-HI-01, verified in a single retest.
+            </p>
+          </div>
+
+          {/* Bottom-left purple gradient card */}
+          <div
+            className="lg:col-span-6 rounded-[36px] text-white p-8 sm:p-10 flex flex-col justify-between min-h-[260px]"
+            style={{ background: "linear-gradient(249deg, #7d64c5 10%, #5a4b99 86%)" }}
+          >
+            <div>
+              <div className="font-display text-4xl sm:text-5xl font-semibold tabular-nums">
+                78% to 90%
+              </div>
+              <div className="mt-2 text-base font-medium text-white/90">
+                Judge Calibration Target
+              </div>
+            </div>
+            <p className="text-sm text-white/85 leading-relaxed mt-8">
+              Automated flags are audited against human labels so speech-to-text noise never
+              inflates bug counts.
+            </p>
+          </div>
+
+          {/* Bottom-right white card: tilted purple guardrail pills */}
+          <div className="lg:col-span-6 rounded-[36px] bg-[var(--surface)] border border-[var(--border)] p-8 sm:p-10 flex flex-col justify-between min-h-[260px]">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--border)]">
+              <div className="text-base font-semibold text-[#3d4048] dark:text-white flex items-center gap-2">
+                <span className="text-[#6958cc]" aria-hidden="true">
+                  ✦
+                </span>
+                <span>A variety of guardrails</span>
+              </div>
+              <span className="text-xs text-[#57576b] dark:text-white/60">Built in</span>
+            </div>
+
+            <div className="pt-8 flex flex-wrap items-center gap-3">
+              {TILTED_PILLS.map((pill) => (
+                <span
+                  key={pill.label}
+                  style={{ transform: `rotate(${pill.rotate})` }}
+                  className="inline-flex items-center px-5 py-2.5 rounded-full bg-[#6958cc] text-white text-sm font-medium shadow-md"
+                >
+                  {pill.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. #Testimonial - AUDIT EVIDENCE DARK SECTION */}
+      <section
+        id="Testimonial"
+        className="relative rounded-[40px] sm:rounded-[56px] bg-[#1b1a21] text-white px-6 sm:px-10 md:px-14 py-14 sm:py-20 overflow-hidden"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 -top-24 -translate-x-1/2 w-[520px] h-72 rounded-full bg-[#6958cc]/35 blur-3xl"
+        />
+
+        <div className="relative z-10 max-w-5xl mx-auto space-y-12">
+          <h2 className="font-display text-4xl sm:text-6xl lg:text-[82px] font-semibold text-center text-white tracking-[-0.04em]">
+            Audit Evidence
+          </h2>
+
+          <div className="space-y-6">
+            {EVIDENCE_CARDS.map((ev) => (
+              <div
+                key={ev.caseId}
+                className="rounded-[32px] bg-white/[0.09] border border-[#434247] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center"
+              >
+                <div className="md:col-span-7 space-y-6">
+                  <p className="font-display text-lg sm:text-2xl font-medium text-white/95 leading-relaxed">
+                    “{ev.quote}”
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <span className="w-11 h-11 rounded-full bg-[#6958cc] text-white text-xs font-bold flex items-center justify-center">
+                      {ev.caseId.slice(0, 2)}
+                    </span>
+                    <div>
+                      <div className="text-sm font-semibold text-white">{ev.caseId}</div>
+                      <div className="text-xs text-white/65">{ev.domain}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="md:col-span-5">
+                  <div className="aspect-[4/3] rounded-[20px] overflow-hidden border border-white/10">
+                    <img
+                      src={ev.image}
+                      alt={ev.alt}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. #FAQ - 2-COLUMN ACCORDION */}
+      <section id="FAQ" className="space-y-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-3 text-base font-medium text-[#3d4048] dark:text-white flex items-center gap-2.5">
+            <span
+              className="inline-block w-3 h-3 rounded-full shrink-0"
+              style={{ background: "linear-gradient(270deg, #7d64c5 10%, #5a4b99 86%)" }}
+            />
+            <span>FAQ</span>
+          </div>
+          <h2 className="lg:col-span-9 font-display text-2xl sm:text-3xl md:text-[36px] font-semibold text-[#3d4048] dark:text-white leading-[1.35]">
+            Got Questions? Frequently Asked Questions
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div
+                key={item.q}
+                className={`rounded-[20px] bg-[var(--surface)] border transition-colors duration-150 ${
+                  isOpen ? "border-[#6958cc]/50" : "border-[var(--border)]"
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left"
+                >
+                  <span className="text-base sm:text-lg font-semibold text-[#3d4048] dark:text-white">
+                    {item.q}
+                  </span>
+                  <span
+                    className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-white transition-transform duration-200"
+                    style={{
+                      background: "linear-gradient(249deg, #7d64c5 10%, #5a4b99 86%)",
+                      transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+                    }}
+                    aria-hidden="true"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen ? (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
+                      className="overflow-hidden"
+                    >
+                      <p className="px-6 pb-5 text-sm text-[#57576b] dark:text-white/75 leading-relaxed">
+                        {item.a}
+                      </p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
   );
 }

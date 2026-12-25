@@ -1,20 +1,21 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --bg: #EFEFF6;
   --surface: #FFFFFF;
-  --surface-subtle: #E6E4F2;
+  --surface-subtle: #E3E1F2;
   --dark-panel: #14141A;
-  --dark-card: #1D1D25;
-  --border: rgba(34, 36, 52, 0.12);
-  --border-strong: rgba(34, 36, 52, 0.24);
-  --text: #222434;
-  --text-muted: #5B5E6E;
-  --accent: #644CE0;
-  --accent-dark: #4E37C8;
-  --accent-soft: rgba(100, 76, 224, 0.12);
-  --action: #644CE0;
-  --action-hover: #533BC9;
+  --dark-card: #1C1B24;
+  --border: rgba(53, 52, 58, 0.12);
+  --border-strong: rgba(53, 52, 58, 0.24);
+  --text: #37373F;
+  --text-muted: #4A4A55;
+  --accent: #6750B9;
+  --accent-dark: #593DB8;
+  --accent-soft: rgba(103, 80, 185, 0.12);
+  --action: #6750B9;
+  --action-hover: #593DB8;
   --fail: #C2362B;
   --fail-bg: #FDECEB;
   --pass: #1F7A55;
@@ -120,6 +121,30 @@ html.dark .pixgro-grid-bg {
   display: flex;
   width: max-content;
   animation: marquee-slide 34s linear infinite reverse;
+}
+
+.pixgro-cta {
+  background: linear-gradient(135deg, #6B51D4 0%, #593DB8 100%);
+  box-shadow: 0 12px 28px -6px rgba(103, 80, 185, 0.48);
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.pixgro-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px -6px rgba(103, 80, 185, 0.62);
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: spin-slow 18s linear infinite;
 }
 
 :focus-visible {
