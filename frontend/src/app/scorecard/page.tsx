@@ -30,10 +30,10 @@ export default function ScorecardPage() {
     <div className="space-y-8">
       <div className="pb-6 border-b border-[var(--border)] flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-mono-tech text-[var(--accent)]">
-            [Judge calibration and model audit]
+          <div className="text-xs font-medium text-[var(--accent)]">
+            Judge calibration and model audit
           </div>
-          <h1 className="font-display text-3xl md:text-5xl font-bold text-[var(--text)]">
+          <h1 className="font-display text-3xl md:text-5xl font-semibold text-[var(--text)]">
             Measured accuracy across models and fixes.
           </h1>
           <p className="text-sm text-[var(--text-muted)]">
@@ -112,9 +112,9 @@ export default function ScorecardPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-semibold text-[var(--text)]">
-                  01 Model comparison ledger
+                  Model comparison
                 </h2>
-                <span className="text-xs font-mono-tech text-[var(--text-muted)]">Sample data</span>
+                <span className="text-xs text-[var(--text-muted)]">Sample data</span>
               </div>
               <div className="border-y border-[var(--border)] bg-[var(--surface)] overflow-hidden">
                 <div className="overflow-x-auto">
@@ -155,7 +155,7 @@ export default function ScorecardPage() {
 
             <div className="border border-[var(--fail)]/40 bg-[var(--fail-bg)] rounded-md p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
               <div className="md:col-span-3 font-display text-base font-semibold text-[var(--fail)]">
-                02 Honest failure note
+                Unsolved failure note
               </div>
               <p className="md:col-span-9 text-sm text-[var(--text)] leading-relaxed">
                 {scorecard.honestFailureNote}

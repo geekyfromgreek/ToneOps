@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Anek_Devanagari, DM_Sans, JetBrains_Mono, Syne } from "next/font/google";
+import { Anek_Devanagari, Anek_Latin, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 
-const syne = Syne({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-display",
   weight: ["500", "600", "700", "800"],
 });
 
-const dmSans = DM_Sans({
+const anekLatin = Anek_Latin({
   subsets: ["latin"],
   variable: "--font-sans",
   weight: ["400", "500", "600", "700"],
@@ -21,15 +21,9 @@ const anekDevanagari = Anek_Devanagari({
   weight: ["400", "500", "600", "700"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500", "600"],
-});
-
 export const metadata: Metadata = {
   title: "ToneOps",
-  description: "Multilingual voice output test harness and failure inspector",
+  description: "AI voice evaluation harness and guardrail for Indian multilingual speech",
 };
 
 export default function RootLayout({
@@ -40,7 +34,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${syne.variable} ${dmSans.variable} ${anekDevanagari.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${anekLatin.variable} ${anekDevanagari.variable}`}
       suppressHydrationWarning
     >
       <body>

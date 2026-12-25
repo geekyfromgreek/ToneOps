@@ -60,14 +60,14 @@ export default function RunsPage() {
       <section id="run-launcher" className="pt-8 border-t border-[var(--border)] space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="text-xs font-mono-tech text-[var(--accent)]">
-              [04 / Interactive runner]
+            <div className="text-xs font-medium text-[var(--accent)]">
+              Test runner
             </div>
             <h2 className="font-display text-2xl md:text-3xl font-semibold text-[var(--text)]">
               Benchmark runs
             </h2>
             <p className="text-sm text-[var(--text-muted)]">
-              Launch multilingual TTS suites and click any run to inspect word-level failures.
+              Launch multilingual TTS suites and open any run to inspect word-level failures.
             </p>
           </div>
           {runs.some((r) => r.status === "running") && effectiveState === "ready" ? (

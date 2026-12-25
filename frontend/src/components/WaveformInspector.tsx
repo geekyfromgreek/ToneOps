@@ -61,9 +61,9 @@ export function WaveformInspector({
 
     const isDark = document.documentElement.classList.contains("dark");
     const styles = getComputedStyle(document.documentElement);
-    const waveColor = isDark ? "rgba(255, 255, 255, 0.24)" : "#94A3B8";
-    const progressColor = styles.getPropertyValue("--accent").trim() || "#FF5E00";
-    const cursorColor = styles.getPropertyValue("--text").trim() || "#F2F4F8";
+    const waveColor = isDark ? "rgba(255, 255, 255, 0.24)" : "#A4A7B8";
+    const progressColor = styles.getPropertyValue("--accent").trim() || "#644CE0";
+    const cursorColor = styles.getPropertyValue("--text").trim() || "#222434";
 
     const ws = WaveSurfer.create({
       container,
