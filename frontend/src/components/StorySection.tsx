@@ -3,11 +3,7 @@
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import {
-  RepairConvergenceClip,
-  ScrollExpandingStage,
-  WaveformScanClip,
-} from "@/components/VisualClips";
+import { ScrollProductStage } from "@/components/VisualClips";
 
 const WORKFLOW_STEPS = [
   {
@@ -15,7 +11,7 @@ const WORKFLOW_STEPS = [
     title: "Acoustic & Multilingual Synthesis",
     detail: "Generates Hindi-English and Marathi-English speech across Bulbul v4 Flash and v3.",
     example: "Prompt: \"आपका EMI ₹1,840 है, कृपया 5 तारीख तक जमा करें।\"",
-    previewImg: "/images/hero-wave-sculpture.svg",
+    previewImg: "/images/hero-studio.jpg",
     tag: "Bulbul TTS",
   },
   {
@@ -23,7 +19,7 @@ const WORKFLOW_STEPS = [
     title: "Dual-Script STT Cross-Audit",
     detail: "Captures saaras:v4 verbatim and codemix transcripts with exact word timestamps.",
     example: "Verbatim: \"एक सौ चौरासी रुपये\" | Codemix: \"184 rupees\"",
-    previewImg: "/images/feature-audit-prism.svg",
+    previewImg: "/images/feature-mic.jpg",
     tag: "Saaras v4",
   },
   {
@@ -31,7 +27,7 @@ const WORKFLOW_STEPS = [
     title: "Entity Guard & Judge Calibration",
     detail: "Flags numeric/code slips as suspected errors and measures judge precision vs humans.",
     example: "Metformin -> मेटफॉर्मिन flagged for review, human labels it STT misheard",
-    previewImg: "/images/toneops-logo.svg",
+    previewImg: "/images/hero-engineer-2.jpg",
     tag: "Entity + WER",
   },
   {
@@ -39,7 +35,7 @@ const WORKFLOW_STEPS = [
     title: "One-Retry Pronunciation Repair",
     detail: "Sarvam 105B or dict_id patches the failing span and proves the fix with before/after audio.",
     example: "₹1,840 rewritten to \"एक हज़ार आठ सौ चालीस रुपये\" (WER 0.27 to 0.08)",
-    previewImg: "/images/feature-repair-loop.svg",
+    previewImg: "/images/feature-console.jpg",
     tag: "Sarvam 105B",
   },
 ];
@@ -52,7 +48,7 @@ const FAILURE_MODES = [
     headline: "Comma-formatted amounts drop a trailing digit",
     expected: "₹1,840",
     heard: "184 रुपये",
-    image: "/images/feature-audit-prism.svg",
+    image: "/images/hero-studio.jpg",
   },
   {
     index: "02",
@@ -61,7 +57,7 @@ const FAILURE_MODES = [
     headline: "Unspaced 10-digit PNR codes merge middle digits",
     expected: "4821950317",
     heard: "482190317",
-    image: "/images/hero-wave-sculpture.svg",
+    image: "/images/feature-mic.jpg",
   },
   {
     index: "03",
@@ -70,7 +66,7 @@ const FAILURE_MODES = [
     headline: "Script switches spike WER even when spoken cleanly",
     expected: "Metformin 500 mg",
     heard: "मेटफॉर्मिन पाँच सौ एमजी",
-    image: "/images/feature-repair-loop.svg",
+    image: "/images/hero-engineer-2.jpg",
   },
 ];
 
@@ -106,31 +102,30 @@ function ScrollNarrativeBand() {
         >
           Fluent speech can still fail a caller{" "}
           <img
-            src="/images/toneops-logo.svg"
-            alt="ToneOps acoustic mark"
-            width={36}
+            src="/images/hero-engineer-2.jpg"
+            alt="Voice reviewer listening in studio"
+            width={48}
             height={36}
-            className="inline-block w-8 h-8 rounded-full align-middle mx-1 border border-[var(--border)]"
+            className="inline-block w-12 h-8 object-cover rounded-full align-middle mx-1 border border-[var(--border)]"
           />{" "}
           when ₹1,840 sounds like 184{" "}
           <img
-            src="/images/feature-audit-prism.svg"
-            alt="Acoustic anomaly prism"
-            width={56}
+            src="/images/feature-console.jpg"
+            alt="Audio mixing console"
+            width={48}
             height={36}
-            className="inline-block w-14 h-8 object-cover rounded-full align-middle mx-1 border border-[var(--border)]"
+            className="inline-block w-12 h-8 object-cover rounded-full align-middle mx-1 border border-[var(--border)]"
           />{" "}
           or a PNR skips a digit.
         </motion.p>
       </div>
 
-      <ScrollExpandingStage />
+      <ScrollProductStage />
     </div>
   );
 }
 
 export function StorySection() {
-  const [previewMode, setPreviewMode] = useState<"before" | "after">("before");
   const [activeStep, setActiveStep] = useState<string>("01");
 
   return (
@@ -186,25 +181,25 @@ export function StorySection() {
             initial={{ opacity: 0.92, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, delay: 0.06, ease: "easeOut" }}
-            className="lg:col-span-5 relative"
+            className="lg:col-span-5"
           >
             <div className="grid grid-cols-12 gap-3 items-end">
-              <div className="col-span-8">
+              <div className="col-span-7">
                 <img
-                  src="/images/hero-wave-sculpture.svg"
-                  alt="Acoustic speech waveform sculpture"
-                  className="w-full h-auto rounded-lg border border-[var(--border)]"
+                  src="/images/hero-studio.jpg"
+                  alt="Indian audio engineer auditing speech output in dark studio"
+                  className="w-full h-72 sm:h-80 object-cover rounded-lg border border-[var(--border)]"
                 />
               </div>
-              <div className="col-span-4 space-y-3">
+              <div className="col-span-5 space-y-3 pb-4">
                 <img
-                  src="/images/feature-audit-prism.svg"
-                  alt="Speech prism visual"
-                  className="w-full h-24 object-cover rounded-md border border-[var(--border)]"
+                  src="/images/hero-engineer-2.jpg"
+                  alt="QA reviewer testing multilingual voice output"
+                  className="w-full h-44 object-cover rounded-lg border border-[var(--border)]"
                 />
                 <img
-                  src="/images/feature-repair-loop.svg"
-                  alt="Waveform convergence visual"
+                  src="/images/feature-mic.jpg"
+                  alt="Studio condenser microphone"
                   className="w-full h-24 object-cover rounded-md border border-[var(--border)]"
                 />
               </div>
@@ -226,46 +221,77 @@ export function StorySection() {
 
       <ScrollNarrativeBand />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 border-y border-[var(--border)] bg-[var(--border)] gap-px">
-        <div className="bg-[var(--bg)] p-5 space-y-1">
-          <div className="font-display text-3xl md:text-4xl font-bold text-[var(--text)]">50+</div>
-          <div className="text-xs font-mono-tech text-[var(--text-muted)]">
-            Curated multilingual prompts
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-2 hidden lg:flex flex-col gap-4">
+          <img
+            src="/images/hero-studio.jpg"
+            alt="Studio audio review"
+            className="w-full h-28 object-cover rounded-md border border-[var(--border)]"
+          />
+          <img
+            src="/images/feature-mic.jpg"
+            alt="Acoustic recording booth"
+            className="w-full h-20 object-cover rounded-md border border-[var(--border)]"
+          />
+        </div>
+
+        <div className="lg:col-span-8 grid grid-cols-2 border border-[var(--border)] bg-[var(--border)] gap-px rounded-md overflow-hidden">
+          <div className="bg-[var(--surface)] p-6 space-y-1">
+            <div className="font-display text-3xl md:text-5xl font-bold text-[var(--text)]">
+              50+
+            </div>
+            <div className="text-xs font-mono-tech text-[var(--text-muted)]">
+              Curated multilingual prompts
+            </div>
+          </div>
+          <div className="bg-[var(--surface)] p-6 space-y-1">
+            <div className="font-display text-3xl md:text-5xl font-bold text-[var(--accent)]">
+              2x
+            </div>
+            <div className="text-xs font-mono-tech text-[var(--text-muted)]">
+              Dual-mode Saaras v4 audit
+            </div>
+          </div>
+          <div className="bg-[var(--surface)] p-6 space-y-1">
+            <div className="font-display text-3xl md:text-5xl font-bold text-[var(--text)]">
+              1-Retry
+            </div>
+            <div className="text-xs font-mono-tech text-[var(--text-muted)]">
+              Verified pronunciation repair
+            </div>
+          </div>
+          <div className="bg-[var(--surface)] p-6 space-y-1">
+            <div className="font-display text-3xl md:text-5xl font-bold text-[var(--pass)]">
+              100%
+            </div>
+            <div className="text-xs font-mono-tech text-[var(--text-muted)]">
+              Credit-capped execution guard
+            </div>
           </div>
         </div>
-        <div className="bg-[var(--bg)] p-5 space-y-1">
-          <div className="font-display text-3xl md:text-4xl font-bold text-[var(--accent)]">2x</div>
-          <div className="text-xs font-mono-tech text-[var(--text-muted)]">
-            Dual-mode Saaras v4 audit
-          </div>
-        </div>
-        <div className="bg-[var(--bg)] p-5 space-y-1">
-          <div className="font-display text-3xl md:text-4xl font-bold text-[var(--text)]">
-            1-Retry
-          </div>
-          <div className="text-xs font-mono-tech text-[var(--text-muted)]">
-            Verified pronunciation fix loop
-          </div>
-        </div>
-        <div className="bg-[var(--bg)] p-5 space-y-1">
-          <div className="font-display text-3xl md:text-4xl font-bold text-[var(--pass)]">
-            100%
-          </div>
-          <div className="text-xs font-mono-tech text-[var(--text-muted)]">
-            Credit-capped execution guard
-          </div>
+
+        <div className="lg:col-span-2 hidden lg:flex flex-col gap-4">
+          <img
+            src="/images/feature-console.jpg"
+            alt="Audio mastering console"
+            className="w-full h-20 object-cover rounded-md border border-[var(--border)]"
+          />
+          <img
+            src="/images/hero-engineer-2.jpg"
+            alt="Voice QA engineer"
+            className="w-full h-28 object-cover rounded-md border border-[var(--border)]"
+          />
         </div>
       </div>
 
       <div className="space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-6 space-y-3">
+          <div className="lg:col-span-6">
             <img
-              src="/images/feature-audit-prism.svg"
-              alt="Acoustic anomaly localization visual"
-              className="w-full h-48 object-cover rounded-md border border-[var(--border)]"
+              src="/images/feature-mic.jpg"
+              alt="Studio microphone capturing multilingual speech"
+              className="w-full h-64 sm:h-72 object-cover rounded-md border border-[var(--border)]"
             />
-            <WaveformScanClip />
           </div>
 
           <div className="lg:col-span-6 p-2 md:p-4 space-y-4">
@@ -294,92 +320,12 @@ export function StorySection() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-6 border-t border-[var(--border)]">
-          <div className="lg:col-span-6 border border-[var(--border)] bg-[var(--surface)] rounded-md p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-              <span className="text-xs font-mono-tech text-[var(--accent)]">
-                BANK-HI-01 live proof
-              </span>
-              <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setPreviewMode("before")}
-                  className={`relative px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 ${
-                    previewMode === "before"
-                      ? "text-[var(--text)]"
-                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  {previewMode === "before" ? (
-                    <motion.span
-                      layoutId="story-split-pill"
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute inset-0 rounded-full bg-[var(--surface-subtle)] border border-[var(--border)]"
-                    />
-                  ) : null}
-                  <span className="relative z-10">Before fix</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewMode("after")}
-                  className={`relative px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 ${
-                    previewMode === "after"
-                      ? "text-[var(--text)]"
-                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  {previewMode === "after" ? (
-                    <motion.span
-                      layoutId="story-split-pill"
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute inset-0 rounded-full bg-[var(--surface-subtle)] border border-[var(--border)]"
-                    />
-                  ) : null}
-                  <span className="relative z-10">After fix</span>
-                </button>
-              </div>
-            </div>
-
-            <AnimatePresence mode="wait">
-              {previewMode === "before" ? (
-                <motion.div
-                  key="split-before"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="space-y-3"
-                >
-                  <div className="p-3 rounded border border-[var(--border)] bg-[var(--bg)] text-sm">
-                    आपका EMI{" "}
-                    <span className="px-1.5 py-0.5 rounded bg-[var(--fail-bg)] text-[var(--fail)]">
-                      ₹1,840
-                    </span>{" "}
-                    है, कृपया 5 तारीख तक जमा करें।
-                  </div>
-                  <div className="p-3 rounded border border-[var(--fail)]/40 bg-[var(--fail-bg)] text-sm font-medium text-[var(--fail)]">
-                    Heard: आपका ईएमआई एक सौ चौरासी रुपये (184) है
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="split-after"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="space-y-3"
-                >
-                  <div className="p-3 rounded border border-[var(--border)] bg-[var(--bg)] text-sm">
-                    Rewrite: आपका EMI एक हज़ार आठ सौ चालीस रुपये है
-                  </div>
-                  <div className="p-3 rounded border border-[var(--pass)]/40 bg-[var(--pass-bg)] text-sm font-medium text-[var(--pass)]">
-                    Heard: आपका ईएमआई एक हज़ार आठ सौ चालीस रुपये है (Fixed)
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <RepairConvergenceClip />
+          <div className="lg:col-span-6">
+            <img
+              src="/images/feature-console.jpg"
+              alt="Sound engineer adjusting calibration console"
+              className="w-full h-64 sm:h-72 object-cover rounded-md border border-[var(--border)]"
+            />
           </div>
 
           <div className="lg:col-span-6 p-2 md:p-4 space-y-4">
@@ -398,11 +344,12 @@ export function StorySection() {
               When an entity check fails, Sarvam 105B proposes a targeted repair, retests once,
               and verifies whether WER and spoken entities improved.
             </div>
-            <img
-              src="/images/feature-repair-loop.svg"
-              alt="Signal repair convergence graphic"
-              className="w-full h-36 object-cover rounded-md border border-[var(--border)]"
-            />
+            <Link
+              href="/scorecard"
+              className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-full border border-[var(--border-strong)] text-[var(--text)] hover:border-[var(--text)] transition-colors duration-150"
+            >
+              View scorecard
+            </Link>
           </div>
         </div>
       </div>
@@ -418,7 +365,7 @@ export function StorySection() {
             </h2>
           </div>
           <span className="text-xs text-[var(--text-muted)]">
-            Hover or click any row to preview stage media
+            Hover or click any row to preview stage photography
           </span>
         </div>
 
@@ -480,7 +427,7 @@ export function StorySection() {
                         <img
                           src={step.previewImg}
                           alt={step.title}
-                          className="w-24 h-12 object-cover rounded border border-[var(--border)] -rotate-2"
+                          className="w-24 h-14 object-cover rounded border border-[var(--border)] -rotate-2"
                         />
                       </div>
                     </motion.div>
