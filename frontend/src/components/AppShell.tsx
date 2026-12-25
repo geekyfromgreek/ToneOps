@@ -91,13 +91,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
 
           <header className="sticky top-3 z-40 mx-auto w-full max-w-6xl px-3 sm:px-4">
-            <div className="rounded-2xl md:rounded-full border border-[var(--border)] bg-[var(--surface)]/95 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div className="rounded-2xl md:rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
               <div className="flex flex-wrap items-center gap-2 sm:gap-5 min-w-0">
                 <Link
                   href="/"
                   className="inline-flex items-center gap-2 text-sm font-semibold font-display tracking-tight text-[var(--text)] whitespace-nowrap"
                 >
-                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
+                  <img
+                    src="/images/toneops-logo.svg"
+                    alt="ToneOps logo"
+                    width={24}
+                    height={24}
+                    className="w-6 h-6 rounded-md shrink-0"
+                  />
                   <span>ToneOps</span>
                 </Link>
 
@@ -172,14 +178,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="mx-auto max-w-6xl px-4 pt-10 pb-6 space-y-10">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-xs">
                 <div className="md:col-span-5 space-y-3">
-                  <div className="inline-flex items-center gap-2 text-sm font-semibold font-display text-[var(--text)]">
-                    <span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)]" />
+                  <div className="inline-flex items-center gap-2.5 text-sm font-semibold font-display text-[var(--text)]">
+                    <img
+                      src="/images/toneops-logo.svg"
+                      alt="ToneOps logo"
+                      width={24}
+                      height={24}
+                      className="w-6 h-6 rounded-md shrink-0"
+                    />
                     <span>ToneOps</span>
                   </div>
                   <p className="text-sm text-[var(--text-muted)] max-w-sm leading-relaxed">
-                    Multilingual voice output harness. Tests Bulbul models on hard Indian prompts,
-                    checks transcripts with Saaras, repairs pronunciations with Sarvam 105B, and
-                    tracks measured judge accuracy.
+                    Voice Reliability & Pronunciation Guard for Indian AI systems. Audits Bulbul
+                    speech output, verifies transcripts with Saaras, repairs errors with Sarvam 105B,
+                    and gates releases before callers hear failures.
                   </p>
                 </div>
 
