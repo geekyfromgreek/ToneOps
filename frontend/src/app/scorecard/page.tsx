@@ -116,7 +116,60 @@ export default function ScorecardPage() {
                 </h2>
                 <span className="text-xs text-[var(--text-muted)]">Sample data</span>
               </div>
-              <div className="border-y border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+              {/* Mobile card list */}
+              <div className="md:hidden space-y-3">
+                {(effectiveState === "partial"
+                  ? scorecard.modelRows.slice(0, 2)
+                  : scorecard.modelRows
+                ).map((row) => (
+                  <div
+                    key={`mobile-${row.model}`}
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+                      <span className="font-semibold text-sm text-[var(--text)]">{row.model}</span>
+                      <span className="text-xs text-[var(--text-muted)] tabular-nums">
+                        {row.casesRun} cases
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
+                      <div>
+                        <div className="text-[var(--text-muted)]">Entity pass</div>
+                        <div className="mt-0.5 text-sm font-semibold text-[var(--text)]">
+                          {Math.round(row.entityPassRate * 100)}%
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[var(--text-muted)]">Mean WER</div>
+                        <div className="mt-0.5 text-sm font-semibold text-[var(--text)]">
+                          {row.meanWer.toFixed(2)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[var(--text-muted)]">p50 TTFA</div>
+                        <div className="mt-0.5 text-sm font-semibold text-[var(--text)]">
+                          {row.p50TtfaMs} ms
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[var(--text-muted)]">p95 TTFA</div>
+                        <div className="mt-0.5 text-sm font-semibold text-[var(--text)]">
+                          {row.p95TtfaMs} ms
+                        </div>
+                      </div>
+                      <div className="col-span-2 pt-2 border-t border-[var(--border)] flex items-center justify-between">
+                        <span className="text-[var(--text-muted)]">Credits / case</span>
+                        <span className="text-sm font-semibold text-[var(--text)]">
+                          {row.creditsPerCase.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block border-y border-[var(--border)] bg-[var(--surface)] overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>

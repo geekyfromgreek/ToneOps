@@ -261,9 +261,9 @@ export function StorySection() {
         <motion.div
           style={{ y: watermarkY }}
           aria-hidden="true"
-          className="pointer-events-none select-none text-center -mt-4 sm:-mt-8 -mb-10 sm:-mb-16 overflow-hidden"
+          className="pointer-events-none select-none text-center -mt-2 sm:-mt-8 -mb-5 sm:-mb-16 overflow-hidden px-1"
         >
-          <span className="font-display font-bold text-[20vw] lg:text-[240px] leading-[0.82] tracking-[-0.05em] text-[#d7d7e6] dark:text-white/[0.06]">
+          <span className="font-display font-bold text-[17vw] sm:text-[18vw] lg:text-[240px] leading-[0.84] tracking-[-0.05em] text-[#d7d7e6] dark:text-white/[0.06]">
             ToneOps
           </span>
         </motion.div>
@@ -408,10 +408,10 @@ export function StorySection() {
       </section>
 
       {/* 3. CROSSED DIAGONAL MARQUEE BANDS */}
-      <section aria-label="Guardrail capabilities marquee" className="relative py-12 overflow-hidden">
-        <div className="relative -mx-8 sm:-mx-16">
-          <div className="rotate-[3deg] bg-[#1c1b22] text-white py-5 border-y border-white/10">
-            <div className="marquee-track items-center gap-8 text-xl sm:text-2xl font-display font-semibold whitespace-nowrap">
+      <section aria-label="Guardrail capabilities marquee" className="relative py-14 sm:py-20 overflow-x-clip">
+        <div className="relative -mx-6 sm:-mx-16">
+          <div className="rotate-[2deg] sm:rotate-[3deg] bg-[#1c1b22] text-white py-4 sm:py-5 border-y border-white/10">
+            <div className="marquee-track items-center gap-6 sm:gap-8 text-lg sm:text-2xl font-display font-semibold whitespace-nowrap">
               {[
                 "Dual STT Audit",
                 "Real Word Timestamps",
@@ -424,7 +424,7 @@ export function StorySection() {
                 "Credit Breaker",
                 "Human Sign-Off",
               ].map((item, i) => (
-                <span key={`dark-${item}-${i}`} className="inline-flex items-center gap-8">
+                <span key={`dark-${item}-${i}`} className="inline-flex items-center gap-6 sm:gap-8">
                   <span>{item}</span>
                   <span className="text-[#8C7AE6]" aria-hidden="true">
                     ✦
@@ -435,10 +435,10 @@ export function StorySection() {
           </div>
 
           <div
-            className="-mt-6 -rotate-[3deg] text-white py-5 shadow-xl"
+            className="-mt-4 sm:-mt-6 -rotate-[2deg] sm:-rotate-[3deg] text-white py-4 sm:py-5 shadow-lg"
             style={{ background: "linear-gradient(299deg, #7d64c5 10%, #5a4b99 86%)" }}
           >
-            <div className="marquee-track-reverse items-center gap-8 text-xl sm:text-2xl font-display font-semibold whitespace-nowrap">
+            <div className="marquee-track-reverse items-center gap-6 sm:gap-8 text-lg sm:text-2xl font-display font-semibold whitespace-nowrap">
               {[
                 "AI Voice Harness",
                 "Multilingual Guardrail",
@@ -449,7 +449,7 @@ export function StorySection() {
                 "Sarvam 105B Repair",
                 "Release Gate",
               ].map((item, i) => (
-                <span key={`purple-${item}-${i}`} className="inline-flex items-center gap-8">
+                <span key={`purple-${item}-${i}`} className="inline-flex items-center gap-6 sm:gap-8">
                   <span>{item}</span>
                   <span className="text-white/75" aria-hidden="true">
                     ✦
@@ -531,16 +531,16 @@ export function StorySection() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10">
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-white/10">
                     <div>
                       <div className="text-xs text-white/60">{card.metricALabel}</div>
-                      <div className="font-display text-2xl sm:text-3xl font-semibold text-white tabular-nums mt-1">
+                      <div className="font-display text-xl sm:text-3xl font-semibold text-white tabular-nums mt-1 break-all">
                         {card.metricAValue}
                       </div>
                     </div>
                     <div>
                       <div className="text-xs text-white/60">{card.metricBLabel}</div>
-                      <div className="font-display text-2xl sm:text-3xl font-semibold text-[#9B8AFB] tabular-nums mt-1">
+                      <div className="font-display text-xl sm:text-3xl font-semibold text-[#9B8AFB] tabular-nums mt-1">
                         {card.metricBValue}
                       </div>
                     </div>

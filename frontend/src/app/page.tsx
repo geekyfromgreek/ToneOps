@@ -92,7 +92,83 @@ export default function RunsPage() {
           partialBannerText="Showing completed fixture runs only. Live Sarvam runs and Supabase persistence start in Step 3."
           onRetry={() => setViewState("ready")}
         >
-          <div className="border-y border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+          {/* Mobile card list */}
+          <div className="md:hidden space-y-3">
+            {visibleRuns.map((run) => {
+              const statusMeta = runStatusLabel(run.status);
+              const pct =
+                run.totalCases > 0
+                  ? Math.round((run.completedCases / run.totalCases) * 100)
+                  : 0;
+              return (
+                <div
+                  key={`mobile-${run.id}`}
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/runs/${run.id}`}
+                        className="font-semibold text-sm text-[var(--text)] hover:text-[var(--accent)] leading-snug block"
+                      >
+                        {run.title}
+                      </Link>
+                      <div className="mt-0.5 text-xs text-[var(--text-muted)] tabular-nums">
+                        {run.id} · {run.createdAt}
+                      </div>
+                    </div>
+                    <StatusPill kind={statusMeta.kind} label={statusMeta.text} />
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-xs text-[var(--text)] tabular-nums">
+                      <span>
+                        Progress {run.completedCases}/{run.totalCases}
+                      </span>
+                      <span className="text-[var(--text-muted)]">{pct}%</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--accent)]"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-[var(--border)]">
+                    <div>
+                      <span className="text-[var(--text-muted)] block">Packs</span>
+                      <span className="text-[var(--text)] font-medium">{run.packs.join(", ")}</span>
+                    </div>
+                    <div>
+                      <span className="text-[var(--text-muted)] block">Models</span>
+                      <span className="text-[var(--text)] font-medium">{run.models.join(", ")}</span>
+                    </div>
+                    <div>
+                      <span className="text-[var(--text-muted)] block">Flags</span>
+                      <span className="tabular-nums">
+                        <span className="text-[var(--fail)] font-medium">{run.failedCount} fail</span>
+                        <span className="text-[var(--text-muted)]"> · </span>
+                        <span className="text-[var(--review)] font-medium">{run.reviewCount} rev</span>
+                        <span className="text-[var(--text-muted)]"> · </span>
+                        <span className="text-[var(--pass)]">{run.passCount} pass</span>
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[var(--text-muted)] block">Credits</span>
+                      <span className="tabular-nums font-medium text-[var(--text)]">
+                        {run.creditsUsed.toFixed(1)}{" "}
+                        <span className="text-[var(--text-muted)] font-normal">/ {run.creditCap}</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden md:block border-y border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
