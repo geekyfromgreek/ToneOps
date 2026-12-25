@@ -1,0 +1,174 @@
+"""Pydantic v2 schemas matching frontend/src/lib/types.ts."""
+
+from datetime import UTC, datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+RunStatus = Literal["completed", "running", "stopped_cap", "failed"]
+EvalStatus = Literal["fail", "review", "pass"]
+HumanLabel = Literal["unreviewed", "confirmed_bug", "stt_error", "valid_variant"]
+FixOutcome = Literal["fixed", "unchanged", "worse"]
+MatchKind = Literal["exact", "variant", "mismatch"]
+FieldType = Literal["currency", "booking_code", "dosage", "proper_noun", "code_mix"]
+PackName = Literal["banking", "railways", "health", "code_switching", "expressive"]
+LanguageCode = Literal["hi-IN", "mr-IN"]
+ModelId = Literal["bulbul:v4-flash", "bulbul:v3"]
+
+# Safe starter speaker registry per public TTS model.
+SPEAKERS_BY_MODEL: dict[str, list[str]] = {
+    "bulbul:v4-flash": ["ishita_hi_banking", "rohan_mr_support", "ananya_hi_companion"],
+    "bulbul:v3": ["meera", "pavithra", "maitreyi", "arvind"],
+}
+
+
+class CamelModel(BaseModel):
+    """Base schema serializing snake_case fields as camelCase JSON."""
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+        alias_generator=to_camel,
+        str_strip_whitespace=True,
+    )
+
+
+class WordTimestamp(CamelModel):
+    text: str
+    start_sec: float = Field(ge=0.0)
+    end_sec: float = Field(ge=0.0)
+
+
+class AlignedWord(CamelModel):
+    index: int = Field(ge=0)
+    expected: str
+    heard: str
+    match: MatchKind
+    field_id: str | None = None
+    start_sec: float | None = Field(default=None, ge=0.0)
+    end_sec: float | None = Field(default=None, ge=0.0)
+
+
+class FailedField(CamelModel):
+    id: str
+    field_name: str
+    field_type: FieldType
+    expected_value: str
+    accepted_forms: list[str]
+    heard_value: str
+    reason: str
+    start_sec: float | None = Field(default=None, ge=0.0)
+    end_sec: float | None = Field(default=None, ge=0.0)
+
+
+class FixAttempt(CamelModel):
+    method: Literal["dict_id", "text_rewrite"]
+    proposal_note: str
+    before_text: str
+    after_text: str
+    before_audio_url: str
+    after_audio_url: str
+    after_heard_transcript: str
+    after_codemix_transcript: str
+    after_aligned_words: list[AlignedWord]
+    after_wer: float = Field(ge=0.0)
+    outcome: FixOutcome
+
+
+class CaseEvaluation(CamelModel):
+    id: str
+    case_id: str
+    pack: PackName
+    language: LanguageCode
+    model: ModelId
+    speaker: str
+    input_text: str = Field(max_length=500)
+    verbatim_transcript: str
+    codemix_transcript: str
+    audio_url: str
+    duration_sec: float = Field(ge=0.0)
+    ttfa_ms: int = Field(ge=0)
+    cost_credits: float = Field(ge=0.0)
+    wer: float = Field(ge=0.0)
+    entity_f1: float = Field(ge=0.0, le=1.0)
+    status: EvalStatus
+    human_label: HumanLabel = "unreviewed"
+    has_real_timestamps: bool = False
+    word_timestamps: list[WordTimestamp] | None = None
+    aligned_words: list[AlignedWord] = Field(default_factory=list)
+    failed_fields: list[FailedField] = Field(default_factory=list)
+    fix_attempt: FixAttempt | None = None
+
+
+class BenchmarkRun(CamelModel):
+    id: str
+    title: str
+    created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
+    packs: list[str]
+    models: list[ModelId]
+    speaker: str
+    credit_cap: float = Field(gt=0.0, le=1000.0)
+    credits_used: float = Field(default=0.0, ge=0.0)
+    total_cases: int = Field(default=0, ge=0)
+    completed_cases: int = Field(default=0, ge=0)
+    failed_count: int = Field(default=0, ge=0)
+    review_count: int = Field(default=0, ge=0)
+    pass_count: int = Field(default=0, ge=0)
+    status: RunStatus = "running"
+    items: list[CaseEvaluation] = Field(default_factory=list)
+
+
+class CreateRunRequest(CamelModel):
+    title: str = Field(min_length=2, max_length=120)
+    packs: list[PackName] = Field(min_length=1)
+    models: list[ModelId] = Field(min_length=1)
+    speaker: str = Field(min_length=1, max_length=80)
+    credit_cap: float = Field(gt=0.0, le=1000.0)
+
+
+class HumanReviewRequest(CamelModel):
+    label: HumanLabel
+    note: str = Field(default="", max_length=500)
+
+
+class ModelScoreRow(CamelModel):
+    model: ModelId
+    cases_run: int = Field(ge=0)
+    entity_pass_rate: float = Field(ge=0.0, le=1.0)
+    mean_wer: float = Field(ge=0.0)
+    p50_ttfa_ms: int = Field(ge=0)
+    p95_ttfa_ms: int = Field(ge=0)
+    credits_per_case: float = Field(ge=0.0)
+
+
+class ScorecardSummary(CamelModel):
+    is_sample_data: bool = True
+    sample_notice: str
+    credits_used: float = Field(ge=0.0)
+    credit_budget: float = Field(ge=0.0)
+    human_labelled_clips: int = Field(ge=0)
+    judge_precision: float = Field(ge=0.0, le=1.0)
+    judge_recall: float = Field(ge=0.0, le=1.0)
+    fix_recovery_rate: float = Field(ge=0.0, le=1.0)
+    worse_after_fix_count: int = Field(ge=0)
+    honest_failure_note: str
+    model_rows: list[ModelScoreRow] = Field(default_factory=list)
+
+
+class CreditStatusResponse(CamelModel):
+    session_cap: float
+    session_used: float
+    session_remaining: float
+    total_budget: float
+    run_caps: dict[str, float]
+    run_used: dict[str, float]
+
+
+class HealthResponse(CamelModel):
+    status: Literal["ok"] = "ok"
+    app: str
+    env: str
+    sarvam_key_configured: bool
+    session_credit_cap: float
+    session_credits_used: float
+    sample_data_mode: bool = True

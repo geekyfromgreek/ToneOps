@@ -1,0 +1,71 @@
+"""Server-side application settings loaded from environment variables and .env."""
+
+from functools import lru_cache
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Configuration for the ToneOps FastAPI backend.
+
+    Secrets are wrapped in SecretStr so they are redacted if settings are printed
+    or logged accidentally.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    app_name: str = "ToneOps API"
+    app_env: str = "dev"
+
+    # Server-side Sarvam credentials (never sent to the browser)
+    sarvam_api_key: SecretStr | None = Field(default=None, alias="SARVAM_API_KEY")
+    sarvam_timeout_sec: float = Field(default=90.0, gt=0.0)
+
+    # Configurable default model identifiers
+    default_tts_model: str = "bulbul:v4-flash"
+    default_stt_model: str = "saaras:v4"
+    default_llm_model: str = "sarvam-105b"
+
+    # Credit breaker caps (1 credit = INR 1)
+    session_credit_cap: float = Field(default=80.0, ge=0.0, alias="TONEOPS_SESSION_CREDIT_CAP")
+    total_credit_budget: float = Field(default=1000.0, ge=0.0, alias="TONEOPS_TOTAL_CREDIT_BUDGET")
+
+    # Optional token guarding mutating/paid endpoints
+    admin_token: SecretStr | None = Field(default=None, alias="TONEOPS_ADMIN_TOKEN")
+
+    # Storage and optional observability / proxy cache
+    database_url: str = Field(default="sqlite:///./data/toneops.db", alias="DATABASE_URL")
+    supabase_url: str = Field(default="", alias="SUPABASE_URL")
+    supabase_key: SecretStr | None = Field(default=None, alias="SUPABASE_KEY")
+    langfuse_public_key: str = Field(default="", alias="LANGFUSE_PUBLIC_KEY")
+    langfuse_secret_key: SecretStr | None = Field(default=None, alias="LANGFUSE_SECRET_KEY")
+    langfuse_host: str = Field(default="https://cloud.langfuse.com", alias="LANGFUSE_HOST")
+    redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+
+    # Allowed frontend origins for CORS
+    cors_origins: list[str] = Field(
+        default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
+    )
+
+    def has_sarvam_key(self) -> bool:
+        """Return True when a non-empty Sarvam API key is configured."""
+        return bool(self.sarvam_api_key and self.sarvam_api_key.get_secret_value().strip())
+
+    def get_sarvam_key(self) -> str:
+        """Return the raw Sarvam API key or raise ValueError if missing."""
+        if not self.has_sarvam_key():
+            raise ValueError("SARVAM_API_KEY is not configured on the server.")
+        assert self.sarvam_api_key is not None
+        return self.sarvam_api_key.get_secret_value().strip()
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return a cached Settings instance for dependency injection."""
+    return Settings()
