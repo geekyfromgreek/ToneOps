@@ -4,6 +4,7 @@
 !.env.example
 ToneOps PRD.md
 docs/day1-findings.md
+docs/beta-feedback-log.md
 
 # Python / uv
 .venv/
