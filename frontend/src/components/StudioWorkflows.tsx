@@ -39,7 +39,7 @@ export function StudioWorkflows({
   // Tab 1: Translate -> Audit
   const [srcText, setSrcText] = useState("Your EMI of Rs. 1,840 is due on the 5th of next month.");
   const [targetLang, setTargetLang] = useState("mr-IN");
-  const [useBeta, setUseBeta] = useState(false);
+  const [useBeta, setUseBeta] = useState(true);
   const [lastRunId, setLastRunId] = useState<string | null>(null);
   const [lastSummary, setLastSummary] = useState<string | null>(null);
 

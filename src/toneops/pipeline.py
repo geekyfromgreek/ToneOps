@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import re
 import time
@@ -216,6 +217,66 @@ class LiveSarvamVoiceClient:
             )
         return deterministic_rewrite_fallback(expected_text)
 
+    def judge_semantic(
+        self,
+        *,
+        expected_text: str,
+        verbatim_transcript: str,
+        codemix_transcript: str,
+        failed_reasons: list[str],
+    ) -> dict[str, str] | None:
+        """Ask sarvam-105b whether heard speech is semantically equivalent in real-world Indian usage.
+
+        Returns {"verdict": "pass"|"review"|"fail", "reason": "..."} or None on empty/error.
+        """
+        prompt = (
+            "You are a strict Indian multilingual voice QA judge. "
+            "Compare what the caller SHOULD hear with what STT heard. "
+            "Treat natural spoken equivalences as PASS (e.g. 'Rs. 1,840' == 'one thousand eight hundred "
+            "and forty rupees', '0.05 mg' == 'zero point zero five milligram', 'ToneOps' == 'Tone Ops', "
+            "'5th' == 'fifth', '5 ml' == 'five millilitre'). "
+            "Mark FAIL if: a digit/amount/decimal/zero is genuinely wrong or dropped, "
+            "a markup tag like <happy> or [LAUGH] is spoken aloud, or a date like 3/11 is read as 'three by eleven'. "
+            "Mark REVIEW if verbatim and codemix STT disagree on a critical code/amount. "
+            'Respond ONLY with JSON: {"verdict":"pass|review|fail","reason":"short reason"}.'
+        )
+        user_msg = (
+            f"Expected: {expected_text}\n"
+            f"Verbatim STT: {verbatim_transcript}\n"
+            f"Codemix STT: {codemix_transcript}\n"
+            f"Deterministic flags: {'; '.join(failed_reasons) or 'none'}"
+        )
+        try:
+            resp = self._client.chat.completions(
+                model=self._llm_model,
+                messages=[
+                    {"role": "system", "content": prompt},
+                    {"role": "user", "content": user_msg},
+                ],
+                temperature=0.0,
+                max_tokens=4096,
+                reasoning_effort="low",
+            )
+            content = (
+                resp.choices[0].message.content
+                if resp.choices and resp.choices[0].message
+                else None
+            )
+            if not content or not content.strip():
+                return None
+            raw = content.strip()
+            match = re.search(r"\{.*\}", raw, re.DOTALL)
+            if not match:
+                return None
+            parsed = json.loads(match.group(0))
+            verdict = str(parsed.get("verdict", "")).lower().strip()
+            if verdict not in ("pass", "review", "fail"):
+                return None
+            return {"verdict": verdict, "reason": str(parsed.get("reason", ""))[:240]}
+        except (ValueError, RuntimeError, TypeError, json.JSONDecodeError) as exc:
+            logging.getLogger(__name__).warning("sarvam-105b semantic judge skipped: %s", exc)
+            return None
+
 
 def deterministic_rewrite_fallback(text: str) -> str:
     """Safe fallback rewrite when the reasoning LLM returns empty content.
@@ -273,7 +334,34 @@ def evaluate_case(
             entities=list(spec.entities),
             word_timestamps=stt.word_timestamps,
         )
-        reservation.commit(estimate.total)
+        final_status = check.status
+        final_f1 = check.entity_f1
+        final_failed_fields = check.failed_fields
+        final_cost = estimate.total
+
+        # Run sarvam-105b semantic judge whenever deterministic rules raise a flag.
+        # This eliminates false alarms on valid spoken equivalences while keeping real bugs flagged.
+        judge_fn = getattr(client, "judge_semantic", None)
+        if final_status != "pass" and callable(judge_fn):
+            llm_verdict = judge_fn(
+                expected_text=spec.text,
+                verbatim_transcript=stt.verbatim,
+                codemix_transcript=stt.codemix,
+                failed_reasons=[f.reason for f in check.failed_fields],
+            )
+            final_cost = round(final_cost + 0.05, 4)
+            if isinstance(llm_verdict, dict):
+                v = llm_verdict.get("verdict")
+                if v == "pass":
+                    final_status = "pass"
+                    final_f1 = 1.0
+                    final_failed_fields = []
+                elif v in ("review", "fail"):
+                    final_status = v
+                    if llm_verdict.get("reason") and final_failed_fields:
+                        final_failed_fields[0].reason = llm_verdict["reason"]
+
+        reservation.commit(final_cost)
         return CaseEvaluation(
             id=f"{run_id}-{spec.case_id}-{safe_model}",
             case_id=spec.case_id,
@@ -287,15 +375,15 @@ def evaluate_case(
             audio_url=f"/v1/audio/{run_id}/{wav_name}",
             duration_sec=synth.duration_sec,
             ttfa_ms=synth.latency_ms,
-            cost_credits=estimate.total,
+            cost_credits=final_cost,
             wer=check.wer,
-            entity_f1=check.entity_f1,
-            status=check.status,
+            entity_f1=final_f1,
+            status=final_status,
             human_label="unreviewed",
             has_real_timestamps=bool(stt.word_timestamps),
             word_timestamps=stt.word_timestamps,
             aligned_words=check.aligned_words,
-            failed_fields=check.failed_fields,
+            failed_fields=final_failed_fields,
             fix_attempt=None,
         )
     except Exception:

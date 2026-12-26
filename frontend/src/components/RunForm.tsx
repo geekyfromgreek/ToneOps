@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SAMPLE_SPEAKERS_BY_MODEL } from "@/lib/fixtures";
 import type { CreateRunPayload, ModelId } from "@/lib/types";
 
@@ -56,7 +56,14 @@ export function RunForm({
 
   const [title, setTitle] = useState("Live custom voice check");
   const [packs, setPacks] = useState<string[]>(["banking"]);
-  const [models, setModels] = useState<ModelId[]>(["bulbul:v4-flash"]);
+  const [models, setModels] = useState<ModelId[]>(
+    betaVoiceConfigured ? ["beta-voice"] : ["bulbul:v4-flash"],
+  );
+  useEffect(() => {
+    if (betaVoiceConfigured) {
+      setModels((prev) => (prev.includes("beta-voice") ? prev : ["beta-voice"]));
+    }
+  }, [betaVoiceConfigured]);
   const primaryModel = models[0] ?? "bulbul:v4-flash";
   const speakerOptions = SAMPLE_SPEAKERS_BY_MODEL[primaryModel];
   const [speaker, setSpeaker] = useState<string>(speakerOptions[0]);

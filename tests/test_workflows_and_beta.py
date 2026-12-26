@@ -119,3 +119,47 @@ def test_doc_to_tests_workflow_extracts_entities(tmp_path: Path) -> None:
     assert len(candidates) == 2
     assert any(e["fieldType"] == "currency" for e in candidates[0]["entities"])
     assert any(e["fieldType"] == "dosage" for e in candidates[1]["entities"])
+
+
+def test_semantic_judge_clears_false_positive_review(tmp_path: Path) -> None:
+    class _JudgePassClient(_FakeMultiModelClient):
+        def transcribe_dual(self, *, audio_path: Path, language_code: str) -> TranscriptionResult:
+            _ = (audio_path, language_code)
+            return TranscriptionResult(
+                verbatim="Give zero point zero five milligram drops",
+                codemix="Give zero point zero five milligram drops",
+                word_timestamps=[WordTimestamp(text="Give", start_sec=0.1, end_sec=0.3)],
+            )
+
+        def judge_semantic(
+            self,
+            *,
+            expected_text: str,
+            verbatim_transcript: str,
+            codemix_transcript: str,
+            failed_reasons: list[str],
+        ) -> dict[str, str]:
+            _ = (expected_text, verbatim_transcript, codemix_transcript, failed_reasons)
+            return {"verdict": "pass", "reason": "Spoken milligram phrase matches 0.05 mg."}
+
+    cfg = Settings(_env_file=None)
+    client = TestClient(create_app(cfg, voice_client=_JudgePassClient(), audio_root=tmp_path / "a"))
+    created = client.post(
+        "/v1/runs",
+        json={
+            "title": "Semantic judge test",
+            "packs": [],
+            "models": ["bulbul:v4-flash"],
+            "speaker": "aparna_en_companion",
+            "creditCap": 5,
+            "customCases": [{"text": "Give 0.05 mg drops", "language": "en-IN", "pack": "health"}],
+        },
+    )
+    assert created.status_code == 201
+    run_id = created.json()["id"]
+    executed = client.post(f"/v1/runs/{run_id}/execute")
+    assert executed.status_code == 200
+    item = executed.json()["items"][0]
+    assert item["status"] == "pass"
+    assert item["entityF1"] == 1.0
+    assert item["failedFields"] == []

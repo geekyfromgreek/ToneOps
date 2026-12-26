@@ -61,10 +61,12 @@ export function ToneOpsRobot3D({ anchorId = "test-agent-anchor" }: { anchorId?: 
     const key = new THREE.DirectionalLight(0xffffff, 1.9);
     key.position.set(6, 9, 9);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x7d64c5, 1.85);
+    const hemi = new THREE.HemisphereLight(0xf3f0ff, 0x3a2e72, 1.45);
+    scene.add(hemi);
+    const rim = new THREE.DirectionalLight(0xa996ff, 1.85);
     rim.position.set(-7, 4, -5);
     scene.add(rim);
-    const fill = new THREE.DirectionalLight(0x67d8ff, 0.9);
+    const fill = new THREE.DirectionalLight(0x7ee0ff, 1.25);
     fill.position.set(4, -2, 3);
     scene.add(fill);
 
@@ -84,16 +86,18 @@ export function ToneOpsRobot3D({ anchorId = "test-agent-anchor" }: { anchorId?: 
     pivot.add(jetpack);
 
     const darkMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1a29,
-      roughness: 0.34,
-      metalness: 0.72,
+      color: 0x45388a,
+      roughness: 0.36,
+      metalness: 0.25,
+      emissive: 0x2f236b,
+      emissiveIntensity: 0.38,
     });
     const accentMat = new THREE.MeshStandardMaterial({
-      color: 0x6750b9,
+      color: 0x8c78e6,
       roughness: 0.25,
-      metalness: 0.32,
-      emissive: 0x2b1e63,
-      emissiveIntensity: 0.35,
+      metalness: 0.18,
+      emissive: 0x5c46b8,
+      emissiveIntensity: 0.52,
     });
     const flameMat = new THREE.MeshBasicMaterial({
       color: 0xff8b3d,
@@ -194,20 +198,18 @@ export function ToneOpsRobot3D({ anchorId = "test-agent-anchor" }: { anchorId?: 
     const texLoader = new THREE.TextureLoader();
     const diffuse = texLoader.load("/models/robot/texture_diffuse.png");
     diffuse.colorSpace = THREE.SRGBColorSpace;
-    const metallic = texLoader.load("/models/robot/texture_metallic.png");
     const normal = texLoader.load("/models/robot/texture_normal.png");
     const roughness = texLoader.load("/models/robot/texture_roughness.png");
 
     const pbrMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xdcd3ff), // Subtle ToneOps lavender tint over original diffuse
+      color: new THREE.Color(0xcabaff), // Crisp ToneOps lavender-violet body
       map: diffuse,
-      metalnessMap: metallic,
       normalMap: normal,
       roughnessMap: roughness,
-      roughness: 0.58,
-      metalness: 0.28,
-      emissive: new THREE.Color(0x281e54),
-      emissiveIntensity: 0.14,
+      roughness: 0.48,
+      metalness: 0.08,
+      emissive: new THREE.Color(0x5b44b8),
+      emissiveIntensity: 0.42,
     });
 
     const objLoader = new OBJLoader();
@@ -237,9 +239,9 @@ export function ToneOpsRobot3D({ anchorId = "test-agent-anchor" }: { anchorId?: 
     // Smoke / crash dust particles
     const puffs: { mesh: THREE.Mesh; vx: number; vy: number; vz: number; life: number }[] = [];
     const puffGeo = new THREE.SphereGeometry(0.14, 10, 10);
-    const spawnPuff = (x: number, y: number, z: number, color = 0xe8e4f7) => {
-      if (puffs.length > 55) return;
-      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72 });
+    const spawnPuff = (x: number, y: number, z: number, color = 0xc4b8f5) => {
+      if (puffs.length > 48) return;
+      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45 });
       const mesh = new THREE.Mesh(puffGeo, mat);
       mesh.position.set(x, y, z);
       scene.add(mesh);
