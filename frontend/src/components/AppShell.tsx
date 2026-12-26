@@ -163,6 +163,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </Link>
                   );
                 })}
+                <span aria-hidden="true" className="mx-1 h-4 w-px bg-white/15" />
+                <button
+                  type="button"
+                  aria-label="Toggle tools and workflows menu"
+                  aria-expanded={mobileMenuOpen}
+                  onClick={() => setMobileMenuOpen((v) => !v)}
+                  className={`inline-flex items-center justify-center w-8 h-8 rounded-full transition-colors ${
+                    mobileMenuOpen
+                      ? "bg-[#6750B9] text-white"
+                      : "text-white/85 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                    {mobileMenuOpen ? (
+                      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                    ) : (
+                      <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+                    )}
+                  </svg>
+                </button>
               </nav>
 
               <div className="flex items-center gap-2.5">
@@ -173,21 +193,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors whitespace-nowrap"
                 >
                   {isDark ? "Light" : "Dark"}
-                </button>
-                <button
-                  type="button"
-                  aria-label="Toggle tools and workflows menu"
-                  aria-expanded={mobileMenuOpen}
-                  onClick={() => setMobileMenuOpen((v) => !v)}
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#14141A] border border-white/15 text-white hover:bg-[#232330] transition-colors"
-                >
-                  <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    {mobileMenuOpen ? (
-                      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-                    ) : (
-                      <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-                    )}
-                  </svg>
                 </button>
                 <Link
                   href="/runs/run-sample-001"
@@ -249,9 +254,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="overflow-hidden mt-3 md:flex md:justify-end"
+                  className="overflow-hidden mt-3 md:flex md:justify-center"
                 >
-                  <div className="w-full md:w-[440px] rounded-3xl bg-[#14141A] border border-white/10 text-white p-4 space-y-4 shadow-2xl">
+                  <div className="w-full md:w-[540px] rounded-3xl bg-[#14141A] border border-white/10 text-white p-4 space-y-4 shadow-2xl">
                     <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-1.5">
                       {NAV_ITEMS.map((item) => {
                         const active =
