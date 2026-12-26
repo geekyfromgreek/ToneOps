@@ -426,14 +426,35 @@ export function StorySection() {
             currency, code, and dosage failures, then close the loop with a verified fix.
           </p>
 
-          {/* Center CTA Pill */}
-          <div className="pt-2">
-            <Link
-              href="/#run-launcher"
-              className="pixgro-cta inline-flex items-center justify-center px-8 py-4 text-sm sm:text-base font-semibold rounded-full text-white"
+          {/* Center glowing CTA pill with cute 3D peeking mascot */}
+          <div className="pt-14 sm:pt-16 relative flex justify-center">
+            <motion.div
+              className="relative inline-flex flex-col items-center group"
+              initial="rest"
+              whileHover="hover"
+              whileFocus="hover"
             >
-              Test Your Agent
-            </Link>
+              <motion.img
+                src="/images/toneops-mascot.jpg"
+                alt="Friendly 3D voice agent mascot inviting you to test your agent"
+                variants={{
+                  rest: { y: 12, rotate: -2 },
+                  hover: { y: -12, rotate: 4, scale: 1.05 },
+                }}
+                animate={{ y: [12, 4, 12], rotate: [-2.5, 2.5, -2.5] }}
+                transition={{
+                  y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+                  rotate: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+                }}
+                className="pointer-events-none select-none w-24 h-24 sm:w-28 sm:h-28 object-cover object-bottom rounded-full -mb-7 relative z-0 drop-shadow-md dark:ring-2 dark:ring-white/20"
+              />
+              <Link
+                href="/#run-launcher"
+                className="pixgro-cta cta-glow-pulse relative z-10 inline-flex items-center justify-center px-9 py-4 text-sm sm:text-base font-semibold rounded-full text-white"
+              >
+                Test Your Agent
+              </Link>
+            </motion.div>
           </div>
         </div>
 

@@ -327,6 +327,52 @@ def create_app(
         target.fix_attempt = fix
         return target
 
+    @app.get("/v1/runs/{run_id}/export", tags=["runs"])
+    async def export_run_report(run_id: str, store: StoreDep) -> dict[str, object]:
+        """Export a structured JSON + Markdown evaluation and bug report for a run."""
+        run = store.get(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+
+        lines = [
+            f"# ToneOps Report: {run.title}",
+            f"- Run ID: `{run.id}`",
+            f"- Status: `{run.status}`",
+            (
+                f"- Cases: `{run.completed_cases}/{run.total_cases}` "
+                f"(`{run.failed_count}` fail, `{run.review_count}` review, `{run.pass_count}` pass)"
+            ),
+            f"- Credits used: `{run.credits_used:.2f} / {run.credit_cap:.2f}`",
+            "",
+            "## Findings",
+        ]
+        for item in run.items:
+            fix_note = (
+                f" | fix: `{item.fix_attempt.outcome}` (WER {item.wer:.2f} -> {item.fix_attempt.after_wer:.2f})"
+                if item.fix_attempt
+                else ""
+            )
+            lines.append(
+                f"- **{item.case_id}** (`{item.language}`, `{item.model}`, `{item.status}`, "
+                f"human: `{item.human_label}`, WER `{item.wer:.2f}`){fix_note}"
+            )
+            for field in item.failed_fields:
+                lines.append(
+                    f"  - `{field.field_name}`: expected `{field.expected_value}`, "
+                    f"heard `{field.heard_value}` ({field.reason})"
+                )
+
+        return {
+            "runId": run.id,
+            "title": run.title,
+            "status": run.status,
+            "failedCount": run.failed_count,
+            "reviewCount": run.review_count,
+            "passCount": run.pass_count,
+            "creditsUsed": run.credits_used,
+            "markdown": "\n".join(lines),
+        }
+
     @app.get("/v1/scorecard", response_model=ScorecardSummary, tags=["scorecard"])
     async def get_scorecard(cb: BreakerDep, store: StoreDep) -> ScorecardSummary:
         snap = cb.snapshot()

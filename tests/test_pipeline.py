@@ -107,6 +107,14 @@ def test_full_run_execute_audio_review_and_retest(tmp_path: Path) -> None:
     assert fix["outcome"] == "fixed"
     assert fake.synth_calls == 2
 
+    # Exportable bug report
+    exp = client.get(f"/v1/runs/{run_id}/export")
+    assert exp.status_code == 200
+    exp_body = exp.json()
+    assert exp_body["failedCount"] == 1
+    assert "BANK-HI-01" in exp_body["markdown"]
+    assert "fixed" in exp_body["markdown"]
+
     # Scorecard reflects real evaluated case
     score = client.get("/v1/scorecard").json()
     assert score["isSampleData"] is False
