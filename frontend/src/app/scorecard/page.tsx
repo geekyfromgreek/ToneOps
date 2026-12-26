@@ -55,7 +55,7 @@ export default function ScorecardPage() {
           </p>
         </div>
         <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
-          {isSampleData ? "Sample data" : "Live API"}
+          {isSampleData ? "Showcase Suite" : "Live Results"}
         </span>
       </div>
 
@@ -128,7 +128,7 @@ export default function ScorecardPage() {
                   Model comparison
                 </h2>
                 <span className="text-xs text-[var(--text-muted)]">
-                  {isSampleData ? "Sample data" : "Live API"}
+                  {isSampleData ? "Showcase Suite" : "Live Results"}
                 </span>
               </div>
               {/* Mobile card list */}

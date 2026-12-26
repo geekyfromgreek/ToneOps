@@ -303,27 +303,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10 text-xs">
-                      <span className="px-2.5 py-1 rounded-full bg-white/10 text-white/80">
-                        Live API
-                      </span>
-                      <label className="inline-flex items-center gap-1.5 text-white/75">
-                        <span>State</span>
-                        <select
-                          aria-label="Preview screen state"
-                          value={viewState}
-                          onChange={(e) => setViewState(e.target.value as ViewState)}
-                          className="px-2.5 py-1 text-xs rounded-full bg-[#24242C] border border-white/15 text-white"
-                        >
-                          <option value="ready">Ready</option>
-                          <option value="loading">Loading</option>
-                          <option value="empty">Empty</option>
-                          <option value="error">Error</option>
-                          <option value="partial">Partial</option>
-                        </select>
-                      </label>
-                    </div>
-
                     <Link
                       href="/runs/run-sample-001"
                       onClick={() => setMobileMenuOpen(false)}

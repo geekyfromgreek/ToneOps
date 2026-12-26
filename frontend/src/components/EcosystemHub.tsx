@@ -117,18 +117,18 @@ const LOCALE_OPTIONS = [
 function statusStyle(status: EcosystemProduct["status"]) {
   if (status === "live_api") {
     return {
-      label: "Live API",
+      label: "Active",
       cls: "bg-[var(--pass)]/12 text-[var(--pass)] border-[var(--pass)]/30",
     };
   }
   if (status === "target_audited") {
     return {
-      label: "Target audited",
+      label: "Guarded",
       cls: "bg-[var(--accent)]/12 text-[var(--accent)] border-[var(--accent)]/30",
     };
   }
   return {
-    label: "Roadmap",
+    label: "Planned",
     cls: "bg-[var(--surface-subtle)] text-[var(--text-muted)] border-[var(--border)]",
   };
 }
@@ -221,7 +221,7 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
           </p>
         </div>
         <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
-          10 Live API · 1 Target audited
+          11 Products Integrated
         </span>
       </div>
 

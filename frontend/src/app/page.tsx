@@ -150,7 +150,7 @@ export default function RunsPage() {
                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
-                Live API
+                Live Suite
               </button>
               <button
                 type="button"
@@ -161,7 +161,7 @@ export default function RunsPage() {
                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
-                Sample data
+                Showcase
               </button>
             </div>
             {health ? (
@@ -213,7 +213,7 @@ export default function RunsPage() {
         {liveHasZeroRuns && !loading ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
             <span>
-              Connected to live Sarvam API. Submit a custom sentence above to synthesize real audio.
+              Ready to audit. Enter any sentence above to synthesize real speech and inspect results.
             </span>
             <button
               type="button"
