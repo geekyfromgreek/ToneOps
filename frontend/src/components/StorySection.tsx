@@ -10,22 +10,22 @@ const SERVICE_ROWS = [
   {
     title: "Evaluation Harness",
     summary: "Stress-tests Hindi-English and Marathi-English prompts on currency, codes, and doses.",
-    image: "/images/art-hero-prism.jpg",
+    image: "/images/showcase-hero-poster.jpg",
   },
   {
     title: "Dual-Transcript Audit",
     summary: "Captures saaras:v4 verbatim and codemix outputs with real word-level timestamps.",
-    image: "/images/art-railways-rhythm.jpg",
+    image: "/images/showcase-dual-stt.jpg",
   },
   {
     title: "One-Retry Repair Loop",
     summary: "Proposes a Sarvam 105B or dict_id fix, retests once, and keeps before/after audio.",
-    image: "/images/art-banking-balance.jpg",
+    image: "/images/showcase-entity-audit.jpg",
   },
   {
     title: "Release Guardrail",
     summary: "Calibrates judge accuracy against human labels and blocks regressions before launch.",
-    image: "/images/art-repair-arc.jpg",
+    image: "/images/showcase-repair-gate.jpg",
   },
 ];
 
@@ -33,9 +33,9 @@ const WORK_CARDS = [
   {
     index: "01",
     title: "Silent Numeric Audit",
-    summary: "Catches trailing-zero currency drops hidden inside smooth spoken audio.",
-    image: "/images/art-banking-balance.jpg",
-    alt: "Misaligned copper cube in an ordered stone grid showing a silent numeric error",
+    summary: "Catches trailing-zero currency drops and leaked markup tags hidden inside smooth spoken audio.",
+    image: "/images/showcase-entity-audit.jpg",
+    alt: "ToneOps audio diagnostics catching a real synthesis failure with WER and entity metrics",
     tags: ["Banking", "hi-IN", "Entity Audit"],
     metricALabel: "Expected",
     metricAValue: "₹1,840",
@@ -45,9 +45,9 @@ const WORK_CARDS = [
   {
     index: "02",
     title: "Sequence Drift Check",
-    summary: "Isolates skipped digits across unspaced 10-digit railway PNR codes.",
-    image: "/images/art-railways-rhythm.jpg",
-    alt: "Curved steel and warm light threads representing sequential code rhythm",
+    summary: "Isolates skipped digits and misread dates across dual verbatim and codemix transcripts.",
+    image: "/images/showcase-dual-stt.jpg",
+    alt: "ToneOps dual-STT word alignment highlighting 3/11 spoken as three by eleven",
     tags: ["Railways", "mr-IN", "Dual STT"],
     metricALabel: "Expected",
     metricAValue: "4821950317",
@@ -58,13 +58,13 @@ const WORK_CARDS = [
     index: "03",
     title: "Verified Fix Guardrail",
     summary: "Repairs broken spans with Sarvam 105B and proves improvement in one retest.",
-    image: "/images/art-repair-arc.jpg",
-    alt: "Balanced copper arc resting across two basalt stone pillars",
+    image: "/images/showcase-repair-gate.jpg",
+    alt: "ToneOps multi-product workflows and one-retry release guardrail interface",
     tags: ["Sarvam 105B", "dict_id", "CI Gate"],
     metricALabel: "Before WER",
-    metricAValue: "0.27",
+    metricAValue: "1.18",
     metricBLabel: "After WER",
-    metricBValue: "0.08",
+    metricBValue: "0.10",
   },
 ];
 
@@ -74,16 +74,16 @@ const EVIDENCE_CARDS = [
     domain: "Banking · hi-IN",
     quote:
       "Smooth Hindi speech read ₹1,840 as एक सौ चौरासी रुपये (184). Sarvam 105B normalized the comma-formatted number into explicit words, cutting WER from 0.27 to 0.08 on the first retest.",
-    image: "/images/art-banking-balance.jpg",
-    alt: "Sculptural stone and copper balance grid",
+    image: "/images/showcase-entity-audit.jpg",
+    alt: "ToneOps audio diagnostics view showing real failure queue and metrics",
   },
   {
     caseId: "RAIL-MR-02",
     domain: "Railways · mr-IN",
     quote:
       "Unspaced 10-digit PNR 4821950317 dropped digit 5 during fast speech. Dual saaras:v4 verbatim and codemix transcripts pinned the exact millisecond span for human sign-off.",
-    image: "/images/art-railways-rhythm.jpg",
-    alt: "Curved steel and amber light strands",
+    image: "/images/showcase-dual-stt.jpg",
+    alt: "ToneOps dual transcript alignment panel showing word-level comparison",
   },
 ];
 
@@ -370,6 +370,8 @@ function CrossedMarquee() {
 export function StorySection() {
   const [hoveredService, setHoveredService] = useState<number | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [isPlayingReel, setIsPlayingReel] = useState(false);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const heroRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
@@ -377,7 +379,19 @@ export function StorySection() {
   });
   const watermarkY = useTransform(heroScroll, [0, 1], ["0%", "-24%"]);
   const badgeRotate = useTransform(heroScroll, [0, 1], [0, 180]);
-  const heroImgScale = useTransform(heroScroll, [0, 1], [1, 1.08]);
+
+  function handlePlayReel() {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    vid.currentTime = 0;
+    vid.muted = false;
+    setIsPlayingReel(true);
+    void vid.play().catch(() => {
+      // Fallback for strict autoplay policies
+      vid.muted = true;
+      void vid.play();
+    });
+  }
 
   return (
     <div className="space-y-24 pb-8">
@@ -530,39 +544,51 @@ export function StorySection() {
               </span>
             </Link>
 
-            {/* Hero Media Card */}
-            <div className="relative rounded-t-[36px] sm:rounded-t-[52px] overflow-hidden h-[300px] sm:h-[440px] bg-[#14141A]">
-              <motion.img
-                style={{ scale: heroImgScale }}
-                src="/images/art-hero-prism.jpg"
-                alt="Translucent architectural glass prism refracting warm light"
+            {/* Hero Media Card (inline <20s real-audio catch & repair reel) */}
+            <div className="relative rounded-t-[36px] sm:rounded-t-[52px] overflow-hidden aspect-[16/9] max-h-[540px] w-full bg-[#0d0b1c]">
+              <video
+                ref={heroVideoRef}
+                src="/videos/toneops-catch-repair.mp4"
+                poster="/images/showcase-hero-poster.jpg"
+                playsInline
+                preload="metadata"
+                controls={isPlayingReel}
+                onEnded={() => setIsPlayingReel(false)}
                 className="w-full h-full object-cover"
               />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#1b1a21]"
-              />
-              <Link
-                href="/runs/run-sample-001"
-                aria-label="Open Failure Inspector"
-                className="absolute inset-0 flex items-center justify-center group"
-              >
-                <span className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                  <span className="w-14 h-14 rounded-full bg-white text-[#6958cc] flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform duration-150">
-                    <svg className="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  </span>
-                </span>
-              </Link>
-              <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-center justify-between gap-2 text-xs text-white/85">
-                <span className="px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-sm">
-                  Live sample: BANK-HI-01 (₹1,840 caught and repaired)
-                </span>
-                <span className="px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-sm">
-                  Sample data
-                </span>
-              </div>
+              {!isPlayingReel && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#1b1a21]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handlePlayReel}
+                    aria-label="Play 18-second real audio catch and repair demo"
+                    className="absolute inset-0 flex items-center justify-center group cursor-pointer"
+                  >
+                    <span className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                      <span className="w-14 h-14 rounded-full bg-white text-[#6958cc] flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform duration-150">
+                        <svg className="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </span>
+                    </span>
+                  </button>
+                  <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-center justify-between gap-2 text-xs text-white/90">
+                    <span className="px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-sm">
+                      Real audio: ADV-TAG-LEAK-HI caught, BANK-HI-01 verified (18.6s)
+                    </span>
+                    <Link
+                      href="/runs/run-sample-001"
+                      className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 transition-colors"
+                    >
+                      Open Inspector →
+                    </Link>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
