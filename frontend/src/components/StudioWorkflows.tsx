@@ -1,0 +1,341 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import {
+  type DocTestCandidate,
+  runDictateToTest,
+  runDocToTests,
+  runTranslateAndAudit,
+} from "@/lib/api";
+
+const LOCALES = [
+  { code: "hi-IN", label: "Hindi (hi-IN)" },
+  { code: "mr-IN", label: "Marathi (mr-IN)" },
+  { code: "bn-IN", label: "Bengali (bn-IN)" },
+  { code: "gu-IN", label: "Gujarati (gu-IN)" },
+  { code: "kn-IN", label: "Kannada (kn-IN)" },
+  { code: "ml-IN", label: "Malayalam (ml-IN)" },
+  { code: "od-IN", label: "Odia (od-IN)" },
+  { code: "pa-IN", label: "Punjabi (pa-IN)" },
+  { code: "ta-IN", label: "Tamil (ta-IN)" },
+  { code: "te-IN", label: "Telugu (te-IN)" },
+  { code: "en-IN", label: "Indian English (en-IN)" },
+];
+
+export function StudioWorkflows({
+  liveAvailable,
+  betaVoiceConfigured,
+  onRunCreated,
+}: {
+  liveAvailable: boolean;
+  betaVoiceConfigured: boolean;
+  onRunCreated?: (runId: string) => void;
+}) {
+  const [tab, setTab] = useState<"translate" | "doc" | "dictate">("translate");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Tab 1: Translate -> Audit
+  const [srcText, setSrcText] = useState("Your EMI of Rs. 1,840 is due on the 5th of next month.");
+  const [targetLang, setTargetLang] = useState("mr-IN");
+  const [useBeta, setUseBeta] = useState(false);
+  const [lastRunId, setLastRunId] = useState<string | null>(null);
+  const [lastSummary, setLastSummary] = useState<string | null>(null);
+
+  // Tab 2: Doc -> Test Suite
+  const [docText, setDocText] = useState(
+    "Invoice #482190: Total payable amount is ₹2,450 by 10 Jan.\nPrescription: Take 2.5 mg tablet twice daily after food.",
+  );
+  const [docCandidates, setDocCandidates] = useState<DocTestCandidate[]>([]);
+
+  // Tab 3: Dictate -> Test (mic + file)
+  const [recording, setRecording] = useState(false);
+  const [dictateOut, setDictateOut] = useState<{
+    transcript: string;
+    languageCode: string;
+    scriptCode?: string | null;
+    detectedEntities: Array<{ fieldName: string; fieldType: string; expectedValue: string }>;
+  } | null>(null);
+  const mediaRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+
+  const handleTranslateAudit = async () => {
+    setError(null);
+    setLastSummary(null);
+    setBusy(true);
+    try {
+      const models = useBeta && betaVoiceConfigured ? ["beta-voice"] : ["bulbul:v4-flash"];
+      const run = await runTranslateAndAudit({
+        text: srcText,
+        sourceLanguageCode: "en-IN",
+        targetLanguageCode: targetLang,
+        pack: "banking",
+        models,
+        speaker: "ishita_hi_banking",
+        translateModel: "mayura:v1",
+      });
+      setLastRunId(run.id);
+      const first = run.items[0];
+      setLastSummary(
+        first
+          ? `Translated & audited: "${first.inputText}" | ${first.status.toUpperCase()} | WER ${first.wer.toFixed(2)} | ${run.creditsUsed.toFixed(2)} cr`
+          : `Run ${run.id} completed.`,
+      );
+      onRunCreated?.(run.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Translate & Audit failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDocExtract = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await runDocToTests({
+        text: docText,
+        language: "en-IN",
+        pack: "banking",
+      });
+      setDocCandidates(res.candidates);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Document extraction failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDictateBlob = async (blob: Blob, filename: string) => {
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await runDictateToTest(blob, filename);
+      setDictateOut(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Dictate transcription failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleMic = async () => {
+    if (recording && mediaRef.current) {
+      mediaRef.current.stop();
+      setRecording(false);
+      return;
+    }
+    setError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      chunksRef.current = [];
+      rec.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        void handleDictateBlob(blob, "mic-note.webm");
+      };
+      mediaRef.current = rec;
+      rec.start();
+      setRecording(true);
+    } catch {
+      setError("Microphone access unavailable. You can upload a WAV or WebM file instead.");
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <div>
+          <h3 className="font-display text-base font-semibold text-[var(--text)]">
+            Multi-product Sarvam workflows
+          </h3>
+          <p className="text-xs text-[var(--text-muted)]">
+            Combine Mayura, Document AI, Dictate, Language ID, Bulbul, and Saaras in one flow.
+          </p>
+        </div>
+        <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setTab("translate")}
+            className={`px-3 py-1 rounded-full font-medium ${
+              tab === "translate" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
+            }`}
+          >
+            Translate + Audit
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("doc")}
+            className={`px-3 py-1 rounded-full font-medium ${
+              tab === "doc" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
+            }`}
+          >
+            Doc to Tests
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("dictate")}
+            className={`px-3 py-1 rounded-full font-medium ${
+              tab === "dictate" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
+            }`}
+          >
+            Dictate to Test
+          </button>
+        </div>
+      </div>
+
+      {tab === "translate" ? (
+        <div className="space-y-3">
+          <textarea
+            rows={2}
+            value={srcText}
+            onChange={(e) => setSrcText(e.target.value)}
+            placeholder="Paste an English banking, travel, or health script..."
+            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              value={targetLang}
+              onChange={(e) => setTargetLang(e.target.value)}
+              className="px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+            >
+              {LOCALES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+            {betaVoiceConfigured ? (
+              <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text)]">
+                <input
+                  type="checkbox"
+                  checked={useBeta}
+                  onChange={(e) => setUseBeta(e.target.checked)}
+                />
+                Use Beta Voice (Early Access)
+              </label>
+            ) : null}
+            <button
+              type="button"
+              disabled={!liveAvailable || busy}
+              onClick={handleTranslateAudit}
+              className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--action)] text-white disabled:opacity-50"
+            >
+              {busy ? "Running..." : "Translate, Speak & Audit"}
+            </button>
+          </div>
+          {lastSummary ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text)]">
+              <span>{lastSummary}</span>
+              {lastRunId ? (
+                <Link
+                  href={`/runs/${lastRunId}`}
+                  className="text-[var(--accent)] font-semibold hover:underline"
+                >
+                  Open audio
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {tab === "doc" ? (
+        <div className="space-y-3">
+          <textarea
+            rows={3}
+            value={docText}
+            onChange={(e) => setDocText(e.target.value)}
+            placeholder="Paste invoice, ticket, or prescription text to extract voice audit cases..."
+            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+          />
+          <button
+            type="button"
+            disabled={!liveAvailable || busy}
+            onClick={handleDocExtract}
+            className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--action)] text-white disabled:opacity-50"
+          >
+            {busy ? "Extracting..." : "Extract voice test cases"}
+          </button>
+          {docCandidates.length > 0 ? (
+            <div className="space-y-2">
+              {docCandidates.map((c) => (
+                <div
+                  key={c.id}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-1"
+                >
+                  <div className="font-semibold text-[var(--text)]">{c.id}: {c.text}</div>
+                  <div className="text-[var(--text-muted)]">
+                    Detected entities:{" "}
+                    {c.entities.length > 0
+                      ? c.entities.map((e) => `${e.fieldType}=${e.expectedValue}`).join(", ")
+                      : "none"}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {tab === "dictate" ? (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={!liveAvailable || busy}
+              onClick={toggleMic}
+              className={`px-4 py-2 text-xs font-medium rounded-full ${
+                recording
+                  ? "bg-[var(--fail)] text-white"
+                  : "bg-[var(--action)] text-white"
+              } disabled:opacity-50`}
+            >
+              {recording ? "Stop & Transcribe" : "Record voice note"}
+            </button>
+            <label className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] cursor-pointer">
+              Upload WAV / WebM
+              <input
+                type="file"
+                accept="audio/*"
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleDictateBlob(f, f.name);
+                }}
+              />
+            </label>
+          </div>
+          {dictateOut ? (
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-1">
+              <div className="font-medium text-[var(--text)]">
+                Transcript ({dictateOut.languageCode}
+                {dictateOut.scriptCode ? ` · ${dictateOut.scriptCode}` : ""}):{" "}
+                {dictateOut.transcript}
+              </div>
+              <div className="text-[var(--text-muted)]">
+                Entities:{" "}
+                {dictateOut.detectedEntities.length > 0
+                  ? dictateOut.detectedEntities
+                      .map((e) => `${e.fieldType}=${e.expectedValue}`)
+                      .join(", ")
+                  : "none detected"}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {error ? (
+        <div className="rounded-lg border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3 py-2 text-xs text-[var(--fail)]">
+          {error}
+        </div>
+      ) : null}
+    </div>
+  );
+}

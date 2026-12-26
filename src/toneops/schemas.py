@@ -26,10 +26,22 @@ LanguageCode = Literal[
     "te-IN",
     "en-IN",
 ]
-ModelId = Literal["bulbul:v4-flash", "bulbul:v3"]
+ModelId = Literal["beta-voice", "bulbul:v4-flash", "bulbul:v3"]
 
 # Verified starter speaker registry per public TTS model (checked against sarvamai==0.1.54a1).
 SPEAKERS_BY_MODEL: dict[str, list[str]] = {
+    "beta-voice": [
+        "aparna_en_companion",
+        "ishita_hi_banking",
+        "shubh_enhi_ads",
+        "simran_enhi_banking_expressive",
+        "aparna_hi_customer",
+        "ishita_mr_conversational",
+        "shubh_en_narration_gentle",
+        "roopa_bn_conversational",
+        "pooja_gu_customer",
+        "kavitha_te_conversation",
+    ],
     "bulbul:v4-flash": [
         "ishita_hi_banking",
         "shubh_enhi_ads",
@@ -203,6 +215,7 @@ class HealthResponse(CamelModel):
     app: str
     env: str
     sarvam_key_configured: bool
+    beta_voice_configured: bool = False
     session_credit_cap: float
     session_credits_used: float
     hackathon_day: int = 1

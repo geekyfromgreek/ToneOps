@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     default_stt_model: str = "saaras:v4"
     default_llm_model: str = "sarvam-105b"
 
+    # Server-side alias for early-access TTS testing (never logged or returned to clients).
+    beta_tts_model: SecretStr | None = Field(default=None, alias="TONEOPS_BETA_TTS_MODEL")
+    beta_tts_default_speaker: str = Field(
+        default="aparna_en_companion", alias="TONEOPS_BETA_TTS_SPEAKER"
+    )
+
     # Credit breaker caps (1 credit = INR 1)
     # Cumulative daily cap: Day 1 = 80, Day 2 = 160, Day 3 = 240, etc. (capped at total_credit_budget).
     # Set TONEOPS_SESSION_CREDIT_CAP explicitly to override the automatic cumulative cap.
@@ -92,6 +98,19 @@ class Settings(BaseSettings):
     def has_sarvam_key(self) -> bool:
         """Return True when a non-empty Sarvam API key is configured."""
         return bool(self.sarvam_api_key and self.sarvam_api_key.get_secret_value().strip())
+
+    def has_beta_voice(self) -> bool:
+        """Return True when the early-access beta voice alias is configured server-side."""
+        return bool(self.beta_tts_model and self.beta_tts_model.get_secret_value().strip())
+
+    def resolve_tts_model(self, requested_model: str) -> str:
+        """Map public alias 'beta-voice' to its server-side model ID without exposing it."""
+        if requested_model != "beta-voice":
+            return requested_model
+        if not self.has_beta_voice():
+            raise RuntimeError("Beta voice model is not configured on this server.")
+        assert self.beta_tts_model is not None
+        return self.beta_tts_model.get_secret_value().strip()
 
     def get_sarvam_key(self) -> str:
         """Return the raw Sarvam API key or raise ValueError if missing."""

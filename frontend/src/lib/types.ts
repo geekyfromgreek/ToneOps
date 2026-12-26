@@ -8,7 +8,7 @@ export type HumanLabel = "unreviewed" | "confirmed_bug" | "stt_error" | "valid_v
 
 export type FixOutcome = "fixed" | "unchanged" | "worse";
 
-export type ModelId = "bulbul:v4-flash" | "bulbul:v3";
+export type ModelId = "beta-voice" | "bulbul:v4-flash" | "bulbul:v3";
 
 export interface WordTimestamp {
   text: string;

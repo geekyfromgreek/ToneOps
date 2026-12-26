@@ -48,6 +48,11 @@ from toneops.schemas import (
     TranslateResponse,
 )
 from toneops.store import ToneOpsStore
+from toneops.workflows import (
+    build_dictate_to_test_result,
+    build_doc_test_candidates,
+    pick_speaker_for_model,
+)
 
 _SPEC_BY_CASE_ID: dict[str, EvalCaseSpec] = {spec.case_id: spec for spec in DEFAULT_PACK_CASES}
 
@@ -159,6 +164,7 @@ def create_app(
             timeout_sec=app_cfg.sarvam_timeout_sec,
             stt_model=app_cfg.default_stt_model,
             llm_model=app_cfg.default_llm_model,
+            model_resolver=app_cfg.resolve_tts_model,
         )
         request.app.state.voice_client = client
         return client
@@ -185,6 +191,7 @@ def create_app(
             app=app_cfg.app_name,
             env=app_cfg.app_env,
             sarvam_key_configured=app_cfg.has_sarvam_key(),
+            beta_voice_configured=app_cfg.has_beta_voice(),
             session_credit_cap=float(snap["session_cap"]),
             session_credits_used=float(snap["session_used"]),
             hackathon_day=app_cfg.hackathon_day(),
@@ -304,6 +311,169 @@ def create_app(
             return Response(content=blob, media_type="audio/wav")
         raise HTTPException(status_code=404, detail="Audio file not found.")
 
+    @app.post("/v1/workflows/doc-to-tests", tags=["workflows"])
+    async def workflow_doc_to_tests(
+        payload: dict[str, object],
+    ) -> dict[str, object]:
+        raw_text = str(payload.get("text", "")).strip()
+        language = str(payload.get("language", "en-IN"))
+        pack = str(payload.get("pack", "banking"))
+        if not raw_text:
+            raise HTTPException(status_code=422, detail="Provide document text to extract tests.")
+        candidates = build_doc_test_candidates(
+            raw_text,
+            language=language,  # type: ignore[arg-type]
+            pack=pack,  # type: ignore[arg-type]
+        )
+        return {"candidates": candidates, "count": len(candidates)}
+
+    @app.post("/v1/workflows/dictate-to-test", tags=["workflows"])
+    async def workflow_dictate_to_test(
+        app_cfg: SettingsDep,
+        cb: BreakerDep,
+        file: Annotated[UploadFile, File(...)],
+        language_code: Annotated[str | None, Form()] = None,
+    ) -> dict[str, object]:
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+        est = 0.25
+        reservation = cb.reserve(est)
+        try:
+            dictated = run_dictate_file(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                filename=file.filename or "note.wav",
+                content=content,
+                language_code=language_code,
+            )
+            transcript = str(dictated.get("transcript", ""))
+            detected_lang = dictated.get("language_code") or language_code
+            script_code = None
+            if transcript.strip():
+                try:
+                    lang_res = run_identify_language(
+                        app_cfg.get_sarvam_key(),
+                        timeout_sec=app_cfg.sarvam_timeout_sec,
+                        text=transcript,
+                    )
+                    detected_lang = lang_res.get("language_code") or detected_lang
+                    script_code = lang_res.get("script_code")
+                except (RuntimeError, ValueError, httpx.HTTPError):
+                    logging.getLogger(__name__).warning("Language ID skipped during dictate flow")
+            reservation.commit(est)
+            out = build_dictate_to_test_result(
+                transcript=transcript,
+                language_code=detected_lang,
+                script_code=script_code,
+                request_id=dictated.get("request_id"),
+            )
+            out["estimatedCredits"] = est
+            return out
+        except Exception as exc:
+            reservation.release()
+            raise HTTPException(status_code=502, detail=f"Dictate workflow failed: {exc}") from exc
+
+    @app.post("/v1/workflows/translate-and-audit", response_model=BenchmarkRun, tags=["workflows"])
+    async def workflow_translate_and_audit(
+        payload: dict[str, object],
+        request: Request,
+        app_cfg: SettingsDep,
+        cb: BreakerDep,
+        store: StoreDep,
+    ) -> BenchmarkRun:
+        source_text = str(payload.get("text", "")).strip()
+        target_lang = str(payload.get("targetLanguageCode", "hi-IN"))
+        source_lang = str(payload.get("sourceLanguageCode", "en-IN"))
+        pack = str(payload.get("pack", "banking"))
+        raw_models = payload.get("models") or ["bulbul:v4-flash"]
+        models = list(raw_models) if isinstance(raw_models, list) else ["bulbul:v4-flash"]
+        requested_speaker = str(payload.get("speaker", "ishita_hi_banking"))
+        translate_model = str(payload.get("translateModel", "mayura:v1"))
+        if not source_text:
+            raise HTTPException(status_code=422, detail="Provide text to translate and audit.")
+        if "beta-voice" in models and not app_cfg.has_beta_voice():
+            raise HTTPException(
+                status_code=503,
+                detail="Beta voice model is not configured on this server. Set TONEOPS_BETA_TTS_MODEL.",
+            )
+
+        est_t = max(0.05, estimate_tts_credits(len(source_text), rate_per_1k_chars=0.25))
+        t_res = cb.reserve(est_t)
+        try:
+            tr = run_translate(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                text=source_text,
+                source_language_code=source_lang,
+                target_language_code=target_lang,
+                model=translate_model,
+                mode="code-mixed",
+                output_script="spoken-form-in-native",
+                numerals_format="international",
+            )
+            t_res.commit(est_t)
+        except Exception as exc:
+            t_res.release()
+            raise HTTPException(status_code=502, detail=f"Translation failed: {exc}") from exc
+
+        translated_text = str(tr["translated_text"])[:500]
+        spec = EvalCaseSpec(
+            case_id="TRANS-1",
+            pack=pack,  # type: ignore[arg-type]
+            language=target_lang,  # type: ignore[arg-type]
+            text=translated_text,
+            entities=extract_entities_from_text(translated_text),
+        )
+
+        run_id = f"run-{uuid4().hex[:8]}"
+        cb.register_run(run_id, 15.0)
+        run = BenchmarkRun(
+            id=run_id,
+            title=f"Translate & Audit ({source_lang} -> {target_lang})",
+            packs=[pack],
+            models=models,  # type: ignore[arg-type]
+            speaker=requested_speaker,
+            credit_cap=15.0,
+            credits_used=round(est_t, 4),
+            total_cases=len(models),
+            completed_cases=0,
+            status="running",
+            items=[],
+        )
+        store[run_id] = run
+        request.app.state.run_meta[run_id] = {"specs": [spec]}
+        client = get_or_create_voice_client(request)
+        root: Path = request.app.state.audio_root
+        for model in run.models:
+            speaker = pick_speaker_for_model(model, requested_speaker)
+            ev = evaluate_case(
+                run_id=run_id,
+                spec=spec,
+                model=model,
+                speaker=speaker,
+                client=client,
+                breaker=cb,
+                audio_root=root,
+            )
+            run.items.append(ev)
+            run.completed_cases = len(run.items)
+            run.credits_used = round(run.credits_used + ev.cost_credits, 4)
+            if ev.status == "fail":
+                run.failed_count += 1
+            elif ev.status == "review":
+                run.review_count += 1
+            else:
+                run.pass_count += 1
+            wav_name = ev.audio_url.rsplit("/", 1)[-1]
+            wav_file = root / run_id / wav_name
+            if wav_file.is_file():
+                persistence.save_audio(run_id, wav_name, wav_file.read_bytes())
+
+        run.status = "completed"
+        persistence.save_run(run, [spec])
+        return run
+
     @app.get("/v1/runs", response_model=list[BenchmarkRun], tags=["runs"])
     async def list_runs(store: StoreDep) -> list[BenchmarkRun]:
         return list(store.values())
@@ -334,6 +504,12 @@ def create_app(
                 cap=cb.session_cap,
             )
 
+        app_cfg: Settings = request.app.state.settings
+        if "beta-voice" in payload.models and not app_cfg.has_beta_voice():
+            raise HTTPException(
+                status_code=503,
+                detail="Beta voice model is not configured on this server. Set TONEOPS_BETA_TTS_MODEL.",
+            )
         if not payload.packs and not payload.custom_cases:
             raise HTTPException(
                 status_code=422,
@@ -372,7 +548,7 @@ def create_app(
             speaker=payload.speaker,
             credit_cap=payload.credit_cap,
             credits_used=0.0,
-            total_cases=len(selected),
+            total_cases=len(selected) * len(payload.models),
             completed_cases=0,
             status="running",
             items=[],
@@ -397,33 +573,36 @@ def create_app(
         specs: list[EvalCaseSpec] = meta.get("specs") or select_cases(packs=run.packs, max_cases=3)
         client = get_or_create_voice_client(request)
         root: Path = request.app.state.audio_root
-        model = run.models[0]
 
         stopped_for_cap = False
-        for spec in specs:
-            try:
-                evaluation = evaluate_case(
-                    run_id=run_id,
-                    spec=spec,
-                    model=model,
-                    speaker=run.speaker,
-                    client=client,
-                    breaker=cb,
-                    audio_root=root,
-                )
-            except CreditCapExceededError:
-                stopped_for_cap = True
-                break
+        for model in run.models:
+            speaker = pick_speaker_for_model(model, run.speaker)
+            for spec in specs:
+                try:
+                    evaluation = evaluate_case(
+                        run_id=run_id,
+                        spec=spec,
+                        model=model,
+                        speaker=speaker,
+                        client=client,
+                        breaker=cb,
+                        audio_root=root,
+                    )
+                except CreditCapExceededError:
+                    stopped_for_cap = True
+                    break
 
-            run.items.append(evaluation)
-            run.completed_cases = len(run.items)
-            run.credits_used = round(run.credits_used + evaluation.cost_credits, 4)
-            if evaluation.status == "fail":
-                run.failed_count += 1
-            elif evaluation.status == "review":
-                run.review_count += 1
-            else:
-                run.pass_count += 1
+                run.items.append(evaluation)
+                run.completed_cases = len(run.items)
+                run.credits_used = round(run.credits_used + evaluation.cost_credits, 4)
+                if evaluation.status == "fail":
+                    run.failed_count += 1
+                elif evaluation.status == "review":
+                    run.review_count += 1
+                else:
+                    run.pass_count += 1
+            if stopped_for_cap:
+                break
 
         run.status = "stopped_cap" if stopped_for_cap else "completed"
         for item in run.items:

@@ -9,6 +9,7 @@ import { RunForm } from "@/components/RunForm";
 import { StatePanel } from "@/components/StatePanel";
 import { StatusPill, runStatusLabel } from "@/components/StatusPill";
 import { StorySection } from "@/components/StorySection";
+import { StudioWorkflows } from "@/components/StudioWorkflows";
 import {
   type BackendHealth,
   checkBackendHealth,
@@ -188,6 +189,7 @@ export default function RunsPage() {
           dataMode={dataMode}
           hackathonDay={health?.hackathonDay ?? 2}
           maxCreditCap={health?.sessionCreditCap ?? 160}
+          betaVoiceConfigured={Boolean(health?.betaVoiceConfigured)}
         />
 
         {runActionNote ? (
@@ -398,6 +400,16 @@ export default function RunsPage() {
           </div>
         </StatePanel>
       </section>
+
+      <StudioWorkflows
+        liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)}
+        betaVoiceConfigured={Boolean(health?.betaVoiceConfigured)}
+        onRunCreated={() => {
+          void listRuns(false).then((res) => {
+            if (!res.isSampleData) setRuns(res.data);
+          });
+        }}
+      />
 
       <EcosystemHub liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)} />
     </div>

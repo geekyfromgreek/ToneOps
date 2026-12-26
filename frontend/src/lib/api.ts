@@ -17,6 +17,7 @@ export interface BackendHealth {
   app: string;
   env: string;
   sarvamKeyConfigured: boolean;
+  betaVoiceConfigured?: boolean;
   sessionCreditCap: number;
   sessionCreditsUsed: number;
   hackathonDay?: number;
@@ -248,4 +249,69 @@ export async function identifyLanguage(text: string): Promise<{
 
 export async function getDocAiCapabilities(): Promise<Record<string, unknown>> {
   return fetchJson<Record<string, unknown>>("/tools/doc-ai/capabilities");
+}
+
+export interface DocTestCandidate {
+  id: string;
+  text: string;
+  language: string;
+  pack: string;
+  entities: Array<{ fieldName: string; fieldType: string; expectedValue: string }>;
+}
+
+export async function runTranslateAndAudit(payload: {
+  text: string;
+  sourceLanguageCode: string;
+  targetLanguageCode: string;
+  pack: string;
+  models: string[];
+  speaker: string;
+  translateModel: "mayura:v1" | "sarvam-translate:v1";
+}): Promise<BenchmarkRun> {
+  return fetchJson<BenchmarkRun>("/workflows/translate-and-audit", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function runDocToTests(payload: {
+  text: string;
+  language: string;
+  pack: string;
+}): Promise<{ candidates: DocTestCandidate[]; count: number }> {
+  return fetchJson("/workflows/doc-to-tests", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function runDictateToTest(
+  file: Blob,
+  filename: string,
+  languageCode?: string,
+): Promise<{
+  transcript: string;
+  languageCode: string;
+  scriptCode?: string | null;
+  detectedEntities: Array<{ fieldName: string; fieldType: string; expectedValue: string }>;
+  estimatedCredits?: number;
+}> {
+  const form = new FormData();
+  form.append("file", file, filename);
+  if (languageCode) form.append("language_code", languageCode);
+  const response = await fetch(`${API_BASE}/workflows/dictate-to-test`, {
+    method: "POST",
+    body: form,
+  });
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const err = (await response.json()) as { detail?: string };
+      if (typeof err.detail === "string") detail = err.detail;
+    } catch {
+      // ignore non-JSON
+    }
+    throw new Error(detail || `Dictate failed (${response.status})`);
+  }
+  return response.json();
 }

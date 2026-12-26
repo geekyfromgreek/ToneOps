@@ -2,6 +2,18 @@ import realShowcase from "./realShowcase.json";
 import type { BenchmarkRun, ScorecardSummary } from "./types";
 
 export const SAMPLE_SPEAKERS_BY_MODEL = {
+  "beta-voice": [
+    "aparna_en_companion",
+    "ishita_hi_banking",
+    "shubh_enhi_ads",
+    "simran_enhi_banking_expressive",
+    "aparna_hi_customer",
+    "ishita_mr_conversational",
+    "shubh_en_narration_gentle",
+    "roopa_bn_conversational",
+    "pooja_gu_customer",
+    "kavitha_te_conversation",
+  ],
   "bulbul:v4-flash": [
     "ishita_hi_banking",
     "shubh_enhi_ads",

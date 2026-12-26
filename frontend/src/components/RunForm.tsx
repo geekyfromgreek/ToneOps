@@ -26,7 +26,11 @@ const LOCALE_OPTIONS = [
   { code: "te-IN", label: "Telugu (te-IN)" },
 ];
 
-const MODEL_OPTIONS: ModelId[] = ["bulbul:v4-flash", "bulbul:v3"];
+const MODEL_OPTIONS: Array<{ id: ModelId; label: string }> = [
+  { id: "beta-voice", label: "Beta Voice (Early Access)" },
+  { id: "bulbul:v4-flash", label: "bulbul:v4-flash" },
+  { id: "bulbul:v3", label: "bulbul:v3" },
+];
 
 export function RunForm({
   onSubmit,
@@ -34,12 +38,14 @@ export function RunForm({
   dataMode = "live",
   hackathonDay = 2,
   maxCreditCap = 160,
+  betaVoiceConfigured = false,
 }: {
   onSubmit: (payload: CreateRunPayload) => Promise<void>;
   disabled?: boolean;
   dataMode?: "live" | "sample";
   hackathonDay?: number;
   maxCreditCap?: number;
+  betaVoiceConfigured?: boolean;
 }) {
   const [inputMode, setInputMode] = useState<"custom" | "packs">("custom");
   const [customText, setCustomText] = useState(
@@ -301,22 +307,57 @@ export function RunForm({
       </div>
 
       <fieldset className="space-y-1.5">
-        <legend className="text-xs text-[var(--text-muted)]">TTS Model</legend>
-        <div className="flex flex-wrap gap-2">
-          {MODEL_OPTIONS.map((modelId) => (
-            <label
-              key={modelId}
-              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--bg)] cursor-pointer hover:border-[var(--border-strong)] transition-colors duration-150"
-            >
-              <input
-                type="checkbox"
-                checked={models.includes(modelId)}
-                onChange={() => toggleModel(modelId)}
-              />
-              <span>{modelId}</span>
-            </label>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <legend className="text-xs text-[var(--text-muted)]">TTS Model</legend>
+          <button
+            type="button"
+            onClick={() =>
+              setModels(
+                betaVoiceConfigured
+                  ? ["beta-voice", "bulbul:v4-flash"]
+                  : ["bulbul:v4-flash", "bulbul:v3"],
+              )
+            }
+            className="text-xs font-medium text-[var(--accent)] hover:underline"
+          >
+            {betaVoiceConfigured
+              ? "A/B preset: Beta Voice vs v4-flash"
+              : "A/B preset: v4-flash vs v3"}
+          </button>
         </div>
+        <div className="flex flex-wrap gap-2">
+          {MODEL_OPTIONS.map((opt) => {
+            const lockedBeta = opt.id === "beta-voice" && dataMode === "live" && !betaVoiceConfigured;
+            return (
+              <label
+                key={opt.id}
+                title={
+                  lockedBeta
+                    ? "Set TONEOPS_BETA_TTS_MODEL on the backend to enable Beta Voice."
+                    : undefined
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--bg)] transition-colors duration-150 ${
+                  lockedBeta
+                    ? "opacity-55 cursor-not-allowed"
+                    : "cursor-pointer hover:border-[var(--border-strong)]"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  disabled={lockedBeta}
+                  checked={models.includes(opt.id)}
+                  onChange={() => toggleModel(opt.id)}
+                />
+                <span>{opt.label}</span>
+              </label>
+            );
+          })}
+        </div>
+        {dataMode === "live" && !betaVoiceConfigured ? (
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Beta Voice is unlocked automatically once TONEOPS_BETA_TTS_MODEL is set on the backend.
+          </p>
+        ) : null}
       </fieldset>
 
       {formError ? (

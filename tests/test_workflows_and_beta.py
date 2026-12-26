@@ -1,0 +1,121 @@
+"""Offline tests for opaque beta-voice alias, multi-model A/B Arena, and combo workflows."""
+
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from toneops.config import Settings
+from toneops.main import create_app
+from toneops.pipeline import SynthesisResult, TranscriptionResult
+from toneops.schemas import WordTimestamp
+
+
+class _FakeMultiModelClient:
+    def __init__(self) -> None:
+        self.models_seen: list[str] = []
+
+    def synthesize(
+        self,
+        *,
+        text: str,
+        language_code: str,
+        model: str,
+        speaker: str,
+        dict_id: str | None = None,
+    ) -> SynthesisResult:
+        _ = (text, language_code, speaker, dict_id)
+        self.models_seen.append(model)
+        return SynthesisResult(audio_bytes=b"RIFFmulti", latency_ms=150, duration_sec=1.5)
+
+    def transcribe_dual(self, *, audio_path: Path, language_code: str) -> TranscriptionResult:
+        _ = (audio_path, language_code)
+        return TranscriptionResult(
+            verbatim="आपका EMI ₹1,840 है।",
+            codemix="आपका EMI ₹1840 है।",
+            word_timestamps=[WordTimestamp(text="EMI", start_sec=0.1, end_sec=0.4)],
+        )
+
+    def propose_repair(
+        self,
+        *,
+        expected_text: str,
+        heard_text: str,
+        failed_reason: str,
+    ) -> str:
+        _ = (heard_text, failed_reason)
+        return expected_text
+
+
+def test_beta_voice_returns_503_when_unconfigured(tmp_path: Path) -> None:
+    cfg = Settings(_env_file=None)
+    client = TestClient(create_app(cfg, voice_client=_FakeMultiModelClient(), audio_root=tmp_path / "a"))
+
+    health = client.get("/health").json()
+    assert health["betaVoiceConfigured"] is False
+
+    resp = client.post(
+        "/v1/runs",
+        json={
+            "title": "Beta check",
+            "packs": [],
+            "models": ["beta-voice"],
+            "speaker": "aparna_en_companion",
+            "creditCap": 5,
+            "customCases": [{"text": "Hello Rs. 500", "language": "en-IN", "pack": "banking"}],
+        },
+    )
+    assert resp.status_code == 503
+
+
+def test_beta_voice_alias_never_leaks_and_ab_arena_runs_both_models(tmp_path: Path) -> None:
+    secret_id = "internal-test-alias-xyz"
+    cfg = Settings(_env_file=None, TONEOPS_BETA_TTS_MODEL=secret_id)
+    assert cfg.resolve_tts_model("beta-voice") == secret_id
+
+    fake = _FakeMultiModelClient()
+    client = TestClient(create_app(cfg, voice_client=fake, audio_root=tmp_path / "a"))
+
+    health_resp = client.get("/health")
+    assert health_resp.json()["betaVoiceConfigured"] is True
+    assert secret_id not in health_resp.text
+
+    created = client.post(
+        "/v1/runs",
+        json={
+            "title": "A/B Beta vs Flash",
+            "packs": [],
+            "models": ["beta-voice", "bulbul:v4-flash"],
+            "speaker": "ishita_hi_banking",
+            "creditCap": 10,
+            "customCases": [{"text": "आपका EMI ₹1,840 है।", "language": "hi-IN", "pack": "banking"}],
+        },
+    )
+    assert created.status_code == 201
+    assert created.json()["totalCases"] == 2
+    run_id = created.json()["id"]
+
+    executed = client.post(f"/v1/runs/{run_id}/execute")
+    assert executed.status_code == 200
+    assert secret_id not in executed.text
+    items = executed.json()["items"]
+    assert len(items) == 2
+    assert {i["model"] for i in items} == {"beta-voice", "bulbul:v4-flash"}
+    assert items[0]["audioUrl"] != items[1]["audioUrl"]
+
+
+def test_doc_to_tests_workflow_extracts_entities(tmp_path: Path) -> None:
+    cfg = Settings(_env_file=None)
+    client = TestClient(create_app(cfg, voice_client=_FakeMultiModelClient(), audio_root=tmp_path / "a"))
+    resp = client.post(
+        "/v1/workflows/doc-to-tests",
+        json={
+            "text": "Invoice #482190 total is ₹2,450.\nTake 2.5 mg tablet twice daily.",
+            "language": "en-IN",
+            "pack": "banking",
+        },
+    )
+    assert resp.status_code == 200
+    candidates = resp.json()["candidates"]
+    assert len(candidates) == 2
+    assert any(e["fieldType"] == "currency" for e in candidates[0]["entities"])
+    assert any(e["fieldType"] == "dosage" for e in candidates[1]["entities"])

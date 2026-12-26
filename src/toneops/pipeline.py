@@ -101,10 +101,12 @@ class LiveSarvamVoiceClient:
         timeout_sec: float = 90.0,
         stt_model: str = "saaras:v4",
         llm_model: str = "sarvam-105b",
+        model_resolver: object | None = None,
     ) -> None:
         self._client = SarvamAI(api_subscription_key=api_key, timeout=timeout_sec)
         self._stt_model = stt_model
         self._llm_model = llm_model
+        self._model_resolver = model_resolver
 
     def synthesize(
         self,
@@ -115,11 +117,14 @@ class LiveSarvamVoiceClient:
         speaker: str,
         dict_id: str | None = None,
     ) -> SynthesisResult:
+        resolved_model = (
+            self._model_resolver(model) if callable(self._model_resolver) else model
+        )
         kwargs: dict[str, object] = {
             "text": text,
             "language_code": language_code,
             "speaker": speaker,
-            "model": model,
+            "model": resolved_model,
             "output_audio_codec": "wav",
         }
         if dict_id:
@@ -248,7 +253,8 @@ def evaluate_case(
     reservation = breaker.reserve(estimate.total, run_id=run_id)
     run_dir = audio_root / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    wav_name = f"{spec.case_id}.wav"
+    safe_model = re.sub(r"[^a-zA-Z0-9]+", "-", model).strip("-")
+    wav_name = f"{spec.case_id}-{safe_model}.wav"
     wav_path = run_dir / wav_name
 
     try:
@@ -269,7 +275,7 @@ def evaluate_case(
         )
         reservation.commit(estimate.total)
         return CaseEvaluation(
-            id=f"{run_id}-{spec.case_id}",
+            id=f"{run_id}-{spec.case_id}-{safe_model}",
             case_id=spec.case_id,
             pack=spec.pack,
             language=spec.language,
