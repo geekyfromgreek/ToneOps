@@ -5,7 +5,7 @@ import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "mot
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import { ParticleRays } from "@/components/ParticleRays";
+import ParticleRays from "@/components/ParticleRays";
 import type { ViewState } from "@/lib/types";
 
 interface UiContextValue {
@@ -108,6 +108,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               sparkle={1}
               rippleStrength={1}
               intro={true}
+              lightMode={!isDark}
             />
           </div>
           <motion.div
