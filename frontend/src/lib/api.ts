@@ -12,7 +12,27 @@ export interface ApiResult<T> {
   isSampleData: boolean;
 }
 
+export interface BackendHealth {
+  status: string;
+  app: string;
+  env: string;
+  sarvamKeyConfigured: boolean;
+  sessionCreditCap: number;
+  sessionCreditsUsed: number;
+  sampleDataMode: boolean;
+}
+
 const API_BASE = "/api/v1";
+
+export async function checkBackendHealth(): Promise<BackendHealth | null> {
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    if (!response.ok) return null;
+    return (await response.json()) as BackendHealth;
+  } catch {
+    return null;
+  }
+}
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -41,7 +61,7 @@ export async function listRuns(useSampleOnly = true): Promise<ApiResult<Benchmar
 }
 
 export async function getRun(runId: string, useSampleOnly = true): Promise<ApiResult<BenchmarkRun | null>> {
-  if (useSampleOnly) {
+  if (useSampleOnly || runId.startsWith("run-sample-")) {
     const found = SAMPLE_RUNS.find((run) => run.id === runId) ?? null;
     return { data: found ? structuredClone(found) : null, isSampleData: true };
   }

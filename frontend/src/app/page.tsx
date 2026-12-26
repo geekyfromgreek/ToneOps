@@ -8,19 +8,41 @@ import { RunForm } from "@/components/RunForm";
 import { StatePanel } from "@/components/StatePanel";
 import { StatusPill, runStatusLabel } from "@/components/StatusPill";
 import { StorySection } from "@/components/StorySection";
-import { createRun, listRuns } from "@/lib/api";
+import {
+  type BackendHealth,
+  checkBackendHealth,
+  createRun,
+  executeRun,
+  listRuns,
+} from "@/lib/api";
 import type { BenchmarkRun, CreateRunPayload } from "@/lib/types";
 
 export default function RunsPage() {
   const { viewState, setViewState } = useUiState();
   const [runs, setRuns] = useState<BenchmarkRun[]>([]);
+  const [samplePreviewRuns, setSamplePreviewRuns] = useState<BenchmarkRun[]>([]);
   const [loading, setLoading] = useState(true);
+  const [health, setHealth] = useState<BackendHealth | null>(null);
+  const [dataMode, setDataMode] = useState<"live" | "sample">("sample");
+  const [runActionNote, setRunActionNote] = useState<string | null>(null);
+  const [runActionError, setRunActionError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    listRuns(true).then((res) => {
+    Promise.all([checkBackendHealth(), listRuns(true)]).then(async ([healthRes, sampleRes]) => {
       if (!active) return;
-      setRuns(res.data);
+      setHealth(healthRes);
+      setSamplePreviewRuns(sampleRes.data);
+      const liveReady = Boolean(healthRes?.status === "ok" && healthRes.sarvamKeyConfigured);
+      if (liveReady) {
+        const liveRes = await listRuns(false);
+        if (!active) return;
+        setDataMode("live");
+        setRuns(liveRes.isSampleData ? [] : liveRes.data);
+      } else {
+        setDataMode("sample");
+        setRuns(sampleRes.data);
+      }
       setLoading(false);
     });
     return () => {
@@ -28,9 +50,48 @@ export default function RunsPage() {
     };
   }, []);
 
+  const switchMode = async (nextMode: "live" | "sample") => {
+    setRunActionError(null);
+    setRunActionNote(null);
+    setDataMode(nextMode);
+    if (nextMode === "sample") {
+      setRuns(samplePreviewRuns);
+      return;
+    }
+    setLoading(true);
+    const [healthRes, liveRes] = await Promise.all([checkBackendHealth(), listRuns(false)]);
+    setHealth(healthRes);
+    setRuns(liveRes.isSampleData ? [] : liveRes.data);
+    setLoading(false);
+  };
+
   const handleCreateRun = async (payload: CreateRunPayload) => {
-    const res = await createRun(payload, true);
-    setRuns((prev) => [res.data, ...prev]);
+    setRunActionError(null);
+    if (dataMode === "sample") {
+      const res = await createRun(payload, true);
+      setRuns((prev) => [res.data, ...prev]);
+      return;
+    }
+    setRunActionNote("Creating run on live backend...");
+    try {
+      const created = await createRun(payload, false);
+      setRuns((prev) => [created.data, ...prev]);
+      setRunActionNote(
+        `Executing ${created.data.title} via live Sarvam TTS and STT pipeline...`,
+      );
+      const executed = await executeRun(created.data.id);
+      setRuns((prev) => prev.map((r) => (r.id === executed.data.id ? executed.data : r)));
+      const updatedHealth = await checkBackendHealth();
+      if (updatedHealth) setHealth(updatedHealth);
+      setRunActionNote(
+        `Completed live run ${executed.data.id}. Credits used: ${executed.data.creditsUsed.toFixed(2)}.`,
+      );
+    } catch (err) {
+      setRunActionNote(null);
+      setRunActionError(
+        err instanceof Error ? err.message : "Live run execution failed. Check backend logs.",
+      );
+    }
   };
 
   const advanceRunningSample = () => {
@@ -51,7 +112,9 @@ export default function RunsPage() {
   };
 
   const effectiveState = loading ? "loading" : viewState;
-  const visibleRuns = effectiveState === "partial" ? runs.slice(0, 1) : runs;
+  const showingFallbackPreview = dataMode === "live" && runs.length === 0;
+  const displaySource = showingFallbackPreview ? samplePreviewRuns : runs;
+  const visibleRuns = effectiveState === "partial" ? displaySource.slice(0, 1) : displaySource;
 
   return (
     <div className="space-y-12">
@@ -70,26 +133,75 @@ export default function RunsPage() {
               Run multilingual speech suites across Indian locales, inspect word-level failures, and verify each pronunciation fix before shipping.
             </p>
           </div>
-          {runs.some((r) => r.status === "running") && effectiveState === "ready" ? (
-            <button
-              type="button"
-              onClick={advanceRunningSample}
-              className="px-3.5 py-1.5 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--text)] transition-colors duration-150"
-            >
-              Simulate case completion
-            </button>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => switchMode("live")}
+                className={`px-3 py-1 rounded-full font-medium transition-colors duration-150 ${
+                  dataMode === "live"
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                Live API
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode("sample")}
+                className={`px-3 py-1 rounded-full font-medium transition-colors duration-150 ${
+                  dataMode === "sample"
+                    ? "bg-[var(--text)] text-[var(--bg)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                Sample data
+              </button>
+            </div>
+            {health ? (
+              <span className="px-3 py-1 text-xs font-mono-tech tabular-nums rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
+                {health.sessionCreditsUsed.toFixed(1)} / {health.sessionCreditCap} cr
+              </span>
+            ) : null}
+            {dataMode === "sample" &&
+            runs.some((r) => r.status === "running") &&
+            effectiveState === "ready" ? (
+              <button
+                type="button"
+                onClick={advanceRunningSample}
+                className="px-3.5 py-1.5 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--text)] transition-colors duration-150"
+              >
+                Simulate case completion
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <RunForm onSubmit={handleCreateRun} disabled={effectiveState === "loading"} />
+
+        {runActionNote ? (
+          <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-4 py-2.5 text-xs text-[var(--text)]">
+            {runActionNote}
+          </div>
+        ) : null}
+        {runActionError ? (
+          <div className="rounded-xl border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-4 py-2.5 text-xs text-[var(--fail)]">
+            {runActionError}
+          </div>
+        ) : null}
+        {showingFallbackPreview && !loading ? (
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
+            Connected to live API. No live runs yet on this instance, so sample preview runs are shown below. Submit the form above to execute a real Sarvam run.
+          </div>
+        ) : null}
 
         <StatePanel
           state={effectiveState}
           loadingText="Loading benchmark runs..."
           emptyTitle="No benchmark runs yet"
           emptyDetail="Use the form above to start your first Hindi or Marathi voice suite."
-          errorText="Failed to fetch runs from the backend. Check that FastAPI is running on port 8000."
-          partialBannerText="Showing completed fixture runs only. Live Sarvam runs and Supabase persistence start in Step 3."
+          errorText="Failed to fetch runs from the backend. Check that the API server is reachable."
+          partialBannerText="Showing partial runs preview."
           onRetry={() => setViewState("ready")}
         >
           {/* Mobile card list */}

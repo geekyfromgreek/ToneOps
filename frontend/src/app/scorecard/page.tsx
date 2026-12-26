@@ -10,13 +10,26 @@ import type { ScorecardSummary } from "@/lib/types";
 export default function ScorecardPage() {
   const { viewState, setViewState } = useUiState();
   const [scorecard, setScorecard] = useState<ScorecardSummary | null>(null);
+  const [isSampleData, setIsSampleData] = useState(true);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    getScorecard(true).then((res) => {
+    getScorecard(false).then(async (liveRes) => {
       if (!active) return;
-      setScorecard(res.data);
+      const hasLiveData =
+        !liveRes.isSampleData &&
+        (liveRes.data.creditsUsed > 0 || liveRes.data.humanLabelledClips > 0);
+      if (hasLiveData) {
+        setScorecard(liveRes.data);
+        setIsSampleData(false);
+        setLoading(false);
+        return;
+      }
+      const sampleRes = await getScorecard(true);
+      if (!active) return;
+      setScorecard(sampleRes.data);
+      setIsSampleData(true);
       setLoading(false);
     });
     return () => {
@@ -42,7 +55,7 @@ export default function ScorecardPage() {
           </p>
         </div>
         <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
-          Sample data
+          {isSampleData ? "Sample data" : "Live API"}
         </span>
       </div>
 
@@ -114,7 +127,9 @@ export default function ScorecardPage() {
                 <h2 className="font-display text-xl font-semibold text-[var(--text)]">
                   Model comparison
                 </h2>
-                <span className="text-xs text-[var(--text-muted)]">Sample data</span>
+                <span className="text-xs text-[var(--text-muted)]">
+                  {isSampleData ? "Sample data" : "Live API"}
+                </span>
               </div>
               {/* Mobile card list */}
               <div className="md:hidden space-y-3">

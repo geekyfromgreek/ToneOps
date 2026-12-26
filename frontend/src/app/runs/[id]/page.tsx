@@ -19,6 +19,7 @@ export default function InspectorPage() {
   const { viewState, setViewState } = useUiState();
 
   const [run, setRun] = useState<BenchmarkRun | null>(null);
+  const [isSampleData, setIsSampleData] = useState(true);
   const [loading, setLoading] = useState(true);
   const [filterMode, setFilterMode] = useState<"all" | "flagged">("all");
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
@@ -33,9 +34,11 @@ export default function InspectorPage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    getRun(runId, true).then((res) => {
+    const useSampleOnly = runId.startsWith("run-sample-");
+    getRun(runId, useSampleOnly).then((res) => {
       if (!active) return;
       setRun(res.data);
+      setIsSampleData(res.isSampleData);
       const firstFlagged =
         res.data?.items.find((item) => item.status !== "pass") ?? res.data?.items[0];
       if (firstFlagged) {
@@ -116,7 +119,7 @@ export default function InspectorPage() {
   }, [moveFailure]);
 
   const handleLabelChange = async (evalId: string, label: HumanLabel) => {
-    await submitHumanReview(evalId, label, true, run?.id);
+    await submitHumanReview(evalId, label, isSampleData, run?.id);
     setRun((prev) => {
       if (!prev) return prev;
       return {
@@ -131,7 +134,7 @@ export default function InspectorPage() {
   const handleRetest = async (evalId: string) => {
     setRetestingId(evalId);
     try {
-      const res = await triggerFixRetest(evalId, true, run?.id);
+      const res = await triggerFixRetest(evalId, isSampleData, run?.id);
       if (res.data) {
         setRun((prev) => {
           if (!prev) return prev;
