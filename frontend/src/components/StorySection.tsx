@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ToneOpsMascot } from "@/components/ToneOpsMascot";
+import { ToneOpsRobot3D } from "@/components/ToneOpsRobot3D";
 import { ScrollProductStage } from "@/components/VisualClips";
 
 const SERVICE_ROWS = [
@@ -459,7 +459,7 @@ export function StorySection() {
           {/* Center glowing CTA pill with compact interactive 3D mascot */}
           <div className="pt-2 relative flex justify-center">
             <div className="relative inline-flex flex-col items-center">
-              <ToneOpsMascot />
+              <ToneOpsRobot3D />
               <Link
                 href="/#run-launcher"
                 className="pixgro-cta cta-glow-pulse relative z-10 inline-flex items-center justify-center px-9 py-4 text-sm sm:text-base font-semibold rounded-full text-white"

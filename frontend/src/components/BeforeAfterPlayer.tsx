@@ -22,7 +22,12 @@ export function BeforeAfterPlayer({
   const badge = fixOutcomeBadge(fixAttempt.outcome);
 
   return (
-    <div className="border border-[var(--border)] bg-[var(--surface)] rounded-[26px] p-5 space-y-4">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className="border border-[var(--border)] bg-[var(--surface)] rounded-[26px] p-4 sm:p-6 space-y-4 min-w-0"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display text-base font-semibold text-[var(--text)]">
@@ -118,6 +123,6 @@ export function BeforeAfterPlayer({
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

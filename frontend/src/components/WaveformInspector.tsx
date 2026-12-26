@@ -196,7 +196,7 @@ export function WaveformInspector({
             <div className="text-sm font-medium text-[var(--text)]">{label}</div>
             {isPlaceholderSample ? (
               <div className="text-xs text-[var(--text-muted)]">
-                Sample tone clip (live Sarvam speech clips arrive in Step 4)
+                Sample tone clip (connect backend for live Sarvam audio)
               </div>
             ) : null}
           </div>

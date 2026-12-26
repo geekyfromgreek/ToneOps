@@ -29,21 +29,28 @@ export function WordDiffAligner({
   const selectedField = isAfterFix ? null : (failedFields.find((f) => f.id === selectedFieldId) ?? null);
 
   return (
-    <div className="border border-[var(--border)] bg-[var(--surface)] rounded-[26px] p-5 space-y-4">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className="border border-[var(--border)] bg-[var(--surface)] rounded-[26px] p-4 sm:p-6 space-y-4 min-w-0"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-sm font-semibold text-[var(--text)]">Expected vs Heard word alignment</h2>
-          <span className="text-xs text-[var(--text-muted)]">
-            (Top line: Expected | Bottom line: Heard)
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <h2 className="font-display text-base font-semibold text-[var(--text)]">
+            Expected vs Heard alignment
+          </h2>
+          <span className="text-xs px-2.5 py-0.5 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[var(--text-muted)]">
+            Top: Expected · Bottom: Heard
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-2.5 rounded-sm bg-[var(--fail-bg)] border border-[var(--fail)]/50" />
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-[var(--fail)]" />
             <span>Mismatch (click to inspect)</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-2.5 rounded-sm bg-[var(--review-bg)] border border-[var(--review)]/50" />
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-[var(--review)]" />
             <span>Spoken variant</span>
           </span>
         </div>
@@ -172,6 +179,6 @@ export function WordDiffAligner({
           <p className="mt-1 text-sm text-[var(--text)]">{codemixTranscript}</p>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
