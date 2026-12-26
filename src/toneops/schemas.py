@@ -28,17 +28,21 @@ LanguageCode = Literal[
 ]
 ModelId = Literal["bulbul:v4-flash", "bulbul:v3"]
 
-# Safe starter speaker registry per public TTS model.
+# Verified starter speaker registry per public TTS model (checked against sarvamai==0.1.54a1).
 SPEAKERS_BY_MODEL: dict[str, list[str]] = {
     "bulbul:v4-flash": [
         "ishita_hi_banking",
-        "rohan_mr_support",
+        "shubh_enhi_ads",
+        "simran_enhi_banking_expressive",
+        "aparna_hi_customer",
+        "ishita_mr_conversational",
         "aparna_en_companion",
+        "shubh_en_narration_gentle",
         "roopa_bn_conversational",
         "pooja_gu_customer",
         "kavitha_te_conversation",
     ],
-    "bulbul:v3": ["meera", "pavithra", "maitreyi", "arvind"],
+    "bulbul:v3": ["shubh", "priya", "rahul", "ishita", "rohan", "simran", "ritu"],
 }
 
 

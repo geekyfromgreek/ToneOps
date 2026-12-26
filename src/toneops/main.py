@@ -287,6 +287,10 @@ def create_app(
     async def list_packs() -> dict[str, object]:
         return list_packs_summary()
 
+    @app.get("/v1/speakers", tags=["packs"])
+    async def list_speakers() -> dict[str, list[str]]:
+        return SPEAKERS_BY_MODEL
+
     @app.get("/v1/audio/{run_id}/{filename}", tags=["audio"], response_model=None)
     async def get_audio(run_id: str, filename: str, request: Request) -> Response:
         root: Path = request.app.state.audio_root

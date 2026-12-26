@@ -110,3 +110,23 @@ def test_custom_case_run_retest_and_sqlite_persistence(tmp_path: Path) -> None:
     audio_resp = client2.get(f"/v1/audio/{run_id}/{wav_name}")
     assert audio_resp.status_code == 200
     assert audio_resp.content == b"RIFFfakewavdata"
+
+
+def test_speakers_registry_matches_installed_sdk() -> None:
+    import typing
+
+    from sarvamai.types.text_to_speech_speaker import TextToSpeechSpeaker
+
+    from toneops.schemas import SPEAKERS_BY_MODEL
+
+    sdk_speakers = set(typing.get_args(typing.get_args(TextToSpeechSpeaker)[0]))
+    for model, speakers in SPEAKERS_BY_MODEL.items():
+        assert len(speakers) > 0, f"No speakers configured for {model}"
+        for speaker in speakers:
+            assert speaker in sdk_speakers, f"{speaker} for {model} is not in sarvamai SDK"
+
+    app = create_app(Settings(_env_file=None))
+    client = TestClient(app)
+    resp = client.get("/v1/speakers")
+    assert resp.status_code == 200
+    assert resp.json() == SPEAKERS_BY_MODEL

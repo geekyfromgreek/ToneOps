@@ -1,5 +1,8 @@
 """Unit tests for the FastAPI backend skeleton using TestClient."""
 
+from pathlib import Path
+from tempfile import mkdtemp
+
 from fastapi.testclient import TestClient
 
 from toneops.config import Settings
@@ -13,7 +16,7 @@ def _make_client(session_cap: float = 80.0) -> TestClient:
         TONEOPS_SESSION_CREDIT_CAP=session_cap,
         TONEOPS_TOTAL_CREDIT_BUDGET=1000.0,
     )
-    return TestClient(create_app(cfg))
+    return TestClient(create_app(cfg, audio_root=Path(mkdtemp()) / "audio"))
 
 
 def test_health_reports_configured_key_without_leaking_it() -> None:

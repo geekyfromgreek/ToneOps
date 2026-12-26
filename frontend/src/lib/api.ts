@@ -72,7 +72,23 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
   if (!response.ok) {
-    throw new Error(`Request failed (${response.status})`);
+    let detail = "";
+    try {
+      const errBody = (await response.json()) as {
+        detail?: string | Array<{ msg?: string }>;
+        message?: string;
+      };
+      if (typeof errBody.detail === "string") {
+        detail = errBody.detail;
+      } else if (Array.isArray(errBody.detail) && errBody.detail[0]?.msg) {
+        detail = errBody.detail[0].msg;
+      } else if (typeof errBody.message === "string") {
+        detail = errBody.message;
+      }
+    } catch {
+      // Ignore non-JSON error bodies
+    }
+    throw new Error(detail ? `Request failed (${response.status}): ${detail}` : `Request failed (${response.status})`);
   }
   return (await response.json()) as T;
 }

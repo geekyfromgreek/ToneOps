@@ -2,15 +2,18 @@ import type { BenchmarkRun, ScorecardSummary } from "./types";
 
 export const SAMPLE_SPEAKERS_BY_MODEL = {
   "bulbul:v4-flash": [
+    "ishita_hi_banking",
     "shubh_enhi_ads",
     "simran_enhi_banking_expressive",
     "aparna_hi_customer",
-    "ishita_hi_banking",
     "ishita_mr_conversational",
-    "shubh_en_narration_gentle",
     "aparna_en_companion",
+    "shubh_en_narration_gentle",
+    "roopa_bn_conversational",
+    "pooja_gu_customer",
+    "kavitha_te_conversation",
   ],
-  "bulbul:v3": ["shubh", "aparna", "priya", "rahul"],
+  "bulbul:v3": ["shubh", "priya", "rahul", "ishita", "rohan", "simran", "ritu"],
 } as const;
 
 export const SAMPLE_RUNS: BenchmarkRun[] = [
