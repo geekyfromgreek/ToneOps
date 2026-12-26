@@ -153,10 +153,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               <div className="flex items-center gap-2.5">
                 <Link
-                  href="/#run-launcher"
+                  href="/runs/run-sample-001"
                   className="pixgro-cta inline-flex items-center justify-center px-6 py-3 text-sm font-medium rounded-full text-white whitespace-nowrap"
                 >
-                  Test Your Agent
+                  Open Diagnostics
                 </Link>
               </div>
             </div>
@@ -289,11 +289,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
 
                     <Link
-                      href="/#run-launcher"
+                      href="/runs/run-sample-001"
                       onClick={() => setMobileMenuOpen(false)}
                       className="pixgro-cta w-full inline-flex items-center justify-center py-2.5 text-sm font-semibold rounded-full text-white"
                     >
-                      Test Your Agent
+                      Open Diagnostics
                     </Link>
                   </div>
                 </motion.div>

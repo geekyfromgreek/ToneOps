@@ -415,24 +415,24 @@ export function StorySection() {
 
           {/* 2-line Display H1 */}
           <h1 className="font-display text-4xl sm:text-6xl lg:text-[82px] font-semibold text-[#3d4048] dark:text-white leading-[1.02] tracking-[-0.04em]">
-            Catch Spoken Mistakes
+            Catch &amp; Fix Spoken Errors
             <br />
             Before Release.
           </h1>
 
           {/* Subtitle */}
           <p className="mx-auto max-w-[680px] text-sm sm:text-[17px] font-medium text-[#57576b] dark:text-white/75 leading-[1.5]">
-            Evaluation harness and release guardrail for Indian multilingual voice agents. Catch
-            spoken errors on amounts, codes, and doses, then close the loop with a verified fix.
+            Evaluation harness and release guardrail for Indian multilingual voice agents. Detect
+            currency, code, and dosage failures, then close the loop with a verified fix.
           </p>
 
           {/* Center CTA Pill */}
           <div className="pt-2">
             <Link
-              href="/runs/run-sample-001"
+              href="/#run-launcher"
               className="pixgro-cta inline-flex items-center justify-center px-8 py-4 text-sm sm:text-base font-semibold rounded-full text-white"
             >
-              Open Diagnostics
+              Test Your Agent
             </Link>
           </div>
         </div>
