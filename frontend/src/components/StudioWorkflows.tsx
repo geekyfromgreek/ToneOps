@@ -148,7 +148,7 @@ export function StudioWorkflows({
   };
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+    <div id="workflows" className="scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
         <div>
           <h3 className="font-display text-base font-semibold text-[var(--text)]">

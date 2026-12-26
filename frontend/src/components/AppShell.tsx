@@ -267,9 +267,59 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       })}
                     </nav>
 
+                    <div className="pt-3 border-t border-white/10 space-y-2">
+                      <div className="text-[11px] font-medium text-white/50 px-1">
+                        Studio & workflows
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 text-xs">
+                        <Link
+                          href="/#run-launcher"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Custom & A/B Arena
+                        </Link>
+                        <Link
+                          href="/#workflows"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Translate + Audit
+                        </Link>
+                        <Link
+                          href="/#workflows"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Doc to Tests
+                        </Link>
+                        <Link
+                          href="/#workflows"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Dictate to Test
+                        </Link>
+                        <Link
+                          href="/#ecosystem"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Sarvam Ecosystem
+                        </Link>
+                        <Link
+                          href="/scorecard"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Scorecard
+                        </Link>
+                      </div>
+                    </div>
+
                     <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10 text-xs">
                       <span className="px-2.5 py-1 rounded-full bg-white/10 text-white/80">
-                        Sample data
+                        Live API
                       </span>
                       <label className="inline-flex items-center gap-1.5 text-white/75">
                         <span>State</span>
