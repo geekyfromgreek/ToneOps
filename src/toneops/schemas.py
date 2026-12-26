@@ -13,12 +13,31 @@ FixOutcome = Literal["fixed", "unchanged", "worse"]
 MatchKind = Literal["exact", "variant", "mismatch"]
 FieldType = Literal["currency", "booking_code", "dosage", "proper_noun", "code_mix"]
 PackName = Literal["banking", "railways", "health", "code_switching", "expressive"]
-LanguageCode = Literal["hi-IN", "mr-IN"]
+LanguageCode = Literal[
+    "hi-IN",
+    "mr-IN",
+    "bn-IN",
+    "gu-IN",
+    "kn-IN",
+    "ml-IN",
+    "od-IN",
+    "pa-IN",
+    "ta-IN",
+    "te-IN",
+    "en-IN",
+]
 ModelId = Literal["bulbul:v4-flash", "bulbul:v3"]
 
 # Safe starter speaker registry per public TTS model.
 SPEAKERS_BY_MODEL: dict[str, list[str]] = {
-    "bulbul:v4-flash": ["ishita_hi_banking", "rohan_mr_support", "ananya_hi_companion"],
+    "bulbul:v4-flash": [
+        "ishita_hi_banking",
+        "rohan_mr_support",
+        "aparna_en_companion",
+        "roopa_bn_conversational",
+        "pooja_gu_customer",
+        "kavitha_te_conversation",
+    ],
     "bulbul:v3": ["meera", "pavithra", "maitreyi", "arvind"],
 }
 
@@ -124,6 +143,8 @@ class CreateRunRequest(CamelModel):
     models: list[ModelId] = Field(min_length=1)
     speaker: str = Field(min_length=1, max_length=80)
     credit_cap: float = Field(gt=0.0, le=1000.0)
+    languages: list[LanguageCode] = Field(default_factory=lambda: ["hi-IN", "mr-IN"])
+    max_cases: int = Field(default=3, ge=1, le=50)
 
 
 class HumanReviewRequest(CamelModel):

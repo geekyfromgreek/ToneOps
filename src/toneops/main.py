@@ -1,16 +1,25 @@
-"""FastAPI backend skeleton for ToneOps (Day 1, Step 3)."""
+"""FastAPI backend for ToneOps with live Sarvam evaluation & one-retry repair."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from toneops.config import Settings, get_settings
 from toneops.credit_breaker import CreditBreaker, CreditCapExceededError
+from toneops.packs import DEFAULT_PACK_CASES, EvalCaseSpec, list_packs_summary, select_cases
+from toneops.pipeline import (
+    AUDIO_ROOT,
+    LiveSarvamVoiceClient,
+    SarvamVoiceClient,
+    evaluate_case,
+    repair_case_once,
+)
 from toneops.schemas import (
     SPEAKERS_BY_MODEL,
     BenchmarkRun,
@@ -22,8 +31,14 @@ from toneops.schemas import (
     ScorecardSummary,
 )
 
+_SPEC_BY_CASE_ID: dict[str, EvalCaseSpec] = {spec.case_id: spec for spec in DEFAULT_PACK_CASES}
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+
+def create_app(
+    settings: Settings | None = None,
+    voice_client: SarvamVoiceClient | None = None,
+    audio_root: Path | None = None,
+) -> FastAPI:
     """Create and configure the ToneOps FastAPI application."""
     cfg = settings or get_settings()
     breaker = CreditBreaker(
@@ -31,25 +46,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         total_budget=cfg.total_credit_budget,
     )
     runs_store: dict[str, BenchmarkRun] = {}
+    run_meta: dict[str, dict[str, object]] = {}
+    resolved_audio_root = (audio_root or AUDIO_ROOT).resolve()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         _app.state.settings = cfg
         _app.state.credit_breaker = breaker
         _app.state.runs_store = runs_store
+        _app.state.run_meta = run_meta
+        _app.state.voice_client = voice_client
+        _app.state.audio_root = resolved_audio_root
         yield
 
     app = FastAPI(
         title=cfg.app_name,
-        version="0.1.0",
-        description="AI voice evaluation harness and guardrail API skeleton.",
+        version="0.2.0",
+        description="Voice agent evaluation harness and guardrails API.",
         lifespan=lifespan,
     )
 
-    # Ensure state is immediately populated even when TestClient skips lifespan
+    # Populate state eagerly so TestClient works even without entering lifespan.
     app.state.settings = cfg
     app.state.credit_breaker = breaker
     app.state.runs_store = runs_store
+    app.state.run_meta = run_meta
+    app.state.voice_client = voice_client
+    app.state.audio_root = resolved_audio_root
 
     app.add_middleware(
         CORSMiddleware,
@@ -82,6 +105,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def get_runs_store(request: Request) -> dict[str, BenchmarkRun]:
         return request.app.state.runs_store
 
+    def get_or_create_voice_client(request: Request) -> SarvamVoiceClient:
+        injected = request.app.state.voice_client
+        if injected is not None:
+            return injected
+        app_cfg: Settings = request.app.state.settings
+        client = LiveSarvamVoiceClient(
+            api_key=app_cfg.get_sarvam_key(),
+            timeout_sec=app_cfg.sarvam_timeout_sec,
+            stt_model=app_cfg.default_stt_model,
+            llm_model=app_cfg.default_llm_model,
+        )
+        request.app.state.voice_client = client
+        return client
+
     SettingsDep = Annotated[Settings, Depends(get_app_settings)]
     BreakerDep = Annotated[CreditBreaker, Depends(get_credit_breaker)]
     StoreDep = Annotated[dict[str, BenchmarkRun], Depends(get_runs_store)]
@@ -95,13 +132,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             sarvam_key_configured=app_cfg.has_sarvam_key(),
             session_credit_cap=float(snap["session_cap"]),
             session_credits_used=float(snap["session_used"]),
-            sample_data_mode=True,
+            sample_data_mode=False,
         )
 
     @app.get("/v1/credits", response_model=CreditStatusResponse, tags=["credits"])
     async def credit_status(cb: BreakerDep) -> CreditStatusResponse:
         snap = cb.snapshot()
         return CreditStatusResponse(**snap)
+
+    @app.get("/v1/packs", tags=["packs"])
+    async def list_packs() -> dict[str, object]:
+        return list_packs_summary()
+
+    @app.get("/v1/audio/{run_id}/{filename}", tags=["audio"])
+    async def get_audio(run_id: str, filename: str, request: Request) -> FileResponse:
+        root: Path = request.app.state.audio_root
+        target = (root / run_id / filename).resolve()
+        if not target.is_relative_to(root) or not target.is_file():
+            raise HTTPException(status_code=404, detail="Audio file not found.")
+        return FileResponse(target, media_type="audio/wav", filename=target.name)
 
     @app.get("/v1/runs", response_model=list[BenchmarkRun], tags=["runs"])
     async def list_runs(store: StoreDep) -> list[BenchmarkRun]:
@@ -110,10 +159,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/v1/runs", response_model=BenchmarkRun, status_code=201, tags=["runs"])
     async def create_run(
         payload: CreateRunRequest,
+        request: Request,
         cb: BreakerDep,
         store: StoreDep,
     ) -> BenchmarkRun:
-        # Validate speaker belongs to at least the primary selected model
         primary_model = payload.models[0]
         allowed_speakers = SPEAKERS_BY_MODEL.get(primary_model, [])
         if allowed_speakers and payload.speaker not in allowed_speakers:
@@ -133,6 +182,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 cap=cb.session_cap,
             )
 
+        selected = select_cases(
+            packs=list(payload.packs),
+            languages=list(payload.languages),
+            max_cases=payload.max_cases,
+        )
+
         run_id = f"run-{uuid4().hex[:8]}"
         cb.register_run(run_id, payload.credit_cap)
 
@@ -144,12 +199,59 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             speaker=payload.speaker,
             credit_cap=payload.credit_cap,
             credits_used=0.0,
-            total_cases=0,
+            total_cases=len(selected),
             completed_cases=0,
             status="running",
             items=[],
         )
         store[run_id] = run
+        request.app.state.run_meta[run_id] = {"specs": selected}
+        return run
+
+    @app.post("/v1/runs/{run_id}/execute", response_model=BenchmarkRun, tags=["runs"])
+    async def execute_run(
+        run_id: str,
+        request: Request,
+        cb: BreakerDep,
+        store: StoreDep,
+    ) -> BenchmarkRun:
+        run = store.get(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+
+        meta = request.app.state.run_meta.get(run_id, {})
+        specs: list[EvalCaseSpec] = meta.get("specs") or select_cases(packs=run.packs, max_cases=3)
+        client = get_or_create_voice_client(request)
+        root: Path = request.app.state.audio_root
+        model = run.models[0]
+
+        stopped_for_cap = False
+        for spec in specs:
+            try:
+                evaluation = evaluate_case(
+                    run_id=run_id,
+                    spec=spec,
+                    model=model,
+                    speaker=run.speaker,
+                    client=client,
+                    breaker=cb,
+                    audio_root=root,
+                )
+            except CreditCapExceededError:
+                stopped_for_cap = True
+                break
+
+            run.items.append(evaluation)
+            run.completed_cases = len(run.items)
+            run.credits_used = round(run.credits_used + evaluation.cost_credits, 4)
+            if evaluation.status == "fail":
+                run.failed_count += 1
+            elif evaluation.status == "review":
+                run.review_count += 1
+            else:
+                run.pass_count += 1
+
+        run.status = "stopped_cap" if stopped_for_cap else "completed"
         return run
 
     @app.get("/v1/runs/{run_id}", response_model=BenchmarkRun, tags=["runs"])
@@ -182,23 +284,73 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             detail=f"Case '{case_id}' not found in run '{run_id}'.",
         )
 
+    @app.post(
+        "/v1/runs/{run_id}/cases/{case_id}/retest",
+        response_model=CaseEvaluation,
+        tags=["runs"],
+    )
+    async def retest_case(
+        run_id: str,
+        case_id: str,
+        request: Request,
+        cb: BreakerDep,
+        store: StoreDep,
+    ) -> CaseEvaluation:
+        run = store.get(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        target = next(
+            (i for i in run.items if i.id == case_id or i.case_id == case_id),
+            None,
+        )
+        if target is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Case '{case_id}' not found in run '{run_id}'.",
+            )
+        spec = _SPEC_BY_CASE_ID.get(target.case_id)
+        if spec is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Case spec '{target.case_id}' not found.",
+            )
+        client = get_or_create_voice_client(request)
+        root: Path = request.app.state.audio_root
+        fix = repair_case_once(
+            run_id=run_id,
+            item=target,
+            spec=spec,
+            client=client,
+            breaker=cb,
+            audio_root=root,
+        )
+        target.fix_attempt = fix
+        return target
+
     @app.get("/v1/scorecard", response_model=ScorecardSummary, tags=["scorecard"])
-    async def get_scorecard(cb: BreakerDep) -> ScorecardSummary:
+    async def get_scorecard(cb: BreakerDep, store: StoreDep) -> ScorecardSummary:
         snap = cb.snapshot()
+        all_items = [item for run in store.values() for item in run.items]
+        labelled = [i for i in all_items if i.human_label != "unreviewed"]
+        repaired = [i for i in all_items if i.fix_attempt is not None]
+        fixed = [i for i in repaired if i.fix_attempt and i.fix_attempt.outcome == "fixed"]
+        worse = [i for i in repaired if i.fix_attempt and i.fix_attempt.outcome == "worse"]
         return ScorecardSummary(
-            is_sample_data=True,
+            is_sample_data=len(all_items) == 0,
             sample_notice=(
-                "Backend skeleton active. No live Sarvam evaluations have been executed yet."
+                "No live evaluations executed yet."
+                if len(all_items) == 0
+                else f"Computed from {len(all_items)} evaluated case(s)."
             ),
             credits_used=float(snap["session_used"]),
             credit_budget=float(snap["total_budget"]),
-            human_labelled_clips=0,
+            human_labelled_clips=len(labelled),
             judge_precision=0.0,
             judge_recall=0.0,
-            fix_recovery_rate=0.0,
-            worse_after_fix_count=0,
+            fix_recovery_rate=round(len(fixed) / len(repaired), 3) if repaired else 0.0,
+            worse_after_fix_count=len(worse),
             honest_failure_note=(
-                "No real judge metrics are reported until live smoke runs and human labels exist."
+                "Precision and recall require human-labelled clips across pass and fail buckets."
             ),
             model_rows=[],
         )

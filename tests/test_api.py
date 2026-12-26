@@ -24,7 +24,7 @@ def test_health_reports_configured_key_without_leaking_it() -> None:
     assert body["status"] == "ok"
     assert body["sarvamKeyConfigured"] is True
     assert body["sessionCreditCap"] == 80.0
-    assert body["sampleDataMode"] is True
+    assert body["sampleDataMode"] is False
     assert "sk_mock_only" not in resp.text
 
 

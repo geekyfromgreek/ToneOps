@@ -1,0 +1,374 @@
+"""Live Sarvam voice evaluation and one-retry repair pipeline."""
+
+from __future__ import annotations
+
+import base64
+import logging
+import re
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+from sarvamai import SarvamAI
+
+from toneops.checkers import evaluate_case_deterministic
+from toneops.credit_breaker import CreditBreaker, estimate_single_case_credits
+from toneops.packs import EvalCaseSpec
+from toneops.schemas import (
+    CaseEvaluation,
+    FixAttempt,
+    FixOutcome,
+    ModelId,
+    WordTimestamp,
+)
+
+AUDIO_ROOT = Path("data/audio")
+
+
+@dataclass(frozen=True)
+class SynthesisResult:
+    audio_bytes: bytes
+    latency_ms: int
+    duration_sec: float
+
+
+@dataclass(frozen=True)
+class TranscriptionResult:
+    verbatim: str
+    codemix: str
+    word_timestamps: list[WordTimestamp] | None
+
+
+class SarvamVoiceClient(Protocol):
+    """Protocol implemented by both LiveSarvamVoiceClient and test fakes."""
+
+    def synthesize(
+        self,
+        *,
+        text: str,
+        language_code: str,
+        model: str,
+        speaker: str,
+        dict_id: str | None = None,
+    ) -> SynthesisResult: ...
+
+    def transcribe_dual(
+        self,
+        *,
+        audio_path: Path,
+        language_code: str,
+    ) -> TranscriptionResult: ...
+
+    def propose_repair(
+        self,
+        *,
+        expected_text: str,
+        heard_text: str,
+        failed_reason: str,
+    ) -> str: ...
+
+
+def _estimate_wav_duration(audio_bytes: bytes, default_sec: float = 3.5) -> float:
+    """Rough WAV duration fallback when header parsing is unavailable."""
+    if len(audio_bytes) <= 44:
+        return default_sec
+    # Standard 22050/24000 Hz 16-bit mono WAV estimate (~44100 bytes/sec)
+    return round(max(0.5, (len(audio_bytes) - 44) / 44100.0), 2)
+
+
+def _extract_word_timestamps(stt_resp: object) -> list[WordTimestamp] | None:
+    words = getattr(stt_resp, "words", None)
+    if not words:
+        return None
+    parsed: list[WordTimestamp] = []
+    for w in words:
+        text = getattr(w, "word", None) or getattr(w, "text", None)
+        start = getattr(w, "start", None)
+        end = getattr(w, "end", None)
+        if text is not None and start is not None and end is not None:
+            parsed.append(WordTimestamp(text=str(text), start_sec=float(start), end_sec=float(end)))
+    return parsed or None
+
+
+class LiveSarvamVoiceClient:
+    """Adapter around the pinned sarvamai==0.1.54a1 SDK."""
+
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        timeout_sec: float = 90.0,
+        stt_model: str = "saaras:v4",
+        llm_model: str = "sarvam-105b",
+    ) -> None:
+        self._client = SarvamAI(api_subscription_key=api_key, timeout=timeout_sec)
+        self._stt_model = stt_model
+        self._llm_model = llm_model
+
+    def synthesize(
+        self,
+        *,
+        text: str,
+        language_code: str,
+        model: str,
+        speaker: str,
+        dict_id: str | None = None,
+    ) -> SynthesisResult:
+        kwargs: dict[str, object] = {
+            "text": text,
+            "language_code": language_code,
+            "speaker": speaker,
+            "model": model,
+            "output_audio_codec": "wav",
+        }
+        if dict_id:
+            kwargs["dict_id"] = dict_id
+
+        t0 = time.perf_counter()
+        resp = self._client.text_to_speech.convert(**kwargs)
+        latency_ms = round((time.perf_counter() - t0) * 1000)
+        if not resp.audios:
+            raise RuntimeError("TTS response returned no audio payloads.")
+        audio_bytes = base64.b64decode(resp.audios[0])
+        return SynthesisResult(
+            audio_bytes=audio_bytes,
+            latency_ms=latency_ms,
+            duration_sec=_estimate_wav_duration(audio_bytes),
+        )
+
+    def transcribe_dual(
+        self,
+        *,
+        audio_path: Path,
+        language_code: str,
+    ) -> TranscriptionResult:
+        with audio_path.open("rb") as f_verb:
+            verb_resp = self._client.speech_to_text.transcribe(
+                file=f_verb,
+                model=self._stt_model,
+                mode="verbatim",
+                language_code=language_code,
+                with_timestamps=True,
+                timestamp_granularity="word",
+            )
+        with audio_path.open("rb") as f_mix:
+            mix_resp = self._client.speech_to_text.transcribe(
+                file=f_mix,
+                model=self._stt_model,
+                mode="codemix",
+                language_code=language_code,
+            )
+        return TranscriptionResult(
+            verbatim=verb_resp.transcript or "",
+            codemix=mix_resp.transcript or "",
+            word_timestamps=_extract_word_timestamps(verb_resp),
+        )
+
+    def propose_repair(
+        self,
+        *,
+        expected_text: str,
+        heard_text: str,
+        failed_reason: str,
+    ) -> str:
+        """Ask sarvam-105b for one rewritten sentence, falling back if content is empty."""
+        try:
+            resp = self._client.chat.completions(
+                model=self._llm_model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "Rewrite the input sentence so ambiguous numbers, currency, or codes "
+                            "are written clearly for speech synthesis. Output only the rewritten sentence."
+                        ),
+                    },
+                    {
+                        "role": "user",
+                        "content": (
+                            f"Input: {expected_text}\n"
+                            f"Heard: {heard_text}\n"
+                            f"Issue: {failed_reason}"
+                        ),
+                    },
+                ],
+                temperature=0.0,
+                max_tokens=2048,
+                reasoning_effort="low",
+            )
+            content = (
+                resp.choices[0].message.content
+                if resp.choices and resp.choices[0].message
+                else None
+            )
+            if content and content.strip():
+                return content.strip()[:500]
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "LLM repair proposal failed; using deterministic rewrite fallback.",
+                exc_info=True,
+            )
+        return deterministic_rewrite_fallback(expected_text)
+
+
+def deterministic_rewrite_fallback(text: str) -> str:
+    """Safe fallback rewrite when the reasoning LLM returns empty content.
+
+    Removes Indian comma separators in currency and spaces out long digit runs
+    so TTS speaks each character/number unambiguously.
+    """
+    rewritten = re.sub(r"([0-9]),([0-9]{2,3})", r"\1\2", text)
+    rewritten = rewritten.replace("₹", "Rs. ")
+
+    def _space_code(match: re.Match[str]) -> str:
+        return " ".join(match.group(1))
+
+    rewritten = re.sub(r"\b([0-9]{6,16})\b", _space_code, rewritten)
+    return re.sub(r"\s+", " ", rewritten).strip()[:500]
+
+
+def evaluate_case(
+    *,
+    run_id: str,
+    spec: EvalCaseSpec,
+    model: ModelId,
+    speaker: str,
+    client: SarvamVoiceClient,
+    breaker: CreditBreaker,
+    audio_root: Path = AUDIO_ROOT,
+) -> CaseEvaluation:
+    """Execute TTS -> dual STT -> deterministic checks for one case under CreditBreaker."""
+    estimate = estimate_single_case_credits(
+        char_count=len(spec.text),
+        expected_duration_sec=6.0,
+        stt_passes=2,
+        llm_tokens=0,
+    )
+    reservation = breaker.reserve(estimate.total, run_id=run_id)
+    run_dir = audio_root / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    wav_name = f"{spec.case_id}.wav"
+    wav_path = run_dir / wav_name
+
+    try:
+        synth = client.synthesize(
+            text=spec.text,
+            language_code=spec.language,
+            model=model,
+            speaker=speaker,
+        )
+        wav_path.write_bytes(synth.audio_bytes)
+        stt = client.transcribe_dual(audio_path=wav_path, language_code=spec.language)
+        check = evaluate_case_deterministic(
+            expected_text=spec.text,
+            verbatim_transcript=stt.verbatim,
+            codemix_transcript=stt.codemix,
+            entities=list(spec.entities),
+            word_timestamps=stt.word_timestamps,
+        )
+        reservation.commit(estimate.total)
+        return CaseEvaluation(
+            id=f"{run_id}-{spec.case_id}",
+            case_id=spec.case_id,
+            pack=spec.pack,
+            language=spec.language,
+            model=model,
+            speaker=speaker,
+            input_text=spec.text,
+            verbatim_transcript=stt.verbatim,
+            codemix_transcript=stt.codemix,
+            audio_url=f"/v1/audio/{run_id}/{wav_name}",
+            duration_sec=synth.duration_sec,
+            ttfa_ms=synth.latency_ms,
+            cost_credits=estimate.total,
+            wer=check.wer,
+            entity_f1=check.entity_f1,
+            status=check.status,
+            human_label="unreviewed",
+            has_real_timestamps=bool(stt.word_timestamps),
+            word_timestamps=stt.word_timestamps,
+            aligned_words=check.aligned_words,
+            failed_fields=check.failed_fields,
+            fix_attempt=None,
+        )
+    except Exception:
+        reservation.release()
+        raise
+
+
+def repair_case_once(
+    *,
+    run_id: str,
+    item: CaseEvaluation,
+    spec: EvalCaseSpec,
+    client: SarvamVoiceClient,
+    breaker: CreditBreaker,
+    audio_root: Path = AUDIO_ROOT,
+) -> FixAttempt:
+    """Propose one repair, resynthesize once, re-audit, and compare WER."""
+    reason = item.failed_fields[0].reason if item.failed_fields else "Entity mismatch detected."
+    estimate = estimate_single_case_credits(
+        char_count=len(item.input_text),
+        expected_duration_sec=6.0,
+        stt_passes=2,
+        llm_tokens=800,
+    )
+    reservation = breaker.reserve(estimate.total, run_id=run_id)
+    run_dir = audio_root / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    after_name = f"{item.case_id}-after.wav"
+    after_path = run_dir / after_name
+
+    try:
+        rewritten = client.propose_repair(
+            expected_text=item.input_text,
+            heard_text=item.verbatim_transcript,
+            failed_reason=reason,
+        )
+        if not rewritten.strip():
+            rewritten = deterministic_rewrite_fallback(item.input_text)
+
+        synth = client.synthesize(
+            text=rewritten,
+            language_code=item.language,
+            model=item.model,
+            speaker=item.speaker,
+        )
+        after_path.write_bytes(synth.audio_bytes)
+        stt = client.transcribe_dual(audio_path=after_path, language_code=item.language)
+        after_check = evaluate_case_deterministic(
+            expected_text=item.input_text,
+            verbatim_transcript=stt.verbatim,
+            codemix_transcript=stt.codemix,
+            entities=list(spec.entities),
+            word_timestamps=stt.word_timestamps,
+        )
+
+        outcome: FixOutcome
+        if after_check.wer < item.wer or (
+            item.status != "pass" and after_check.status == "pass"
+        ):
+            outcome = "fixed"
+        elif after_check.wer > item.wer:
+            outcome = "worse"
+        else:
+            outcome = "unchanged"
+
+        reservation.commit(estimate.total)
+        return FixAttempt(
+            method="text_rewrite",
+            proposal_note="One-retry rewrite applied and verified against dual STT.",
+            before_text=item.input_text,
+            after_text=rewritten,
+            before_audio_url=item.audio_url,
+            after_audio_url=f"/v1/audio/{run_id}/{after_name}",
+            after_heard_transcript=stt.verbatim,
+            after_codemix_transcript=stt.codemix,
+            after_aligned_words=after_check.aligned_words,
+            after_wer=after_check.wer,
+            outcome=outcome,
+        )
+    except Exception:
+        reservation.release()
+        raise
