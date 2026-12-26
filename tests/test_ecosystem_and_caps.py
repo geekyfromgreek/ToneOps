@@ -63,3 +63,20 @@ def test_ecosystem_endpoint_lists_all_11_products() -> None:
     assert body["hackathonDay"] >= 1
     assert body["dailyCreditCap"] == 80.0
     assert body["sessionCreditCap"] >= 80.0
+
+
+def test_extended_sarvam_sdk_routes_registered() -> None:
+    app = create_app(Settings(_env_file=None))
+    paths = set(app.openapi()["paths"].keys())
+    expected = {
+        "/v1/tools/doc-ai/parse",
+        "/v1/tools/doc-translate/jobs",
+        "/v1/tools/dubbing/jobs",
+        "/v1/tools/voice-cloning/voices",
+        "/v1/tools/voice-cloning/watermark",
+        "/v1/tools/decisions/evaluate",
+    }
+    assert expected.issubset(paths)
+
+    client = TestClient(app)
+    assert client.post("/v1/tools/decisions/evaluate", json={"state": {}}).status_code == 422

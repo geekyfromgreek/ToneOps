@@ -99,6 +99,10 @@ The homepage also embeds an **18.6-second catch-and-repair demo video** ([watch 
 | **Mayura / Sarvam Translate** | `Integrated` | Code-mixed translation across 11 Indian locales (`POST /v1/tools/translate`). |
 | **Dictate** | `Integrated` | Transcribes spoken reviewer prompts and voice notes (`POST /v1/tools/dictate`). |
 | **Document AI** | `Integrated` | Calls `client.doc_ai.get_capabilities` and `client.doc_ai.parse` (`POST /v1/tools/doc-ai/parse`) plus entity extraction (`POST /v1/workflows/doc-file-to-tests`). |
+| **Document Translation** | `Integrated` | Creates document translation jobs across 22 scheduled Indian languages (`POST /v1/tools/doc-translate/jobs`). |
+| **Dubbing** | `Integrated` | Creates multilingual dubbing QA jobs for entity-drift auditing (`POST /v1/tools/dubbing/jobs`). |
+| **Voice Cloning** | `Integrated` | Lists cloned voices and runs synthetic audio watermark detection (`GET /v1/tools/voice-cloning/voices`, `POST /v1/tools/voice-cloning/watermark`). |
+| **Decisions** | `Integrated` | Structured guardrail decision scoring via `client.decisions.create` (`POST /v1/tools/decisions/evaluate`). |
 | **Voice Agents** | `Target Audited` | Primary production system verified before release. |
 | **Token Factory** | `Telemetry Endpoint` | Token budget and batch throughput telemetry (`GET /v1/platform/token-telemetry`). |
 | **Sarvam Prism** | `Telemetry Endpoint` | Structured trace export with human verdicts (`GET /v1/platform/traces`). |

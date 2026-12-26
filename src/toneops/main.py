@@ -18,7 +18,12 @@ from toneops.config import Settings, get_settings
 from toneops.credit_breaker import CreditBreaker, CreditCapExceededError, estimate_tts_credits
 from toneops.ecosystem import (
     SARVAM_ECOSYSTEM_PRODUCTS,
+    create_document_translation_job,
+    create_dubbing_qa_job,
+    detect_audio_watermark,
     fetch_doc_ai_capabilities,
+    list_cloned_voices,
+    run_decision_audit,
     run_dictate_file,
     run_doc_ai_parse,
     run_identify_language,
@@ -393,6 +398,120 @@ def create_app(
         except Exception as exc:
             cb.release(reservation)
             raise HTTPException(status_code=502, detail=f"Doc AI parse failed: {exc}") from exc
+
+    @app.post("/v1/tools/doc-translate/jobs", tags=["tools"])
+    async def tool_doc_translate_create(
+        payload: dict[str, object], app_cfg: SettingsDep, cb: BreakerDep
+    ) -> dict[str, object]:
+        """Create a Sarvam Document Translation job across up to 22 scheduled Indian languages."""
+        source = str(payload.get("sourceLanguageCode", "en-IN"))
+        raw_targets = payload.get("targetLanguageCodes", ["hi-IN"])
+        targets = [str(t) for t in raw_targets] if isinstance(raw_targets, list) else ["hi-IN"]
+        filename = str(payload.get("originalFilename", "document.pdf"))
+        job_name = str(payload["jobName"]) if payload.get("jobName") else None
+        reservation = cb.reserve(0.5)
+        try:
+            res = create_document_translation_job(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                source_language_code=source,
+                target_language_codes=targets,
+                original_filename=filename,
+                job_name=job_name,
+            )
+            cb.commit(reservation, 0.5)
+            return res
+        except Exception as exc:
+            cb.release(reservation)
+            raise HTTPException(
+                status_code=502, detail=f"Document translation failed: {exc}"
+            ) from exc
+
+    @app.post("/v1/tools/dubbing/jobs", tags=["tools"])
+    async def tool_dubbing_create(
+        payload: dict[str, object], app_cfg: SettingsDep, cb: BreakerDep
+    ) -> dict[str, object]:
+        """Create a Sarvam Dubbing job for multilingual audio QA."""
+        source = str(payload.get("sourceLanguageCode", "en-IN"))
+        raw_targets = payload.get("targetLanguageCodes", ["hi-IN"])
+        targets = [str(t) for t in raw_targets] if isinstance(raw_targets, list) else ["hi-IN"]
+        job_name = str(payload["jobName"]) if payload.get("jobName") else None
+        raw_exports = payload.get("exportOptions")
+        exports = [str(x) for x in raw_exports] if isinstance(raw_exports, list) else None
+        reservation = cb.reserve(0.5)
+        try:
+            res = create_dubbing_qa_job(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                source_language_code=source,
+                target_language_codes=targets,
+                job_name=job_name,
+                export_options=exports,
+            )
+            cb.commit(reservation, 0.5)
+            return res
+        except Exception as exc:
+            cb.release(reservation)
+            raise HTTPException(status_code=502, detail=f"Dubbing job failed: {exc}") from exc
+
+    @app.get("/v1/tools/voice-cloning/voices", tags=["tools"])
+    async def tool_voice_cloning_voices(
+        app_cfg: SettingsDep, search: str | None = None, limit: int = 20
+    ) -> dict[str, object]:
+        """List Sarvam Voice Cloning voices available for voice-agent regression checks."""
+        try:
+            return list_cloned_voices(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                search=search,
+                limit=limit,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Voice cloning list failed: {exc}") from exc
+
+    @app.post("/v1/tools/voice-cloning/watermark", tags=["tools"])
+    async def tool_voice_cloning_watermark(
+        app_cfg: SettingsDep,
+        file: Annotated[UploadFile, File(...)],
+    ) -> dict[str, object]:
+        """Detect synthetic speech watermarks via Sarvam Voice Cloning as a safety guardrail."""
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+        try:
+            return detect_audio_watermark(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                filename=file.filename or "clip.wav",
+                content=content,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Watermark detection failed: {exc}") from exc
+
+    @app.post("/v1/tools/decisions/evaluate", tags=["tools"])
+    async def tool_decisions_evaluate(
+        payload: dict[str, object], app_cfg: SettingsDep, cb: BreakerDep
+    ) -> dict[str, object]:
+        """Run structured guardrail decision scoring via Sarvam Decisions."""
+        model = str(payload.get("model", "sarvam-105b"))
+        state = payload.get("state", {})
+        questions = payload.get("questions", {})
+        if not isinstance(questions, dict) or not questions:
+            raise HTTPException(status_code=422, detail="Provide a non-empty questions map.")
+        reservation = cb.reserve(0.2)
+        try:
+            res = run_decision_audit(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                model=model,
+                state=state if isinstance(state, (dict, str)) else str(state),
+                questions=questions,
+            )
+            cb.commit(reservation, 0.2)
+            return res
+        except Exception as exc:
+            cb.release(reservation)
+            raise HTTPException(status_code=502, detail=f"Decisions API failed: {exc}") from exc
 
     @app.post("/v1/tools/dictate", response_model=DictateToolResponse, tags=["tools"])
     async def tool_dictate(

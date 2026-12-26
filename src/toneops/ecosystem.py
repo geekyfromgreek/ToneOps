@@ -180,6 +180,91 @@ def run_doc_ai_parse(
     return {"raw": str(resp)}
 
 
+def create_document_translation_job(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    source_language_code: str,
+    target_language_codes: list[str],
+    original_filename: str,
+    job_name: str | None = None,
+) -> dict[str, Any]:
+    """Create a Sarvam Document Translation job across up to 22 scheduled Indian languages."""
+    client = _make_client(api_key, timeout_sec)
+    kwargs: dict[str, Any] = {
+        "source_language_code": source_language_code,
+        "target_language_codes": target_language_codes,
+        "original_filename": original_filename,
+    }
+    if job_name:
+        kwargs["job_name"] = job_name
+    resp = client.document_translation.create(**kwargs)
+    return resp.model_dump() if hasattr(resp, "model_dump") else {"raw": str(resp)}
+
+
+def create_dubbing_qa_job(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    source_language_code: str,
+    target_language_codes: list[str],
+    job_name: str | None = None,
+    export_options: list[str] | None = None,
+) -> dict[str, Any]:
+    """Create a Sarvam Dubbing job for multilingual audio QA and entity-drift auditing."""
+    client = _make_client(api_key, timeout_sec)
+    kwargs: dict[str, Any] = {
+        "source_language_code": source_language_code,
+        "target_language_codes": target_language_codes,
+    }
+    if job_name:
+        kwargs["job_name"] = job_name
+    if export_options:
+        kwargs["export_options"] = export_options
+    resp = client.dubbing.create(**kwargs)
+    return resp.model_dump() if hasattr(resp, "model_dump") else {"raw": str(resp)}
+
+
+def list_cloned_voices(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    search: str | None = None,
+    limit: int = 20,
+) -> dict[str, Any]:
+    """List cloned voices via Sarvam Voice Cloning for voice-agent regression testing."""
+    client = _make_client(api_key, timeout_sec)
+    resp = client.voice_cloning.list_voices(search=search, limit=limit)
+    return resp.model_dump() if hasattr(resp, "model_dump") else {"raw": str(resp)}
+
+
+def detect_audio_watermark(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    filename: str,
+    content: bytes,
+) -> dict[str, Any]:
+    """Detect synthetic audio watermarks via Sarvam Voice Cloning as a safety guardrail."""
+    client = _make_client(api_key, timeout_sec)
+    resp = client.voice_cloning.detect_watermark(file=(filename, content))
+    return resp.model_dump() if hasattr(resp, "model_dump") else {"raw": str(resp)}
+
+
+def run_decision_audit(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    model: str,
+    state: dict[str, Any] | str,
+    questions: dict[str, Any],
+) -> dict[str, Any]:
+    """Evaluate structured guardrail questions via Sarvam Decisions (client.decisions.create)."""
+    client = _make_client(api_key, timeout_sec)
+    resp = client.decisions.create(model=model, state=state, questions=questions)
+    return resp.model_dump() if hasattr(resp, "model_dump") else {"raw": str(resp)}
+
+
 def run_dictate_file(
     api_key: str,
     *,
