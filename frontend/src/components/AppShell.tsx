@@ -6,7 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import ParticleRays from "@/components/ParticleRays";
-import PillNav, { type PillNavItem } from "@/components/PillNav";
+import PillNav from "@/components/PillNav";
+import SourceStack, { type SourceStackItem } from "@/components/SourceStack";
 import type { ViewState } from "@/lib/types";
 
 interface UiContextValue {
@@ -36,40 +37,98 @@ const NAV_ITEMS = [
   { href: "/scorecard", label: "Scorecard" },
 ];
 
-const PILL_NAV_ITEMS: PillNavItem[] = [
-  ...NAV_ITEMS,
-  { label: "A/B Arena", href: "/#run-launcher" },
-  { label: "Translate + Audit", href: "/#workflows" },
-  { label: "Doc to Tests", href: "/#workflows" },
-  { label: "Dictate to Test", href: "/#workflows" },
-  { label: "Ecosystem", href: "/#ecosystem" },
+const SOURCE_STACK_TOOLS: SourceStackItem[] = [
   {
+    id: "arena",
+    label: "A/B Arena",
+    shortCode: "AB",
+    accent: "#6750B9",
+    excerpt: "Compare Beta Voice, Bulbul v4 Flash, and v3 side by side on identical prompts with real audio, WER, and Entity F1.",
+    href: "/#run-launcher",
+  },
+  {
+    id: "translate",
+    label: "Translate + Audit",
+    shortCode: "TR",
+    accent: "#4B3B96",
+    excerpt: "Convert English scripts into code-mixed Indian speech via Mayura, then synthesize and audit with dual Saaras STT.",
+    href: "/#workflows",
+  },
+  {
+    id: "doc-tests",
+    label: "Doc to Tests",
+    shortCode: "DT",
+    accent: "#1F7A55",
+    excerpt: "Paste invoices or upload PDF/CSV/JSON/MD files to extract currency, PNR, and dosage voice audit cases.",
+    href: "/#workflows",
+  },
+  {
+    id: "dictate",
+    label: "Dictate to Test",
+    shortCode: "DC",
+    accent: "#C26D1F",
+    excerpt: "Record in-browser voice notes or upload WAV/WebM through Dictate + Language ID with auto entity checks.",
+    href: "/#workflows",
+  },
+  {
+    id: "ecosystem",
+    label: "Ecosystem",
+    shortCode: "EC",
+    accent: "#5D46B8",
+    excerpt: "Explore all 10 live Sarvam SDK integrations and 5 ToneOps platform surfaces in one place.",
+    href: "/#ecosystem",
+  },
+  {
+    id: "doc-ai-parse",
     label: "Doc AI Parse",
+    shortCode: "DA",
+    accent: "#1E6F50",
+    excerpt: "Start a Sarvam Document AI parse job (client.doc_ai.parse) for uploaded PDFs and scanned documents.",
     href: "https://toneops.onrender.com/docs#/tools/tool_doc_ai_parse_v1_tools_doc_ai_parse_post",
     external: true,
   },
   {
+    id: "doc-translate",
     label: "Doc Translate",
+    shortCode: "TL",
+    accent: "#3A5BA0",
+    excerpt: "Create Sarvam Document Translation jobs across up to 22 scheduled Indian languages.",
     href: "https://toneops.onrender.com/docs#/tools/tool_doc_translate_create_v1_tools_doc_translate_jobs_post",
     external: true,
   },
   {
+    id: "dubbing",
     label: "Dubbing QA",
+    shortCode: "DB",
+    accent: "#9E3B55",
+    excerpt: "Launch multilingual Sarvam Dubbing jobs for entity-drift QA on dubbed audio tracks.",
     href: "https://toneops.onrender.com/docs#/tools/tool_dubbing_create_v1_tools_dubbing_jobs_post",
     external: true,
   },
   {
+    id: "watermark",
     label: "Voice Watermark",
+    shortCode: "WM",
+    accent: "#7C4D99",
+    excerpt: "Detect synthetic speech watermarks via Sarvam Voice Cloning as a release safety guardrail.",
     href: "https://toneops.onrender.com/docs#/tools/tool_voice_cloning_watermark_v1_tools_voice_cloning_watermark_post",
     external: true,
   },
   {
+    id: "voices",
     label: "Cloned Voices",
+    shortCode: "VC",
+    accent: "#5A557A",
+    excerpt: "List cloned voices available on your account for regression testing.",
     href: "https://toneops.onrender.com/docs#/tools/tool_voice_cloning_voices_v1_tools_voice_cloning_voices_get",
     external: true,
   },
   {
+    id: "decisions",
     label: "Decisions Audit",
+    shortCode: "DS",
+    accent: "#B45309",
+    excerpt: "Run structured guardrail scoring via Sarvam Decisions (client.decisions.create).",
     href: "https://toneops.onrender.com/docs#/tools/tool_decisions_evaluate_v1_tools_decisions_evaluate_post",
     external: true,
   },
@@ -158,12 +217,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
 
           <header className="relative z-40 mx-auto w-full max-w-[1320px] px-4 sm:px-6 pt-3 sm:pt-4 pb-2">
-            {/* Desktop glass PillNav containing all routes, workflows, and SDK tools */}
+            {/* Desktop glass PillNav paired with SourceStack for Sarvam tools */}
             <div className="hidden md:block">
               <PillNav
                 logo="/images/toneops-logo.svg"
                 logoAlt="ToneOps"
-                items={PILL_NAV_ITEMS}
+                items={NAV_ITEMS}
                 activeHref={pathname}
                 itemStyle="pill"
                 hoverEffect="fill"
@@ -177,6 +236,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 intro
                 rightSlot={
                   <>
+                    <SourceStack
+                      sources={SOURCE_STACK_TOOLS}
+                      label="Sarvam Stack"
+                      defaultOpen={false}
+                      defaultIndex={0}
+                      iconSize={26}
+                      overlap={9}
+                      showExcerpt
+                      newTab
+                      surfaceColor="#19191b"
+                      color="#fafafa"
+                      duration={340}
+                      width={332}
+                      radius={22}
+                    />
                     <button
                       type="button"
                       onClick={toggleDark}
