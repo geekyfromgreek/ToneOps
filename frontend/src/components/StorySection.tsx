@@ -456,14 +456,14 @@ export function StorySection() {
             currency, codes, and doses, repair spoken mistakes, and ship with confidence.
           </p>
 
-          {/* Center glowing CTA pill with full-screen flying 3D jetpack robot landing on top */}
+          {/* Center glowing CTA pill ALWAYS in front (z-30) with robot layer strictly behind (z-12) */}
           <div className="pt-14 sm:pt-16 relative flex justify-center">
             <div className="relative inline-flex flex-col items-center">
               <ToneOpsRobot3D anchorId="test-agent-anchor" />
               <Link
                 id="test-agent-anchor"
                 href="/#run-launcher"
-                className="pixgro-cta cta-glow-pulse relative z-10 inline-flex items-center justify-center px-9 py-4 text-sm sm:text-base font-semibold rounded-full text-white"
+                className="pixgro-cta cta-glow-pulse relative z-30 inline-flex items-center justify-center px-9 py-4 text-sm sm:text-base font-semibold rounded-full text-white"
               >
                 Test Your Agent
               </Link>
