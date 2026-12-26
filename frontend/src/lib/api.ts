@@ -85,19 +85,39 @@ export async function createRun(
   return { data, isSampleData: false };
 }
 
+export async function executeRun(runId: string): Promise<ApiResult<BenchmarkRun>> {
+  const data = await fetchJson<BenchmarkRun>(`/runs/${encodeURIComponent(runId)}/execute`, {
+    method: "POST",
+  });
+  return { data, isSampleData: false };
+}
+
+export async function listPacks(): Promise<{
+  packs: Record<string, number>;
+  languages: string[];
+  totalCases: number;
+} | null> {
+  try {
+    return await fetchJson("/packs");
+  } catch {
+    return null;
+  }
+}
+
 export async function submitHumanReview(
   evalId: string,
   humanLabel: HumanLabel,
   useSampleOnly = true,
+  runId?: string,
 ): Promise<ApiResult<{ id: string; humanLabel: HumanLabel }>> {
-  if (useSampleOnly) {
+  if (useSampleOnly || !runId) {
     return { data: { id: evalId, humanLabel }, isSampleData: true };
   }
   const data = await fetchJson<{ id: string; humanLabel: HumanLabel }>(
-    `/evaluations/${encodeURIComponent(evalId)}/review`,
+    `/runs/${encodeURIComponent(runId)}/cases/${encodeURIComponent(evalId)}/review`,
     {
       method: "POST",
-      body: JSON.stringify({ humanLabel }),
+      body: JSON.stringify({ label: humanLabel }),
     },
   );
   return { data, isSampleData: false };
@@ -106,16 +126,17 @@ export async function submitHumanReview(
 export async function triggerFixRetest(
   evalId: string,
   useSampleOnly = true,
+  runId?: string,
 ): Promise<ApiResult<CaseEvaluation["fixAttempt"]>> {
-  if (useSampleOnly) {
+  if (useSampleOnly || !runId) {
     const fallback = SAMPLE_RUNS[0].items[0].fixAttempt;
     return { data: structuredClone(fallback), isSampleData: true };
   }
-  const data = await fetchJson<CaseEvaluation["fixAttempt"]>(
-    `/evaluations/${encodeURIComponent(evalId)}/fix`,
+  const updated = await fetchJson<CaseEvaluation>(
+    `/runs/${encodeURIComponent(runId)}/cases/${encodeURIComponent(evalId)}/retest`,
     { method: "POST" },
   );
-  return { data, isSampleData: false };
+  return { data: updated.fixAttempt, isSampleData: false };
 }
 
 export async function getScorecard(useSampleOnly = true): Promise<ApiResult<ScorecardSummary>> {

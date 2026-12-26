@@ -496,17 +496,28 @@ export function StorySection() {
               </span>
             </Link>
 
-            {/* Hero Media Card */}
-            <div className="relative rounded-t-[36px] sm:rounded-t-[52px] overflow-hidden h-[300px] sm:h-[440px]">
+            {/* Hero Media Card with seamless looping artistic voice video */}
+            <div className="relative rounded-t-[36px] sm:rounded-t-[52px] overflow-hidden h-[300px] sm:h-[440px] bg-[#14141A]">
+              <motion.video
+                style={{ scale: heroImgScale }}
+                src="/videos/toneops-hero-bg.mp4"
+                poster="/images/art-hero-prism.jpg"
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-hidden="true"
+                className="w-full h-full object-cover motion-reduce:hidden"
+              />
               <motion.img
                 style={{ scale: heroImgScale }}
                 src="/images/art-hero-prism.jpg"
                 alt="Translucent architectural glass prism refracting warm light"
-                className="w-full h-full object-cover"
+                className="hidden motion-reduce:block w-full h-full object-cover"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-b from-[#6958cc]/30 via-transparent to-[#1b1a21]"
+                className="absolute inset-0 bg-gradient-to-b from-[#6958cc]/20 via-transparent to-[#1b1a21]"
               />
               <Link
                 href="/runs/run-sample-001"
