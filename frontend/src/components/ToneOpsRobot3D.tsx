@@ -230,13 +230,10 @@ export function ToneOpsRobot3D({ anchorId = "test-agent-anchor" }: { anchorId?: 
     leftArm.position.set(-0.66, 1.24, 0);
     const lArmMesh = new THREE.Mesh(armGeo, ceramicMat);
     lArmMesh.position.y = -0.22;
-    leftArm.add(
-      lArmMesh,
-      new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), accentMat),
-      Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), darkMetalMat), {
-        position: new THREE.Vector3(0, -0.5, 0),
-      }),
-    );
+    const lShoulder = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), accentMat);
+    const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), darkMetalMat);
+    lHand.position.set(0, -0.5, 0);
+    leftArm.add(lArmMesh, lShoulder, lHand);
     body.add(leftArm);
 
     const rightArm = new THREE.Group();
