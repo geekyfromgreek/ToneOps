@@ -10,6 +10,17 @@
   <img src="https://img.shields.io/badge/TTS_Locales-11_codes-4B3B96?style=flat-square" alt="11 TTS locales" />
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-App_Router-14141A?style=flat-square" alt="Next.js" />
+  <img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Sarvam_SDK-10_Live_Integrations-6750B9?style=flat-square" alt="Sarvam SDK" />
+  <img src="https://img.shields.io/badge/Docker-Render-2496ED?style=flat-square" alt="Docker" />
+  <img src="https://img.shields.io/badge/LangGraph-Day_3_Target-4B3B96?style=flat-square" alt="LangGraph Day 3 target" />
+  <img src="https://img.shields.io/badge/LangChain-Day_3_Target-1C3C3C?style=flat-square" alt="LangChain Day 3 target" />
+  <img src="https://img.shields.io/badge/Redis-Day_3_Target-DC382D?style=flat-square" alt="Redis Day 3 target" />
+  <img src="https://img.shields.io/badge/Langfuse-Day_4_Target-1E293B?style=flat-square" alt="Langfuse Day 4 target" />
+</p>
+
 **ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It detects high-risk spoken failures (`₹` amounts, 10-digit PNRs, IFSC codes, clinical dosages, slash dates, and markup leakage) before callers hear them, then closes the loop with a controlled one-retry repair and human-verified sign-off.
 
 ---
