@@ -20,6 +20,7 @@ from toneops.ecosystem import (
     SARVAM_ECOSYSTEM_PRODUCTS,
     fetch_doc_ai_capabilities,
     run_dictate_file,
+    run_doc_ai_parse,
     run_identify_language,
     run_translate,
 )
@@ -364,6 +365,34 @@ def create_app(
             )
         except Exception as exc:
             raise HTTPException(status_code=502, detail=f"Doc AI failed: {exc}") from exc
+
+    @app.post("/v1/tools/doc-ai/parse", tags=["tools"])
+    async def tool_doc_ai_parse(
+        app_cfg: SettingsDep,
+        cb: BreakerDep,
+        file: Annotated[UploadFile, File(...)],
+        language: Annotated[str, Form()] = "en-IN",
+        output_format: Annotated[str, Form()] = "md",
+    ) -> dict[str, object]:
+        """Submit a PDF or document image to Sarvam Document AI (client.doc_ai.parse)."""
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="Uploaded document file is empty.")
+        reservation = cb.reserve(0.5)
+        try:
+            result = run_doc_ai_parse(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                filename=file.filename or "document.pdf",
+                content=content,
+                language=language,
+                output_format=output_format,
+            )
+            cb.commit(reservation, 0.5)
+            return result
+        except Exception as exc:
+            cb.release(reservation)
+            raise HTTPException(status_code=502, detail=f"Doc AI parse failed: {exc}") from exc
 
     @app.post("/v1/tools/dictate", response_model=DictateToolResponse, tags=["tools"])
     async def tool_dictate(

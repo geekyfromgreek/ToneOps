@@ -5,9 +5,9 @@
 <p align="center">
   <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Web_App-toneops.vercel.app-6750B9?style=flat-square" alt="ToneOps Web App" /></a>
   <a href="https://toneops.onrender.com/docs"><img src="https://img.shields.io/badge/OpenAPI-Reference-1F7A55?style=flat-square" alt="OpenAPI Reference" /></a>
-  <img src="https://img.shields.io/badge/Checks-37%2B_passing-1F7A55?style=flat-square" alt="37+ tests passing" />
+  <a href="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml"><img src="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Audio_Corpus-18_real_clips-6750B9?style=flat-square" alt="18 real audio clips" />
-  <img src="https://img.shields.io/badge/Locales-11_Indian_languages-4B3B96?style=flat-square" alt="11 Indian locales" />
+  <img src="https://img.shields.io/badge/TTS_Locales-11_codes-4B3B96?style=flat-square" alt="11 TTS locales" />
 </p>
 
 **ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It detects high-risk spoken failures (`₹` amounts, 10-digit PNRs, IFSC codes, clinical dosages, slash dates, and markup leakage) before callers hear them, then closes the loop with a controlled one-retry repair and human-verified sign-off.
@@ -58,7 +58,7 @@ All **18 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/s
 - **`ADV-IFSC-EN` (`REVIEW`):** `verbatim` STT heard 3 zeros (`S B I N zero zero zero one two three four`), whereas `codemix` STT inserted a 4th zero (`SBIN00001234`).
 - **`ADV-ABBR-EN` (`REVIEW`):** `codemix` STT returned `"fifty THOUSAND Rupees To AccountEnding Zero Zero Four Two"` on `bulbul:v3`.
 
-The homepage also embeds an **18.6-second catch-and-repair reel** (`frontend/public/videos/toneops-catch-repair.mp4`) built from actual showcase audio waveforms and diagnostic frames.
+The homepage also embeds an **18.6-second catch-and-repair demo video** ([watch directly](https://toneops.vercel.app/videos/toneops-catch-repair.mp4) or view [`frontend/public/videos/toneops-catch-repair.mp4`](frontend/public/videos/toneops-catch-repair.mp4)), built from actual showcase audio waveforms and diagnostic frames.
 
 ---
 
@@ -98,7 +98,7 @@ The homepage also embeds an **18.6-second catch-and-repair reel** (`frontend/pub
 | **Sarvam 105B** | `Integrated` | Semantic equivalence judgment and one-retry spoken rewrites. |
 | **Mayura / Sarvam Translate** | `Integrated` | Code-mixed translation across 11 Indian locales (`POST /v1/tools/translate`). |
 | **Dictate** | `Integrated` | Transcribes spoken reviewer prompts and voice notes (`POST /v1/tools/dictate`). |
-| **Document AI** | `Integrated` | Extracts risky spoken entities from uploaded documents (`POST /v1/workflows/doc-file-to-tests`). |
+| **Document AI** | `Integrated` | Calls `client.doc_ai.get_capabilities` and `client.doc_ai.parse` (`POST /v1/tools/doc-ai/parse`) plus entity extraction (`POST /v1/workflows/doc-file-to-tests`). |
 | **Voice Agents** | `Target Audited` | Primary production system verified before release. |
 | **Token Factory** | `Telemetry Endpoint` | Token budget and batch throughput telemetry (`GET /v1/platform/token-telemetry`). |
 | **Sarvam Prism** | `Telemetry Endpoint` | Structured trace export with human verdicts (`GET /v1/platform/traces`). |

@@ -159,6 +159,27 @@ def fetch_doc_ai_capabilities(api_key: str, *, timeout_sec: float) -> dict[str, 
     return {"raw": str(resp)}
 
 
+def run_doc_ai_parse(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    filename: str,
+    content: bytes,
+    language: str = "en-IN",
+    output_format: str = "md",
+) -> dict[str, Any]:
+    """Start a Document AI parse job for an uploaded PDF or document image."""
+    client = _make_client(api_key, timeout_sec)
+    resp = client.doc_ai.parse(
+        file=[(filename, content)],
+        language=language,
+        output_format=output_format,  # type: ignore[arg-type]
+    )
+    if hasattr(resp, "model_dump"):
+        return resp.model_dump()
+    return {"raw": str(resp)}
+
+
 def run_dictate_file(
     api_key: str,
     *,
