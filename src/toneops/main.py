@@ -151,6 +151,17 @@ def create_app(
     BreakerDep = Annotated[CreditBreaker, Depends(get_credit_breaker)]
     StoreDep = Annotated[dict[str, BenchmarkRun], Depends(get_runs_store)]
 
+    @app.get("/", tags=["system"])
+    async def root() -> dict[str, str]:
+        return {
+            "service": cfg.app_name,
+            "status": "ok",
+            "health": "/health",
+            "docs": "/docs",
+            "packs": "/v1/packs",
+            "runs": "/v1/runs",
+        }
+
     @app.get("/health", response_model=HealthResponse, tags=["system"])
     async def health(app_cfg: SettingsDep, cb: BreakerDep) -> HealthResponse:
         snap = cb.snapshot()
