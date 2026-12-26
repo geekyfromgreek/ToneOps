@@ -70,10 +70,10 @@ const WORK_CARDS = [
 
 const EVIDENCE_CARDS = [
   {
-    caseId: "BANK-HI-01",
+    caseId: "ADV-TAG-LEAK-HI → BANK-HI-01",
     domain: "Banking · hi-IN",
     quote:
-      "Smooth Hindi speech read ₹1,840 as एक सौ चौरासी रुपये (184). Sarvam 105B normalized the comma-formatted number into explicit words, cutting WER from 0.27 to 0.08 on the first retest.",
+      "Markup tags <happy> and [LAUGH] leaked into Hindi speech as 'Less than happy, greater than ... LAH' (WER 1.18). Stripping control tags verified a clean ₹1,840 EMI pass at WER 0.10.",
     image: "/images/showcase-entity-audit.jpg",
     alt: "ToneOps audio diagnostics view showing real failure queue and metrics",
   },
