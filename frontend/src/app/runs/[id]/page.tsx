@@ -168,7 +168,7 @@ export default function InspectorPage() {
             <span> / {run?.title ?? runId}</span>
           </div>
           <h1 className="font-display text-3xl md:text-4xl font-semibold text-[var(--text)]">
-            Failure inspector
+            Audio diagnostics
           </h1>
         </div>
 

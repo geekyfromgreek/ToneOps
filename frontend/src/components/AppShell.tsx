@@ -30,7 +30,7 @@ const NAV_ITEMS = [
   { href: "/#Service", label: "Harness" },
   { href: "/#About", label: "About" },
   { href: "/#Work", label: "Work" },
-  { href: "/runs/run-sample-001", label: "Inspector" },
+  { href: "/runs/run-sample-001", label: "Diagnostics" },
   { href: "/scorecard", label: "Scorecard" },
 ];
 
@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href="/#run-launcher"
                   className="pixgro-cta inline-flex items-center justify-center px-6 py-3 text-sm font-medium rounded-full text-white whitespace-nowrap"
                 >
-                  Open Runner
+                  Test Your Agent
                 </Link>
               </div>
             </div>
@@ -293,7 +293,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       onClick={() => setMobileMenuOpen(false)}
                       className="pixgro-cta w-full inline-flex items-center justify-center py-2.5 text-sm font-semibold rounded-full text-white"
                     >
-                      Open Runner
+                      Test Your Agent
                     </Link>
                   </div>
                 </motion.div>

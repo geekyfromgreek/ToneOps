@@ -61,13 +61,13 @@ export default function RunsPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="text-xs font-medium text-[var(--accent)]">
-              Test runner
+              Test your agent
             </div>
             <h2 className="font-display text-2xl md:text-3xl font-semibold text-[var(--text)]">
-              Benchmark runs
+              Is your voice agent India-ready?
             </h2>
             <p className="text-sm text-[var(--text-muted)]">
-              Launch multilingual TTS suites and open any run to inspect word-level failures.
+              Run multilingual speech suites across Indian locales, inspect word-level failures, and verify each pronunciation fix before shipping.
             </p>
           </div>
           {runs.some((r) => r.status === "running") && effectiveState === "ready" ? (

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="ToneOps: Evaluation harness and guardrails for Indian voice agents">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b1a21" />
+      <stop offset="68%" stop-color="#1b1a21" />
+      <stop offset="100%" stop-color="#5a4b99" />
+    </linearGradient>
+    <linearGradient id="pill" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7d64c5" />
+      <stop offset="100%" stop-color="#5a4b99" />
+    </linearGradient>
+    <radialGradient id="glow" cx="82%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#7d64c5" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#1b1a21" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="320" rx="28" fill="url(#bg)" />
+  <rect width="1200" height="320" rx="28" fill="url(#glow)" />
+
+  <!-- Subtle vertical grid hairlines -->
+  <line x1="80" y1="0" x2="80" y2="320" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
+  <line x1="1120" y1="0" x2="1120" y2="320" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
+
+  <!-- Brand badge -->
+  <circle cx="104" cy="76" r="20" fill="url(#pill)" />
+  <rect x="93" y="71" width="3.5" height="10" rx="1.7" fill="#ffffff" />
+  <rect x="99" y="65" width="3.5" height="22" rx="1.7" fill="#ffffff" />
+  <rect x="105" y="69" width="3.5" height="14" rx="1.7" fill="#ffffff" />
+  <rect x="111" y="67" width="3.5" height="18" rx="1.7" fill="#ffffff" />
+  <text x="136" y="83" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">ToneOps</text>
+
+  <!-- Main copy -->
+  <text x="84" y="156" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.2">Is your voice agent</text>
+  <text x="84" y="208" fill="#a897ff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.2">India-ready?</text>
+  <text x="84" y="252" fill="#d0cfe0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="400">Evaluation harness, repair loop, and release guardrail across 11 Indian locales.</text>
+
+  <!-- Animated waveform bars on right -->
+  <g transform="translate(800, 160)">
+    <rect x="0" y="-22" width="8" height="44" rx="4" fill="#8C7AE6">
+      <animate attributeName="height" values="44;96;44" dur="1.8s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-22;-48;-22" dur="1.8s" repeatCount="indefinite" />
+    </rect>
+    <rect x="22" y="-42" width="8" height="84" rx="4" fill="#a897ff">
+      <animate attributeName="height" values="84;34;84" dur="1.6s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-42;-17;-42" dur="1.6s" repeatCount="indefinite" />
+    </rect>
+    <rect x="44" y="-58" width="8" height="116" rx="4" fill="#ffffff" fill-opacity="0.9">
+      <animate attributeName="height" values="116;52;116" dur="2.1s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-58;-26;-58" dur="2.1s" repeatCount="indefinite" />
+    </rect>
+    <rect x="66" y="-30" width="8" height="60" rx="4" fill="#C2362B">
+      <animate attributeName="height" values="60;108;60" dur="1.5s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-30;-54;-30" dur="1.5s" repeatCount="indefinite" />
+    </rect>
+    <rect x="88" y="-46" width="8" height="92" rx="4" fill="#C2362B">
+      <animate attributeName="height" values="92;42;92" dur="1.9s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-46;-21;-46" dur="1.9s" repeatCount="indefinite" />
+    </rect>
+    <rect x="110" y="-26" width="8" height="52" rx="4" fill="#34D399">
+      <animate attributeName="height" values="52;104;52" dur="1.7s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-26;-52;-26" dur="1.7s" repeatCount="indefinite" />
+    </rect>
+    <rect x="132" y="-50" width="8" height="100" rx="4" fill="#34D399">
+      <animate attributeName="height" values="100;48;100" dur="2.2s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-50;-24;-50" dur="2.2s" repeatCount="indefinite" />
+    </rect>
+    <rect x="154" y="-34" width="8" height="68" rx="4" fill="#8C7AE6">
+      <animate attributeName="height" values="68;112;68" dur="1.8s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-34;-56;-34" dur="1.8s" repeatCount="indefinite" />
+    </rect>
+    <rect x="176" y="-20" width="8" height="40" rx="4" fill="#a897ff">
+      <animate attributeName="height" values="40;88;40" dur="2.0s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-20;-44;-20" dur="2.0s" repeatCount="indefinite" />
+    </rect>
+    <rect x="198" y="-38" width="8" height="76" rx="4" fill="#ffffff" fill-opacity="0.75">
+      <animate attributeName="height" values="76;30;76" dur="1.6s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-38;-15;-38" dur="1.6s" repeatCount="indefinite" />
+    </rect>
+    <rect x="220" y="-24" width="8" height="48" rx="4" fill="#8C7AE6">
+      <animate attributeName="height" values="48;94;48" dur="1.9s" repeatCount="indefinite" />
+      <animate attributeName="y" values="-24;-47;-24" dur="1.9s" repeatCount="indefinite" />
+    </rect>
+
+    <!-- Status caption below waveform -->
+    <text x="114" y="88" text-anchor="middle" fill="#a897ff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600">DETECT  ·  REPAIR  ·  RE-VERIFY</text>
+  </g>
+</svg>

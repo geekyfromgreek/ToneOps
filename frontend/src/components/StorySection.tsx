@@ -422,8 +422,8 @@ export function StorySection() {
 
           {/* Subtitle */}
           <p className="mx-auto max-w-[680px] text-sm sm:text-[17px] font-medium text-[#57576b] dark:text-white/75 leading-[1.5]">
-            An AI voice evaluation harness and release guardrail for Indian multilingual speech.
-            Verify amounts, booking codes, and doses, then prove every fix in one retry.
+            Evaluation harness and release guardrail for Indian multilingual voice agents. Catch
+            spoken errors on amounts, codes, and doses, then close the loop with a verified fix.
           </p>
 
           {/* Center CTA Pill */}
@@ -432,7 +432,7 @@ export function StorySection() {
               href="/runs/run-sample-001"
               className="pixgro-cta inline-flex items-center justify-center px-8 py-4 text-sm sm:text-base font-semibold rounded-full text-white"
             >
-              Open Inspector
+              Open Diagnostics
             </Link>
           </div>
         </div>
