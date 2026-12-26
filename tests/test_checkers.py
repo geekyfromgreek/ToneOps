@@ -125,8 +125,8 @@ def test_dosage_decimal_check() -> None:
 def test_proper_noun_miss_routes_to_review_not_hard_fail() -> None:
     result = evaluate_case_deterministic(
         expected_text="Please verify the ToneOps report",
-        verbatim_transcript="Please verify the tone ops report",
-        codemix_transcript="Please verify the tone ops report",
+        verbatim_transcript="Please verify the alpha bravo report",
+        codemix_transcript="Please verify the alpha bravo report",
         entities=[
             CriticalEntity(
                 id="f-brand",
@@ -138,3 +138,50 @@ def test_proper_noun_miss_routes_to_review_not_hard_fail() -> None:
     )
     assert result.status == "review"
     assert result.needs_llm_review is True
+
+
+def test_spoken_english_currency_and_spaced_brand_pass_with_aligned_words() -> None:
+    result = evaluate_case_deterministic(
+        expected_text="Your EMI of Rs. 1,840 is due on the 5th of next month.",
+        verbatim_transcript=(
+            "Your E M I of one thousand eight hundred and forty rupees is due on the fifth of next month"
+        ),
+        codemix_transcript=(
+            "Your EMI of one thousand eight hundred and forty rupees is due on the fifth of next month."
+        ),
+        entities=[
+            CriticalEntity(
+                id="f-emi-en",
+                field_name="emi_amount",
+                field_type="currency",
+                expected_value="1,840",
+            )
+        ],
+    )
+    assert result.status == "pass"
+    assert result.entity_f1 == 1.0
+    # SequenceMatcher must keep trailing words aligned rather than shifting by phrase length
+    assert result.aligned_words[-1].expected == "month."
+    assert result.aligned_words[-1].match == "exact"
+
+    brand = evaluate_case_deterministic(
+        expected_text="Please verify the ToneOps report for Rs. 950 today.",
+        verbatim_transcript="Please verify the Tone Ops report for nine hundred and fifty rupees today.",
+        codemix_transcript="Please verify the Tone Ops report for nine hundred and fifty rupees today.",
+        entities=[
+            CriticalEntity(
+                id="f-brand",
+                field_name="brand_name",
+                field_type="proper_noun",
+                expected_value="ToneOps",
+            ),
+            CriticalEntity(
+                id="f-amt",
+                field_name="report_amount",
+                field_type="currency",
+                expected_value="950",
+            ),
+        ],
+    )
+    assert brand.status == "pass"
+    assert brand.entity_f1 == 1.0

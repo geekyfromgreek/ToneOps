@@ -9,6 +9,7 @@ words with real STT timestamps when available.
 
 from __future__ import annotations
 
+import difflib
 import re
 from dataclasses import dataclass, field
 from typing import Literal
@@ -104,6 +105,90 @@ def normalize_number_str(raw: str) -> str:
     return str(int(cleaned)) if cleaned.isdigit() else cleaned
 
 
+_EN_UNITS: dict[str, int] = {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}
+_EN_SCALES: dict[str, int] = {
+    "hundred": 100,
+    "thousand": 1000,
+    "lakh": 100000,
+    "lakhs": 100000,
+    "million": 1000000,
+    "crore": 10000000,
+    "crores": 10000000,
+}
+
+
+def _extract_spoken_english_numbers(text: str) -> set[str]:
+    """Convert spoken English number phrases like 'one thousand eight hundred and forty' to digits."""
+    tokens = re.findall(r"[a-z]+", text.lower())
+    found: set[str] = set()
+    i = 0
+    while i < len(tokens):
+        if tokens[i] not in _EN_UNITS and tokens[i] not in _EN_SCALES:
+            i += 1
+            continue
+        total = 0
+        current = 0
+        saw_number = False
+        while i < len(tokens):
+            tok = tokens[i]
+            if tok == "and" and saw_number:
+                # Only keep consuming 'and' if another number word follows
+                if i + 1 < len(tokens) and (
+                    tokens[i + 1] in _EN_UNITS or tokens[i + 1] in _EN_SCALES
+                ):
+                    i += 1
+                    continue
+                break
+            if tok in _EN_UNITS:
+                current += _EN_UNITS[tok]
+                saw_number = True
+                i += 1
+            elif tok == "hundred":
+                current = (current or 1) * 100
+                saw_number = True
+                i += 1
+            elif tok in _EN_SCALES:
+                scale = _EN_SCALES[tok]
+                total += (current or 1) * scale
+                current = 0
+                saw_number = True
+                i += 1
+            else:
+                break
+        if saw_number:
+            found.add(str(total + current))
+    return found
+
+
 def _extract_currency_values(text: str) -> set[str]:
     norm = normalize_digits(text)
     values: set[str] = set()
@@ -187,10 +272,21 @@ def _check_entity(
             raw_digits = re.findall(r"[0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?", normalize_digits(entity.expected_value))
             expected_nums = {normalize_number_str(d) for d in raw_digits}
 
-        heard_nums = _extract_currency_values(codemix_text) | _extract_currency_values(verbatim_text)
+        heard_nums = (
+            _extract_currency_values(codemix_text)
+            | _extract_currency_values(verbatim_text)
+            | _extract_spoken_english_numbers(codemix_text)
+            | _extract_spoken_english_numbers(verbatim_text)
+        )
         if not heard_nums:
             # Fall back to bare numbers in codemix when currency symbol was dropped
             heard_nums = {
+                normalize_number_str(d)
+                for d in re.findall(r"[0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?", normalize_digits(codemix_text))
+            }
+        else:
+            # Also merge any bare digit numbers in codemix alongside spoken words
+            heard_nums |= {
                 normalize_number_str(d)
                 for d in re.findall(r"[0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?", normalize_digits(codemix_text))
             }
@@ -251,7 +347,12 @@ def _check_entity(
             f"Dosage {entity.expected_value} was not recovered clearly; needs review.",
         )
 
-    # Proper nouns / code-mix terms: mark ambiguous if not literally matched
+    # Proper nouns / code-mix terms: allow space-insensitive match (e.g. "ToneOps" vs "Tone Ops")
+    compact_combined = re.sub(r"\s+", "", norm_combined)
+    for form in candidates:
+        compact_form = re.sub(r"\s+", "", normalize_digits(form).lower().replace(",", ""))
+        if compact_form and compact_form in compact_combined:
+            return True, False, form, ""
     return (
         False,
         True,
@@ -266,55 +367,91 @@ def align_words(
     failed_fields: list[FailedField],
     word_timestamps: list[WordTimestamp] | None = None,
 ) -> list[AlignedWord]:
-    """Align expected and heard tokens for the Inspector word-diff view."""
+    """Align expected and heard tokens using SequenceMatcher so phrases do not shift."""
     exp_tokens = expected_text.split()
     heard_tokens = heard_text.split()
+    exp_norms = [_normalize_token(t) for t in exp_tokens]
+    heard_norms = [_normalize_token(t) for t in heard_tokens]
+
+    matcher = difflib.SequenceMatcher(None, exp_norms, heard_norms)
     aligned: list[AlignedWord] = []
+    out_idx = 0
 
-    for idx, exp in enumerate(exp_tokens):
-        heard = heard_tokens[idx] if idx < len(heard_tokens) else ""
-        exp_norm = _normalize_token(exp)
-        heard_norm = _normalize_token(heard)
-
-        match_kind: Literal["exact", "variant", "mismatch"] = "exact"
-        field_id: str | None = None
-
-        if exp_norm != heard_norm:
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            for offset in range(i2 - i1):
+                ei = i1 + offset
+                hi = j1 + offset
+                start_sec = (
+                    round(word_timestamps[hi].start_sec, 3)
+                    if word_timestamps and hi < len(word_timestamps)
+                    else None
+                )
+                end_sec = (
+                    round(word_timestamps[hi].end_sec, 3)
+                    if word_timestamps and hi < len(word_timestamps)
+                    else None
+                )
+                aligned.append(
+                    AlignedWord(
+                        index=out_idx,
+                        expected=exp_tokens[ei],
+                        heard=heard_tokens[hi],
+                        match="exact",
+                        field_id=None,
+                        start_sec=start_sec,
+                        end_sec=end_sec,
+                    )
+                )
+                out_idx += 1
+        elif tag in ("replace", "delete"):
+            exp_chunk = exp_tokens[i1:i2]
+            heard_chunk = heard_tokens[j1:j2]
+            heard_phrase = " ".join(heard_chunk)
+            exp_phrase_norm = _normalize_token("".join(exp_chunk))
             matched_fail = next(
                 (
                     f
                     for f in failed_fields
                     if _normalize_token(f.expected_value)
                     and (
-                        _normalize_token(f.expected_value) in exp_norm
-                        or exp_norm in _normalize_token(f.expected_value)
+                        _normalize_token(f.expected_value) in exp_phrase_norm
+                        or exp_phrase_norm in _normalize_token(f.expected_value)
                     )
                 ),
                 None,
             )
-            if matched_fail is not None:
-                match_kind = "mismatch"
-                field_id = matched_fail.id
-            else:
-                match_kind = "variant"
-
-        start_sec: float | None = None
-        end_sec: float | None = None
-        if word_timestamps and idx < len(word_timestamps):
-            start_sec = round(word_timestamps[idx].start_sec, 3)
-            end_sec = round(word_timestamps[idx].end_sec, 3)
-
-        aligned.append(
-            AlignedWord(
-                index=idx,
-                expected=exp,
-                heard=heard,
-                match=match_kind,
-                field_id=field_id,
-                start_sec=start_sec,
-                end_sec=end_sec,
+            match_kind: Literal["exact", "variant", "mismatch"] = (
+                "mismatch" if matched_fail is not None else "variant"
             )
-        )
+            field_id = matched_fail.id if matched_fail is not None else None
+            start_sec = (
+                round(word_timestamps[j1].start_sec, 3)
+                if word_timestamps and j1 < len(word_timestamps)
+                else None
+            )
+            end_hi = max(j1, j2 - 1)
+            end_sec = (
+                round(word_timestamps[end_hi].end_sec, 3)
+                if word_timestamps and j2 > j1 and end_hi < len(word_timestamps)
+                else None
+            )
+            aligned.append(
+                AlignedWord(
+                    index=out_idx,
+                    expected=" ".join(exp_chunk),
+                    heard=heard_phrase,
+                    match=match_kind,
+                    field_id=field_id,
+                    start_sec=start_sec,
+                    end_sec=end_sec,
+                )
+            )
+            out_idx += 1
+        elif tag == "insert":
+            # Extra spoken tokens (e.g. expanded phrase) stay folded into adjacent chunk when needed
+            continue
+
     return aligned
 
 

@@ -18,7 +18,7 @@ export const SAMPLE_SPEAKERS_BY_MODEL = {
 } as const;
 
 export const SAMPLE_RUNS: BenchmarkRun[] = [
-  realShowcase as BenchmarkRun,
+  realShowcase as unknown as BenchmarkRun,
 ];
 
 export const SAMPLE_SCORECARD: ScorecardSummary = {
@@ -33,13 +33,13 @@ export const SAMPLE_SCORECARD: ScorecardSummary = {
   fixRecoveryRate: 0,
   worseAfterFixCount: 0,
   honestFailureNote:
-    "Live showcase caught 2 review items automatically (BANK-EN-01 and EXPR-EN-01) where numeric formatting differed between spoken output and expected text.",
+    "All 13 showcase clips passed entity verification after adding spoken English number parsing and SequenceMatcher word alignment. Human review labels are still needed for precision/recall calibration.",
   modelRows: [
     {
       model: "bulbul:v4-flash",
       casesRun: 12,
-      entityPassRate: 10 / 12,
-      meanWer: 0.24,
+      entityPassRate: 1.0,
+      meanWer: 0.27,
       p50TtfaMs: 1420,
       p95TtfaMs: 2800,
       creditsPerCase: 0.18,

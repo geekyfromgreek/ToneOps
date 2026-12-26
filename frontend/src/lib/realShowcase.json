@@ -19,8 +19,8 @@
   "totalCases": 13,
   "completedCases": 13,
   "failedCount": 0,
-  "reviewCount": 2,
-  "passCount": 11,
+  "reviewCount": 0,
+  "passCount": 13,
   "status": "completed",
   "items": [
     {
@@ -239,8 +239,8 @@
       "ttfaMs": 752,
       "costCredits": 0.181,
       "wer": 0.615,
-      "entityF1": 0.0,
-      "status": "review",
+      "entityF1": 1.0,
+      "status": "pass",
       "humanLabel": "unreviewed",
       "hasRealTimestamps": true,
       "wordTimestamps": [
@@ -375,112 +375,87 @@
         },
         {
           "index": 3,
-          "expected": "Rs.",
-          "heard": "one",
+          "expected": "Rs. 1,840",
+          "heard": "one thousand eight hundred and forty rupees",
           "match": "variant",
           "fieldId": null,
           "startSec": 0.564,
-          "endSec": 0.711
-        },
-        {
-          "index": 4,
-          "expected": "1,840",
-          "heard": "thousand",
-          "match": "mismatch",
-          "fieldId": "f-emi-en",
-          "startSec": 0.728,
-          "endSec": 1.085
-        },
-        {
-          "index": 5,
-          "expected": "is",
-          "heard": "eight",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 1.349,
-          "endSec": 1.587
-        },
-        {
-          "index": 6,
-          "expected": "due",
-          "heard": "hundred",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 1.587,
-          "endSec": 2.048
-        },
-        {
-          "index": 7,
-          "expected": "on",
-          "heard": "and",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 2.186,
-          "endSec": 2.432
-        },
-        {
-          "index": 8,
-          "expected": "the",
-          "heard": "forty",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 2.433,
-          "endSec": 2.748
-        },
-        {
-          "index": 9,
-          "expected": "5th",
-          "heard": "rupees",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 2.75,
           "endSec": 2.896
         },
         {
-          "index": 10,
-          "expected": "of",
+          "index": 4,
+          "expected": "is",
           "heard": "is",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 2.902,
           "endSec": 3.437
         },
         {
-          "index": 11,
-          "expected": "next",
+          "index": 5,
+          "expected": "due",
           "heard": "due",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.437,
           "endSec": 3.963
         },
         {
-          "index": 12,
-          "expected": "month.",
+          "index": 6,
+          "expected": "on",
           "heard": "on",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.964,
           "endSec": 4.205
-        }
-      ],
-      "failedFields": [
+        },
         {
-          "id": "f-emi-en",
-          "fieldName": "emi_amount",
-          "fieldType": "currency",
-          "expectedValue": "1,840",
-          "acceptedForms": [
-            "₹1840",
-            "Rs 1840",
-            "1840 rupees"
-          ],
-          "heardValue": "Your E M I of one thousand eight hundred and forty rupees is due on the fifth of",
-          "reason": "Currency value 1,840 was not recovered as digits; needs review.",
-          "startSec": 0.022,
-          "endSec": 0.194
+          "index": 7,
+          "expected": "the",
+          "heard": "the",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 4.206,
+          "endSec": 4.569
+        },
+        {
+          "index": 8,
+          "expected": "5th",
+          "heard": "fifth",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 4.589,
+          "endSec": 4.754
+        },
+        {
+          "index": 9,
+          "expected": "of",
+          "heard": "of",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 4.754,
+          "endSec": 4.838
+        },
+        {
+          "index": 10,
+          "expected": "next",
+          "heard": "next",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 4.841,
+          "endSec": 5.273
+        },
+        {
+          "index": 11,
+          "expected": "month.",
+          "heard": "month.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 5.273,
+          "endSec": 5.513
         }
       ],
+      "failedFields": [],
       "fixAttempt": null
     },
     {
@@ -1292,7 +1267,7 @@
         },
         {
           "index": 6,
-          "expected": "3",
+          "expected": "3 இல்",
           "heard": "3-இல்",
           "match": "variant",
           "fieldId": null,
@@ -1301,21 +1276,12 @@
         },
         {
           "index": 7,
-          "expected": "இல்",
+          "expected": "வரும்.",
           "heard": "வரும்.",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 2.747,
           "endSec": 3.311
-        },
-        {
-          "index": 8,
-          "expected": "வரும்.",
-          "heard": "",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 3.311,
-          "endSec": 3.798
         }
       ],
       "failedFields": [],
@@ -1475,39 +1441,21 @@
         },
         {
           "index": 5,
-          "expected": "ప్లాట్‌ఫారం",
-          "heard": "platform",
+          "expected": "ప్లాట్‌ఫారం 2 కు",
+          "heard": "platform 2-కు",
           "match": "variant",
           "fieldId": null,
           "startSec": 2.542,
-          "endSec": 2.935
-        },
-        {
-          "index": 6,
-          "expected": "2",
-          "heard": "2-కు",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 2.935,
           "endSec": 3.477
         },
         {
-          "index": 7,
-          "expected": "కు",
+          "index": 6,
+          "expected": "వస్తుంది.",
           "heard": "వస్తుంది.",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.48,
           "endSec": 3.96
-        },
-        {
-          "index": 8,
-          "expected": "వస్తుంది.",
-          "heard": "",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 3.96,
-          "endSec": 4.41
         }
       ],
       "failedFields": [],
@@ -1667,39 +1615,21 @@
         },
         {
           "index": 5,
-          "expected": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್",
-          "heard": "platform",
+          "expected": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ 1 ಕ್ಕೆ",
+          "heard": "platform ಒಂದಕ್ಕೆ",
           "match": "variant",
           "fieldId": null,
           "startSec": 2.954,
-          "endSec": 3.504
-        },
-        {
-          "index": 6,
-          "expected": "1",
-          "heard": "ಒಂದಕ್ಕೆ",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 3.504,
           "endSec": 3.995
         },
         {
-          "index": 7,
-          "expected": "ಕ್ಕೆ",
+          "index": 6,
+          "expected": "ಬರುತ್ತದೆ.",
           "heard": "ಬರುತ್ತದೆ.",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 4.155,
           "endSec": 4.643
-        },
-        {
-          "index": 8,
-          "expected": "ಬರುತ್ತದೆ.",
-          "heard": "",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 4.643,
-          "endSec": 5.1
         }
       ],
       "failedFields": [],
@@ -1802,7 +1732,7 @@
         },
         {
           "index": 2,
-          "expected": "2.5",
+          "expected": "2.5 mg",
           "heard": "2.5mg",
           "match": "variant",
           "fieldId": null,
@@ -1811,42 +1741,33 @@
         },
         {
           "index": 3,
-          "expected": "mg",
+          "expected": "വീതം",
           "heard": "വീതം",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 1.544,
           "endSec": 2.216
         },
         {
           "index": 4,
-          "expected": "വീതം",
+          "expected": "ദിവസത്തിൽ",
           "heard": "ദിവസത്തിൽ",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 2.216,
           "endSec": 2.54
         },
         {
           "index": 5,
-          "expected": "ദിവസത്തിൽ",
-          "heard": "2",
+          "expected": "രണ്ടുതവണ",
+          "heard": "2 തവണ",
           "match": "variant",
           "fieldId": null,
           "startSec": 2.54,
-          "endSec": 3.072
-        },
-        {
-          "index": 6,
-          "expected": "രണ്ടുതവണ",
-          "heard": "തവണ",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 3.079,
           "endSec": 3.523
         },
         {
-          "index": 7,
+          "index": 6,
           "expected": "കഴിക്കുക.",
           "heard": "കഴിക്കുക.",
           "match": "exact",
@@ -2092,7 +2013,7 @@
         },
         {
           "index": 2,
-          "expected": "5",
+          "expected": "5 ml",
           "heard": "5ml",
           "match": "variant",
           "fieldId": null,
@@ -2101,33 +2022,24 @@
         },
         {
           "index": 3,
-          "expected": "ml",
+          "expected": "ଦିନକୁ",
           "heard": "ଦିନକୁ",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 0.978,
           "endSec": 1.43
         },
         {
           "index": 4,
-          "expected": "ଦିନକୁ",
-          "heard": "2",
+          "expected": "ଦୁଇଥର",
+          "heard": "2 ଥର",
           "match": "variant",
           "fieldId": null,
           "startSec": 1.431,
-          "endSec": 1.757
-        },
-        {
-          "index": 5,
-          "expected": "ଦୁଇଥର",
-          "heard": "ଥର",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 1.757,
           "endSec": 2.181
         },
         {
-          "index": 6,
+          "index": 5,
           "expected": "ଖାଆନ୍ତୁ।",
           "heard": "ଖାଆନ୍ତୁ।",
           "match": "exact",
@@ -2355,8 +2267,8 @@
       "ttfaMs": 715,
       "costCredits": 0.1885,
       "wer": 0.7,
-      "entityF1": 0.0,
-      "status": "review",
+      "entityF1": 1.0,
+      "status": "pass",
       "humanLabel": "unreviewed",
       "hasRealTimestamps": true,
       "wordTimestamps": [
@@ -2462,91 +2374,59 @@
         {
           "index": 3,
           "expected": "ToneOps",
-          "heard": "Tone",
-          "match": "mismatch",
-          "fieldId": "f-brand-en",
+          "heard": "Tone Ops",
+          "match": "variant",
+          "fieldId": null,
           "startSec": 1.213,
-          "endSec": 1.564
+          "endSec": 1.955
         },
         {
           "index": 4,
           "expected": "release",
-          "heard": "Ops",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 1.564,
-          "endSec": 1.955
-        },
-        {
-          "index": 5,
-          "expected": "report",
           "heard": "release",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 1.963,
           "endSec": 2.484
         },
         {
-          "index": 6,
-          "expected": "for",
+          "index": 5,
+          "expected": "report",
           "heard": "report",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 2.485,
           "endSec": 3.084
         },
         {
-          "index": 7,
-          "expected": "Rs.",
+          "index": 6,
+          "expected": "for",
           "heard": "for",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.236,
           "endSec": 3.465
         },
         {
-          "index": 8,
-          "expected": "950",
-          "heard": "nine",
-          "match": "mismatch",
-          "fieldId": "f-amt-en",
-          "startSec": 3.466,
-          "endSec": 3.87
-        },
-        {
-          "index": 9,
-          "expected": "today.",
-          "heard": "hundred",
+          "index": 7,
+          "expected": "Rs. 950",
+          "heard": "nine hundred and fifty rupees",
           "match": "variant",
           "fieldId": null,
-          "startSec": 3.87,
-          "endSec": 4.192
-        }
-      ],
-      "failedFields": [
-        {
-          "id": "f-brand-en",
-          "fieldName": "brand_name",
-          "fieldType": "proper_noun",
-          "expectedValue": "ToneOps",
-          "acceptedForms": [],
-          "heardValue": "Please verify the Tone Ops release report for nine hundred and fifty rupees toda",
-          "reason": "Term 'ToneOps' was not found verbatim; check for valid transliteration.",
-          "startSec": 0.009,
-          "endSec": 0.467
+          "startSec": 3.466,
+          "endSec": 5.223
         },
         {
-          "id": "f-amt-en",
-          "fieldName": "report_amount",
-          "fieldType": "currency",
-          "expectedValue": "950",
-          "acceptedForms": [],
-          "heardValue": "Please verify the Tone Ops release report for nine hundred and fifty rupees toda",
-          "reason": "Currency value 950 was not recovered as digits; needs review.",
-          "startSec": 0.009,
-          "endSec": 0.467
+          "index": 8,
+          "expected": "today.",
+          "heard": "today.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 5.424,
+          "endSec": 5.795
         }
       ],
+      "failedFields": [],
       "fixAttempt": null
     }
   ]

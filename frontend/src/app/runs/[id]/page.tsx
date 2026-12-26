@@ -11,6 +11,7 @@ import { StatusPill, evalStatusLabel, humanLabelText } from "@/components/Status
 import { WaveformInspector } from "@/components/WaveformInspector";
 import { WordDiffAligner } from "@/components/WordDiffAligner";
 import { getRun, submitHumanReview, triggerFixRetest } from "@/lib/api";
+import { getCaseDisplayName } from "@/lib/caseLabels";
 import type { BenchmarkRun, CaseEvaluation, HumanLabel } from "@/lib/types";
 
 export default function InspectorPage() {
@@ -340,13 +341,13 @@ export default function InspectorPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-[var(--text)] truncate">
-                          {item.caseId}
+                          {getCaseDisplayName(item.caseId, item.pack, item.language)}
                         </span>
                         <StatusPill kind={statusMeta.kind} label={statusMeta.text} />
                       </div>
                       <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
                         <span>
-                          {item.language} · {item.pack}
+                          {item.caseId} · {item.language}
                         </span>
                         <span className="tabular-nums font-medium">WER {item.wer.toFixed(2)}</span>
                       </div>
@@ -375,6 +376,9 @@ export default function InspectorPage() {
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-display text-2xl font-semibold text-[var(--text)]">
+                      {getCaseDisplayName(selectedItem.caseId, selectedItem.pack, selectedItem.language)}
+                    </span>
+                    <span className="text-xs font-mono-tech text-[var(--text-muted)]">
                       {selectedItem.caseId}
                     </span>
                     <StatusPill
