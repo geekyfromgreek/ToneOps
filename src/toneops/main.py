@@ -1,11 +1,14 @@
 """FastAPI backend for ToneOps with live Sarvam evaluation & one-retry repair."""
 
+import asyncio
+import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -57,7 +60,32 @@ def create_app(
         _app.state.run_meta = run_meta
         _app.state.voice_client = voice_client
         _app.state.audio_root = resolved_audio_root
-        yield
+
+        ping_task: asyncio.Task[None] | None = None
+        if cfg.keepalive_url.strip():
+            target = f"{cfg.keepalive_url.rstrip('/')}/health"
+            interval = cfg.keepalive_interval_sec
+            log = logging.getLogger(__name__)
+
+            async def _keepalive_loop() -> None:
+                async with httpx.AsyncClient(timeout=15.0) as http:
+                    while True:
+                        await asyncio.sleep(interval)
+                        try:
+                            resp = await http.get(target)
+                            log.info("keepalive ping %s -> %s", target, resp.status_code)
+                        except httpx.HTTPError as exc:
+                            log.warning("keepalive ping failed for %s: %s", target, exc)
+
+            ping_task = asyncio.create_task(_keepalive_loop())
+
+        try:
+            yield
+        finally:
+            if ping_task is not None:
+                ping_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await ping_task
 
     app = FastAPI(
         title=cfg.app_name,

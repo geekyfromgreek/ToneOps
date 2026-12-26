@@ -48,6 +48,12 @@ class Settings(BaseSettings):
     langfuse_host: str = Field(default="https://cloud.langfuse.com", alias="LANGFUSE_HOST")
     redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
 
+    # Optional zero-credit self-ping to prevent free-tier hosts from idling
+    keepalive_url: str = Field(default="", alias="TONEOPS_KEEPALIVE_URL")
+    keepalive_interval_sec: int = Field(
+        default=540, ge=60, alias="TONEOPS_KEEPALIVE_INTERVAL_SEC"
+    )
+
     # Allowed frontend origins for CORS
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
