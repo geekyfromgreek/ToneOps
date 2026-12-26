@@ -397,11 +397,12 @@ export function ToneOpsRobot3D({ anchorId = "test-agent-anchor" }: { anchorId?: 
 
   if (!webglReady) return null;
 
+  // Strictly z-[1]: behind headline text (z-10), cards (z-20), and Test Your Agent button (z-30).
   return (
     <div
       ref={mountRef}
       aria-hidden="true"
-      className={`fixed inset-0 z-[12] pointer-events-none transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[1] pointer-events-none transition-opacity duration-300 ${
         anchorVisible ? "opacity-100" : "opacity-0"
       }`}
     />
