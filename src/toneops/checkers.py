@@ -185,6 +185,19 @@ def _extract_spoken_english_numbers(text: str) -> set[str]:
             else:
                 break
         if saw_number:
+            # Handle spoken decimal phrases like "one thousand and two point five" or "zero point zero five"
+            if i < len(tokens) and tokens[i] == "point":
+                j = i + 1
+                frac_digits: list[str] = []
+                while j < len(tokens) and tokens[j] in _EN_UNITS and _EN_UNITS[tokens[j]] < 10:
+                    frac_digits.append(str(_EN_UNITS[tokens[j]]))
+                    j += 1
+                if frac_digits:
+                    frac_str = "".join(frac_digits).rstrip("0")
+                    whole_str = str(total + current)
+                    found.add(f"{whole_str}.{frac_str}" if frac_str else whole_str)
+                    i = j
+                    continue
             found.add(str(total + current))
     return found
 

@@ -1,5 +1,6 @@
 const CASE_LABELS: Record<string, string> = {
   "ADV-TAG-LEAK-HI": "Tag Leakage Bug (HI)",
+  "ADV-DATE-SLASH-EN": "Slash Date as Fraction",
   "ADV-IFSC-EN": "IFSC Extra-Zero STT Slip",
   "ADV-PAISA-EN": "Decimal Paisa Refund (EN)",
   "ADV-ABBR-EN": "₹50K & Account 0042 (v3)",

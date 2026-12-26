@@ -185,3 +185,19 @@ def test_spoken_english_currency_and_spaced_brand_pass_with_aligned_words() -> N
     )
     assert brand.status == "pass"
     assert brand.entity_f1 == 1.0
+
+    decimal_refund = evaluate_case_deterministic(
+        expected_text="Your refund of Rs. 1,002.50 has been credited.",
+        verbatim_transcript="Your refund of one thousand and two point five rupees has been credited",
+        codemix_transcript="Your refund of one thousand and two point five rupees has been credited.",
+        entities=[
+            CriticalEntity(
+                id="f-refund",
+                field_name="refund",
+                field_type="currency",
+                expected_value="1002.5",
+            )
+        ],
+    )
+    assert decimal_refund.status == "pass"
+    assert decimal_refund.entity_f1 == 1.0

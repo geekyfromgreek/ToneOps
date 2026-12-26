@@ -15,12 +15,12 @@
   ],
   "speaker": "ishita_hi_banking",
   "creditCap": 20.0,
-  "creditsUsed": 2.993,
-  "totalCases": 17,
-  "completedCases": 17,
+  "creditsUsed": 3.163,
+  "totalCases": 18,
+  "completedCases": 18,
   "failedCount": 2,
   "reviewCount": 2,
-  "passCount": 13,
+  "passCount": 14,
   "status": "completed",
   "items": [
     {
@@ -38,8 +38,8 @@
       "ttfaMs": 635,
       "costCredits": 0.169,
       "wer": 0.875,
-      "entityF1": 0.0,
-      "status": "fail",
+      "entityF1": 1.0,
+      "status": "pass",
       "humanLabel": "unreviewed",
       "hasRealTimestamps": true,
       "wordTimestamps": [
@@ -141,8 +141,8 @@
           "index": 3,
           "expected": "Rs. 1,002.50",
           "heard": "one thousand and two point five rupees",
-          "match": "mismatch",
-          "fieldId": "e6",
+          "match": "variant",
+          "fieldId": null,
           "startSec": 1.65,
           "endSec": 3.688
         },
@@ -174,15 +174,125 @@
           "endSec": 4.69
         }
       ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-ADV-DATE-SLASH-EN",
+      "caseId": "ADV-DATE-SLASH-EN",
+      "pack": "banking",
+      "language": "en-IN",
+      "model": "beta-voice",
+      "speaker": "aparna_en_companion",
+      "inputText": "Your appointment is scheduled for 3/11 at 10:05 AM.",
+      "verbatimTranscript": "Your appointment is scheduled for three by eleven at ten o five a m",
+      "codemixTranscript": "Your appointment is scheduled for three by eleven at ten o five A.M.",
+      "audioUrl": "/sample-audio/ADV-DATE-SLASH-EN.wav",
+      "durationSec": 5.2,
+      "ttfaMs": 986,
+      "costCredits": 0.17,
+      "wer": 0.778,
+      "entityF1": 0.0,
+      "status": "fail",
+      "humanLabel": "confirmed_bug",
+      "hasRealTimestamps": false,
+      "wordTimestamps": null,
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Your",
+          "heard": "Your",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        },
+        {
+          "index": 1,
+          "expected": "appointment",
+          "heard": "appointment",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        },
+        {
+          "index": 2,
+          "expected": "is",
+          "heard": "is",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        },
+        {
+          "index": 3,
+          "expected": "scheduled",
+          "heard": "scheduled",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        },
+        {
+          "index": 4,
+          "expected": "for",
+          "heard": "for",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        },
+        {
+          "index": 5,
+          "expected": "3/11",
+          "heard": "three by eleven",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        },
+        {
+          "index": 6,
+          "expected": "at",
+          "heard": "at",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        },
+        {
+          "index": 7,
+          "expected": "10:05",
+          "heard": "ten o five",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        },
+        {
+          "index": 8,
+          "expected": "AM.",
+          "heard": "A.M.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": null,
+          "endSec": null
+        }
+      ],
       "failedFields": [
         {
-          "id": "e6",
-          "fieldName": "refund",
-          "fieldType": "currency",
-          "expectedValue": "1002.5",
-          "acceptedForms": [],
-          "heardValue": "1002, 5",
-          "reason": "Expected currency amount 1002.5 but heard 1002, 5.",
+          "id": "f-date-slash",
+          "fieldName": "appointment_date",
+          "fieldType": "code_mix",
+          "expectedValue": "3 November (from 3/11)",
+          "acceptedForms": [
+            "3 November",
+            "3rd November",
+            "November 3"
+          ],
+          "heardValue": "three by eleven",
+          "reason": "Slash date 3/11 was spoken aloud as a fraction (three by eleven) instead of a calendar date.",
           "startSec": null,
           "endSec": null
         }
