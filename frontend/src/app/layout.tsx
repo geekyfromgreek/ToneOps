@@ -34,7 +34,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${anekLatin.variable} ${anekDevanagari.variable}`}
+      className={`dark ${plusJakarta.variable} ${anekLatin.variable} ${anekDevanagari.variable}`}
       suppressHydrationWarning
     >
       <body>
