@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Live_UI-toneops.vercel.app-6750B9?style=flat-square" alt="Live UI" /></a>
   <a href="https://toneops.onrender.com/health"><img src="https://img.shields.io/badge/Live_API-toneops.onrender.com-1F7A55?style=flat-square" alt="Live API" /></a>
-  <img src="https://img.shields.io/badge/Tests-24%2F24_passing-1F7A55?style=flat-square" alt="24/24 tests passing" />
+  <img src="https://img.shields.io/badge/Tests-26%2F26_passing-1F7A55?style=flat-square" alt="26/26 tests passing" />
   <img src="https://img.shields.io/badge/Locales-11_Indian_languages-5a4b99?style=flat-square" alt="11 Indian locales" />
   <img src="https://img.shields.io/badge/Python-3.12-1b1a21?style=flat-square" alt="Python 3.12" />
 </p>
@@ -53,6 +53,36 @@ ToneOps treats every transcript mismatch as a **suspected failure** because spee
 - **Live UI:** [toneops.vercel.app](https://toneops.vercel.app) (Next.js App Router with automatic **Live API / Sample data** toggle)
 - **Live API:** [toneops.onrender.com/health](https://toneops.onrender.com/health) (FastAPI in Docker with thread-safe `CreditBreaker`)
 - **API Docs:** [toneops.onrender.com/docs](https://toneops.onrender.com/docs)
+
+---
+
+## Sarvam Ecosystem Coverage (11 Products)
+
+| Product | Status | Role in ToneOps |
+| --- | --- | --- |
+| **Bulbul** | `Live API` | Synthesizes multilingual test packs and applies `dict_id` pronunciation overrides. |
+| **Saaras** | `Live API` | Dual STT (`verbatim` + `codemix`) with real word timestamps and INR normalization. |
+| **Sarvam 105B** | `Live API` | Proposes spoken rewrites and repair notes inside a hard 1-retry cap. |
+| **Mayura / Sarvam Translate** | `Live API` | Translates prompts across 11 Indian locales in code-mixed spoken form (`POST /v1/tools/translate`). |
+| **Dictate** | `Live API` | Transcribes spoken reviewer prompts and bug notes (`POST /v1/tools/dictate`). |
+| **Document AI** | `Live API` | Inspects parsing capabilities and extracts risky entities from docs (`GET /v1/tools/doc-ai/capabilities`). |
+| **Voice Agents** | `Target Audited` | Primary production system evaluated and guarded before release. |
+| **Token Factory** | `Roadmap` | Planned batch eval throughput and token budget telemetry. |
+| **Sarvam Prism** | `Roadmap` | Planned trace export alongside human-calibrated review verdicts. |
+| **Content Studio** | `Roadmap` | Planned QA gate for generated multilingual audio assets. |
+| **Cowork** | `Roadmap` | Planned team review queues for confirmed voice bug triage. |
+
+## Cumulative Daily Credit Cap
+
+`CreditBreaker` automatically computes the active session ceiling from `TONEOPS_HACKATHON_START_DATE` (`2026-12-25` in IST) and `TONEOPS_DAILY_CREDIT_CAP` (`80.0` cr/day), capped at `TONEOPS_TOTAL_CREDIT_BUDGET` (`1000.0` cr):
+
+- **Day 1 (Dec 25):** `80 cr`
+- **Day 2 (Dec 26):** `160 cr` (Day 1 + Day 2)
+- **Day 3 (Dec 27):** `240 cr` (Day 1 + Day 2 + Day 3)
+- **Day 4 (Dec 28):** `320 cr`
+- **Day 5 (Dec 29):** `400 cr`
+
+Set `TONEOPS_SESSION_CREDIT_CAP` explicitly to override the automatic cumulative cap.
 
 ---
 

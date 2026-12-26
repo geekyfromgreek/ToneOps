@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useUiState } from "@/components/AppShell";
+import { EcosystemHub } from "@/components/EcosystemHub";
 import { RunForm } from "@/components/RunForm";
 import { StatePanel } from "@/components/StatePanel";
 import { StatusPill, runStatusLabel } from "@/components/StatusPill";
@@ -160,7 +161,7 @@ export default function RunsPage() {
             </div>
             {health ? (
               <span className="px-3 py-1 text-xs font-mono-tech tabular-nums rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
-                {health.sessionCreditsUsed.toFixed(1)} / {health.sessionCreditCap} cr
+                Day {health.hackathonDay ?? 1} · {health.sessionCreditsUsed.toFixed(1)} / {health.sessionCreditCap} cr
               </span>
             ) : null}
             {dataMode === "sample" &&
@@ -370,6 +371,8 @@ export default function RunsPage() {
           </div>
         </StatePanel>
       </section>
+
+      <EcosystemHub liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)} />
     </div>
   );
 }

@@ -1,9 +1,22 @@
 """Server-side application settings loaded from environment variables and .env."""
 
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def compute_hackathon_day(start_date_iso: str, *, today: date | None = None) -> int:
+    """Return 1-based hackathon day index in IST (Day 1 = start_date_iso)."""
+    try:
+        start = date.fromisoformat(start_date_iso)
+    except ValueError:
+        return 1
+    current = today or datetime.now(_IST).date()
+    return max(1, (current - start).days + 1)
 
 
 class Settings(BaseSettings):
@@ -33,7 +46,13 @@ class Settings(BaseSettings):
     default_llm_model: str = "sarvam-105b"
 
     # Credit breaker caps (1 credit = INR 1)
-    session_credit_cap: float = Field(default=80.0, ge=0.0, alias="TONEOPS_SESSION_CREDIT_CAP")
+    # Cumulative daily cap: Day 1 = 80, Day 2 = 160, Day 3 = 240, etc. (capped at total_credit_budget).
+    # Set TONEOPS_SESSION_CREDIT_CAP explicitly to override the automatic cumulative cap.
+    hackathon_start_date: str = Field(default="2026-12-25", alias="TONEOPS_HACKATHON_START_DATE")
+    daily_credit_cap: float = Field(default=80.0, ge=0.0, alias="TONEOPS_DAILY_CREDIT_CAP")
+    session_credit_cap: float | None = Field(
+        default=None, ge=0.0, alias="TONEOPS_SESSION_CREDIT_CAP"
+    )
     total_credit_budget: float = Field(default=1000.0, ge=0.0, alias="TONEOPS_TOTAL_CREDIT_BUDGET")
 
     # Optional token guarding mutating/paid endpoints
@@ -58,6 +77,17 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
+
+    def hackathon_day(self, *, today: date | None = None) -> int:
+        """Return the current 1-based hackathon day index in IST."""
+        return compute_hackathon_day(self.hackathon_start_date, today=today)
+
+    def effective_session_credit_cap(self, *, today: date | None = None) -> float:
+        """Return the active credit cap: explicit override or cumulative Day 1..N cap."""
+        if self.session_credit_cap is not None:
+            return round(min(self.session_credit_cap, self.total_credit_budget), 4)
+        day = self.hackathon_day(today=today)
+        return round(min(self.daily_credit_cap * day, self.total_credit_budget), 4)
 
     def has_sarvam_key(self) -> bool:
         """Return True when a non-empty Sarvam API key is configured."""

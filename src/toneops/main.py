@@ -9,12 +9,19 @@ from typing import Annotated
 from uuid import uuid4
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
 from toneops.config import Settings, get_settings
-from toneops.credit_breaker import CreditBreaker, CreditCapExceededError
+from toneops.credit_breaker import CreditBreaker, CreditCapExceededError, estimate_tts_credits
+from toneops.ecosystem import (
+    SARVAM_ECOSYSTEM_PRODUCTS,
+    fetch_doc_ai_capabilities,
+    run_dictate_file,
+    run_identify_language,
+    run_translate,
+)
 from toneops.packs import DEFAULT_PACK_CASES, EvalCaseSpec, list_packs_summary, select_cases
 from toneops.pipeline import (
     AUDIO_ROOT,
@@ -29,9 +36,15 @@ from toneops.schemas import (
     CaseEvaluation,
     CreateRunRequest,
     CreditStatusResponse,
+    DictateToolResponse,
+    EcosystemProduct,
     HealthResponse,
     HumanReviewRequest,
+    LanguageIdentifyRequest,
+    LanguageIdentifyResponse,
     ScorecardSummary,
+    TranslateRequest,
+    TranslateResponse,
 )
 
 _SPEC_BY_CASE_ID: dict[str, EvalCaseSpec] = {spec.case_id: spec for spec in DEFAULT_PACK_CASES}
@@ -45,7 +58,7 @@ def create_app(
     """Create and configure the ToneOps FastAPI application."""
     cfg = settings or get_settings()
     breaker = CreditBreaker(
-        session_cap=cfg.session_credit_cap,
+        session_cap=cfg.effective_session_credit_cap(),
         total_budget=cfg.total_credit_budget,
     )
     runs_store: dict[str, BenchmarkRun] = {}
@@ -171,13 +184,101 @@ def create_app(
             sarvam_key_configured=app_cfg.has_sarvam_key(),
             session_credit_cap=float(snap["session_cap"]),
             session_credits_used=float(snap["session_used"]),
+            hackathon_day=app_cfg.hackathon_day(),
+            daily_credit_cap=app_cfg.daily_credit_cap,
             sample_data_mode=False,
         )
 
     @app.get("/v1/credits", response_model=CreditStatusResponse, tags=["credits"])
-    async def credit_status(cb: BreakerDep) -> CreditStatusResponse:
+    async def credit_status(app_cfg: SettingsDep, cb: BreakerDep) -> CreditStatusResponse:
         snap = cb.snapshot()
-        return CreditStatusResponse(**snap)
+        return CreditStatusResponse(
+            **snap,
+            hackathon_day=app_cfg.hackathon_day(),
+            daily_credit_cap=app_cfg.daily_credit_cap,
+        )
+
+    @app.get("/v1/ecosystem", response_model=list[EcosystemProduct], tags=["ecosystem"])
+    async def list_ecosystem_products() -> list[EcosystemProduct]:
+        return SARVAM_ECOSYSTEM_PRODUCTS
+
+    @app.post("/v1/tools/translate", response_model=TranslateResponse, tags=["tools"])
+    async def tool_translate(
+        payload: TranslateRequest, app_cfg: SettingsDep, cb: BreakerDep
+    ) -> TranslateResponse:
+        est = max(0.05, estimate_tts_credits(len(payload.text), rate_per_1k_chars=0.25))
+        reservation = cb.reserve(est)
+        try:
+            result = run_translate(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                text=payload.text,
+                source_language_code=payload.source_language_code,
+                target_language_code=payload.target_language_code,
+                model=payload.model,
+                mode=payload.mode,
+                output_script=payload.output_script,
+                numerals_format=payload.numerals_format,
+            )
+            reservation.commit(est)
+            return TranslateResponse(**result, estimated_credits=est)
+        except Exception as exc:
+            reservation.release()
+            raise HTTPException(status_code=502, detail=f"Translate failed: {exc}") from exc
+
+    @app.post(
+        "/v1/tools/identify-language",
+        response_model=LanguageIdentifyResponse,
+        tags=["tools"],
+    )
+    async def tool_identify_language(
+        payload: LanguageIdentifyRequest, app_cfg: SettingsDep
+    ) -> LanguageIdentifyResponse:
+        try:
+            result = run_identify_language(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                text=payload.text,
+            )
+            return LanguageIdentifyResponse(**result)
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Language ID failed: {exc}") from exc
+
+    @app.get("/v1/tools/doc-ai/capabilities", tags=["tools"])
+    async def tool_doc_ai_capabilities(app_cfg: SettingsDep) -> dict[str, object]:
+        try:
+            return fetch_doc_ai_capabilities(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Doc AI failed: {exc}") from exc
+
+    @app.post("/v1/tools/dictate", response_model=DictateToolResponse, tags=["tools"])
+    async def tool_dictate(
+        app_cfg: SettingsDep,
+        cb: BreakerDep,
+        file: Annotated[UploadFile, File(...)],
+        language_code: Annotated[str | None, Form()] = None,
+    ) -> DictateToolResponse:
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+        est = 0.25
+        reservation = cb.reserve(est)
+        try:
+            result = run_dictate_file(
+                app_cfg.get_sarvam_key(),
+                timeout_sec=app_cfg.sarvam_timeout_sec,
+                filename=file.filename or "note.wav",
+                content=content,
+                language_code=language_code,
+            )
+            reservation.commit(est)
+            return DictateToolResponse(**result, estimated_credits=est)
+        except Exception as exc:
+            reservation.release()
+            raise HTTPException(status_code=502, detail=f"Dictate failed: {exc}") from exc
 
     @app.get("/v1/packs", tags=["packs"])
     async def list_packs() -> dict[str, object]:

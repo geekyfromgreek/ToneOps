@@ -19,7 +19,27 @@ export interface BackendHealth {
   sarvamKeyConfigured: boolean;
   sessionCreditCap: number;
   sessionCreditsUsed: number;
+  hackathonDay?: number;
+  dailyCreditCap?: number;
   sampleDataMode: boolean;
+}
+
+export interface EcosystemProduct {
+  id: string;
+  name: string;
+  category: string;
+  status: "live_api" | "target_audited" | "roadmap";
+  sdkSurface: string;
+  roleInToneops: string;
+}
+
+export interface TranslateResult {
+  translatedText: string;
+  sourceLanguageCode: string;
+  targetLanguageCode: string;
+  model: string;
+  requestId?: string | null;
+  estimatedCredits: number;
 }
 
 const API_BASE = "/api/v1";
@@ -169,4 +189,38 @@ export async function getScorecard(useSampleOnly = true): Promise<ApiResult<Scor
   } catch {
     return { data: structuredClone(SAMPLE_SCORECARD), isSampleData: true };
   }
+}
+
+export async function listEcosystem(): Promise<EcosystemProduct[]> {
+  return fetchJson<EcosystemProduct[]>("/ecosystem");
+}
+
+export async function translatePrompt(payload: {
+  text: string;
+  sourceLanguageCode: string;
+  targetLanguageCode: string;
+  model: "mayura:v1" | "sarvam-translate:v1";
+  mode: "formal" | "modern-colloquial" | "classic-colloquial" | "code-mixed";
+  outputScript: "roman" | "fully-native" | "spoken-form-in-native";
+  numeralsFormat: "international" | "native";
+}): Promise<TranslateResult> {
+  return fetchJson<TranslateResult>("/tools/translate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function identifyLanguage(text: string): Promise<{
+  languageCode: string;
+  scriptCode?: string | null;
+  requestId?: string | null;
+}> {
+  return fetchJson("/tools/identify-language", {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
+}
+
+export async function getDocAiCapabilities(): Promise<Record<string, unknown>> {
+  return fetchJson<Record<string, unknown>>("/tools/doc-ai/capabilities");
 }

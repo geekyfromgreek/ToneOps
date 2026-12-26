@@ -1,0 +1,180 @@
+"""Sarvam ecosystem catalog and live utility wrappers for Translate, Dictate, and Doc AI."""
+
+from typing import Any
+
+from sarvamai import SarvamAI
+
+from toneops.schemas import EcosystemProduct
+
+SARVAM_ECOSYSTEM_PRODUCTS: list[EcosystemProduct] = [
+    EcosystemProduct(
+        id="bulbul",
+        name="Bulbul",
+        category="Speech Synthesis",
+        status="live_api",
+        sdk_surface="client.text_to_speech + pronunciation_dictionary",
+        role_in_toneops="Synthesizes multilingual test packs and applies dict_id overrides.",
+    ),
+    EcosystemProduct(
+        id="saaras",
+        name="Saaras",
+        category="Speech Recognition",
+        status="live_api",
+        sdk_surface="client.speech_to_text (verbatim + codemix)",
+        role_in_toneops="Dual STT audit with verified word timestamps and INR normalization.",
+    ),
+    EcosystemProduct(
+        id="sarvam_105b",
+        name="Sarvam 105B",
+        category="Reasoning LLM",
+        status="live_api",
+        sdk_surface="client.chat_completion",
+        role_in_toneops="Proposes spoken rewrites and repair notes inside a 1-retry cap.",
+    ),
+    EcosystemProduct(
+        id="mayura_translate",
+        name="Mayura / Sarvam Translate",
+        category="Translation",
+        status="live_api",
+        sdk_surface="client.text.translate (mayura:v1 / sarvam-translate:v1)",
+        role_in_toneops="Converts prompts across 11 Indian locales in code-mixed spoken form.",
+    ),
+    EcosystemProduct(
+        id="dictate",
+        name="Dictate",
+        category="Voice Input",
+        status="live_api",
+        sdk_surface="client.dictate.transcribe",
+        role_in_toneops="Transcribes spoken reviewer prompts and voice bug notes.",
+    ),
+    EcosystemProduct(
+        id="document_ai",
+        name="Document AI",
+        category="Document Parsing",
+        status="live_api",
+        sdk_surface="client.doc_ai.get_capabilities / parse / extract",
+        role_in_toneops="Extracts amounts, PNRs, and dosages from invoices or prescriptions.",
+    ),
+    EcosystemProduct(
+        id="voice_agents",
+        name="Voice Agents",
+        category="Target System",
+        status="target_audited",
+        sdk_surface="Evaluated through ToneOps guardrail harness",
+        role_in_toneops="Primary production system guarded by entity checks before release.",
+    ),
+    EcosystemProduct(
+        id="token_factory",
+        name="Token Factory",
+        category="Inference Platform",
+        status="roadmap",
+        sdk_surface="Platform product",
+        role_in_toneops="Planned batch eval throughput and token budget telemetry.",
+    ),
+    EcosystemProduct(
+        id="sarvam_prism",
+        name="Sarvam Prism",
+        category="Observability",
+        status="roadmap",
+        sdk_surface="Platform product",
+        role_in_toneops="Planned trace export alongside human-calibrated review verdicts.",
+    ),
+    EcosystemProduct(
+        id="content_studio",
+        name="Content Studio",
+        category="Media Workflows",
+        status="roadmap",
+        sdk_surface="Platform product",
+        role_in_toneops="Planned QA gate for generated multilingual audio assets.",
+    ),
+    EcosystemProduct(
+        id="cowork",
+        name="Cowork",
+        category="Collaboration",
+        status="roadmap",
+        sdk_surface="Platform product",
+        role_in_toneops="Planned team review queues for confirmed voice bug triage.",
+    ),
+]
+
+
+def _make_client(api_key: str, timeout_sec: float) -> SarvamAI:
+    return SarvamAI(api_subscription_key=api_key, timeout=timeout_sec)
+
+
+def run_translate(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    text: str,
+    source_language_code: str,
+    target_language_code: str,
+    model: str,
+    mode: str,
+    output_script: str,
+    numerals_format: str,
+) -> dict[str, Any]:
+    """Call Sarvam Mayura / Sarvam Translate with exact SDK parameters."""
+    client = _make_client(api_key, timeout_sec)
+    resp = client.text.translate(
+        input=text,
+        source_language_code=source_language_code,
+        target_language_code=target_language_code,
+        model=model,
+        mode=mode,
+        output_script=output_script,
+        numerals_format=numerals_format,
+    )
+    return {
+        "translated_text": resp.translated_text,
+        "source_language_code": resp.source_language_code,
+        "target_language_code": target_language_code,
+        "model": model,
+        "request_id": getattr(resp, "request_id", None),
+    }
+
+
+def run_identify_language(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    text: str,
+) -> dict[str, Any]:
+    """Call Sarvam language identification."""
+    client = _make_client(api_key, timeout_sec)
+    resp = client.text.identify_language(input=text)
+    return {
+        "language_code": resp.language_code,
+        "script_code": getattr(resp, "script_code", None),
+        "request_id": getattr(resp, "request_id", None),
+    }
+
+
+def fetch_doc_ai_capabilities(api_key: str, *, timeout_sec: float) -> dict[str, Any]:
+    """Inspect Document AI capabilities supported on this Sarvam account."""
+    client = _make_client(api_key, timeout_sec)
+    resp = client.doc_ai.get_capabilities()
+    if hasattr(resp, "model_dump"):
+        return resp.model_dump()
+    return {"raw": str(resp)}
+
+
+def run_dictate_file(
+    api_key: str,
+    *,
+    timeout_sec: float,
+    filename: str,
+    content: bytes,
+    language_code: str | None = None,
+) -> dict[str, Any]:
+    """Transcribe a reviewer audio note using Sarvam Dictate."""
+    client = _make_client(api_key, timeout_sec)
+    kwargs: dict[str, Any] = {"file": (filename, content)}
+    if language_code:
+        kwargs["language_code"] = language_code
+    resp = client.dictate.transcribe(**kwargs)
+    return {
+        "transcript": getattr(resp, "transcript", "") or getattr(resp, "text", ""),
+        "language_code": getattr(resp, "language_code", language_code),
+        "request_id": getattr(resp, "request_id", None),
+    }

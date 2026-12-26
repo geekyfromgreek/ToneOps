@@ -181,6 +181,8 @@ class CreditStatusResponse(CamelModel):
     session_used: float
     session_remaining: float
     total_budget: float
+    hackathon_day: int = 1
+    daily_credit_cap: float = 80.0
     run_caps: dict[str, float]
     run_used: dict[str, float]
 
@@ -192,4 +194,55 @@ class HealthResponse(CamelModel):
     sarvam_key_configured: bool
     session_credit_cap: float
     session_credits_used: float
+    hackathon_day: int = 1
+    daily_credit_cap: float = 80.0
     sample_data_mode: bool = True
+
+
+class TranslateRequest(CamelModel):
+    text: str = Field(min_length=1, max_length=1000)
+    source_language_code: str = Field(default="en-IN")
+    target_language_code: LanguageCode = "hi-IN"
+    model: Literal["mayura:v1", "sarvam-translate:v1"] = "mayura:v1"
+    mode: Literal["formal", "modern-colloquial", "classic-colloquial", "code-mixed"] = (
+        "code-mixed"
+    )
+    output_script: Literal["roman", "fully-native", "spoken-form-in-native"] = (
+        "spoken-form-in-native"
+    )
+    numerals_format: Literal["international", "native"] = "international"
+
+
+class TranslateResponse(CamelModel):
+    translated_text: str
+    source_language_code: str
+    target_language_code: str
+    model: str
+    request_id: str | None = None
+    estimated_credits: float = 0.0
+
+
+class LanguageIdentifyRequest(CamelModel):
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class LanguageIdentifyResponse(CamelModel):
+    language_code: str
+    script_code: str | None = None
+    request_id: str | None = None
+
+
+class DictateToolResponse(CamelModel):
+    transcript: str
+    language_code: str | None = None
+    request_id: str | None = None
+    estimated_credits: float = 0.0
+
+
+class EcosystemProduct(CamelModel):
+    id: str
+    name: str
+    category: str
+    status: Literal["live_api", "target_audited", "roadmap"]
+    sdk_surface: str
+    role_in_toneops: str
