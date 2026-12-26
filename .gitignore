@@ -26,7 +26,9 @@ data/
 *.sqlite
 *.sqlite3
 *.wav
+!frontend/public/sample-audio/*.wav
 !frontend/public/samples/*.wav
+!frontend/public/sample-audio/*.wav
 *.mp3
 *.ogg
 *.flac
