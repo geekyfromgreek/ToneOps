@@ -14,6 +14,22 @@
 
 ---
 
+## Demo Video
+
+<p align="center">
+  <a href="https://toneops.vercel.app/videos/toneops-catch-repair.mp4">
+    <img src="frontend/public/images/showcase-hero-poster.jpg" alt="Watch ToneOps 18-second catch-and-repair demo video" width="88%" />
+  </a>
+</p>
+
+<p align="center">
+  <strong><a href="https://toneops.vercel.app/videos/toneops-catch-repair.mp4">Watch the 18.6s catch-and-repair reel (MP4)</a></strong>
+  &nbsp;·&nbsp;
+  Built from real synthesized showcase clips (<code>ADV-TAG-LEAK-HI</code> &amp; <code>BANK-HI-01</code>) and live Audio Diagnostics UI frames.
+</p>
+
+---
+
 ## Why This Problem Matters
 
 <p align="center">
@@ -187,8 +203,13 @@ Detailed architecture notes live in [`docs/explained/`](docs/explained/):
 
 ---
 
-## Stack
+## Tech Stack
 
-- **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js, WebGL2 GLSL
-- **Backend:** Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, SQLite, `sarvamai==0.1.54a1`, `jiwer`, Docker (Render)
-- **Verification:** `pytest`, `ruff`, `tsc --noEmit`
+| Layer | Live Now | Days 3-4 Target (Final Submission) |
+| --- | --- | --- |
+| **Frontend** | Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js, WebGL2 GLSL | In-app panels for Document Translation, Dubbing QA, Voice Watermark, and Decisions |
+| **Backend & API** | Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer` | LangChain typed prompt/parser helpers + LangGraph `StateGraph` one-retry repair loop |
+| **Caching & Storage** | SQLite (`src/toneops/store.py`) for runs and WAV blobs | Redis cache proxy (Upstash `REDIS_URL`, keyed by text, language, speaker, model, `dict_id`) + persistent Postgres/object storage |
+| **Observability** | Structured trace endpoint (`GET /v1/platform/traces`), token telemetry (`GET /v1/platform/token-telemetry`), dynamic Scorecard (`GET /v1/scorecard`) | Langfuse Cloud tracing over LangGraph spans, latency, credit cost, and human verdicts |
+| **Sarvam AI Stack** | Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix`), Sarvam 105B, Mayura/Translate, Dictate, Document AI, Document Translation, Dubbing, Voice Cloning, Decisions | Full 18-clip human calibration + regional adversarial sweep (`mr-IN`, `ta-IN`, `te-IN`, `bn-IN`, `gu-IN`) |
+| **Delivery & CI** | Docker (Render), Vercel Next.js proxy, GitHub Actions (`pytest`, `ruff`, `tsc --noEmit`) | Threshold-based CI regression gate (`scripts/ci_gate.py`) failing on deliberate entity drift |
