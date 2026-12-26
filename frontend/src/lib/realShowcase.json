@@ -1,0 +1,2553 @@
+{
+  "id": "run-sample-001",
+  "title": "All-India 11-locale live voice showcase",
+  "createdAt": "2026-12-26 IST",
+  "packs": [
+    "banking",
+    "railways",
+    "health",
+    "code_switching",
+    "expressive"
+  ],
+  "models": [
+    "bulbul:v4-flash",
+    "bulbul:v3"
+  ],
+  "speaker": "ishita_hi_banking",
+  "creditCap": 20.0,
+  "creditsUsed": 2.308,
+  "totalCases": 13,
+  "completedCases": 13,
+  "failedCount": 0,
+  "reviewCount": 2,
+  "passCount": 11,
+  "status": "completed",
+  "items": [
+    {
+      "id": "run-sample-001-BANK-HI-01",
+      "caseId": "BANK-HI-01",
+      "pack": "banking",
+      "language": "hi-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "ishita_hi_banking",
+      "inputText": "आपका EMI ₹1,840 है, कृपया 5 तारीख तक जमा करें।",
+      "verbatimTranscript": "आपका ई एम आई एक हज़ार आठ सौ चालीस रुपये है। कृपया पाँच तारीख तक जमा करें।",
+      "codemixTranscript": "आपका EMI ₹1840 है, कृपया 5 तारीख तक जमा करें।",
+      "audioUrl": "/sample-audio/BANK-HI-01.wav",
+      "durationSec": 5.52,
+      "ttfaMs": 882,
+      "costCredits": 0.169,
+      "wer": 0.1,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "आपका",
+          "startSec": 0.035,
+          "endSec": 0.36
+        },
+        {
+          "text": "ई",
+          "startSec": 0.36,
+          "endSec": 0.481
+        },
+        {
+          "text": "एम",
+          "startSec": 0.481,
+          "endSec": 0.665
+        },
+        {
+          "text": "आई",
+          "startSec": 0.743,
+          "endSec": 0.965
+        },
+        {
+          "text": "एक",
+          "startSec": 0.994,
+          "endSec": 1.242
+        },
+        {
+          "text": "हज़ार",
+          "startSec": 1.242,
+          "endSec": 1.72
+        },
+        {
+          "text": "आठ",
+          "startSec": 1.801,
+          "endSec": 2.07
+        },
+        {
+          "text": "सौ",
+          "startSec": 2.07,
+          "endSec": 2.36
+        },
+        {
+          "text": "चालीस",
+          "startSec": 2.36,
+          "endSec": 2.756
+        },
+        {
+          "text": "रुपये",
+          "startSec": 2.757,
+          "endSec": 3.029
+        },
+        {
+          "text": "है।",
+          "startSec": 3.03,
+          "endSec": 3.283
+        },
+        {
+          "text": "कृपया",
+          "startSec": 3.54,
+          "endSec": 3.953
+        },
+        {
+          "text": "पाँच",
+          "startSec": 3.99,
+          "endSec": 4.331
+        },
+        {
+          "text": "तारीख",
+          "startSec": 4.358,
+          "endSec": 4.664
+        },
+        {
+          "text": "तक",
+          "startSec": 4.706,
+          "endSec": 4.87
+        },
+        {
+          "text": "जमा",
+          "startSec": 4.87,
+          "endSec": 5.176
+        },
+        {
+          "text": "करें।",
+          "startSec": 5.188,
+          "endSec": 5.481
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "आपका",
+          "heard": "आपका",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.035,
+          "endSec": 0.36
+        },
+        {
+          "index": 1,
+          "expected": "EMI",
+          "heard": "EMI",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.36,
+          "endSec": 0.481
+        },
+        {
+          "index": 2,
+          "expected": "₹1,840",
+          "heard": "₹1840",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.481,
+          "endSec": 0.665
+        },
+        {
+          "index": 3,
+          "expected": "है,",
+          "heard": "है,",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.743,
+          "endSec": 0.965
+        },
+        {
+          "index": 4,
+          "expected": "कृपया",
+          "heard": "कृपया",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.994,
+          "endSec": 1.242
+        },
+        {
+          "index": 5,
+          "expected": "5",
+          "heard": "5",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.242,
+          "endSec": 1.72
+        },
+        {
+          "index": 6,
+          "expected": "तारीख",
+          "heard": "तारीख",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.801,
+          "endSec": 2.07
+        },
+        {
+          "index": 7,
+          "expected": "तक",
+          "heard": "तक",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.07,
+          "endSec": 2.36
+        },
+        {
+          "index": 8,
+          "expected": "जमा",
+          "heard": "जमा",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.36,
+          "endSec": 2.756
+        },
+        {
+          "index": 9,
+          "expected": "करें।",
+          "heard": "करें।",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.757,
+          "endSec": 3.029
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-BANK-EN-01",
+      "caseId": "BANK-EN-01",
+      "pack": "banking",
+      "language": "en-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "aparna_en_companion",
+      "inputText": "Your EMI of Rs. 1,840 is due on the 5th of next month.",
+      "verbatimTranscript": "Your E M I of one thousand eight hundred and forty rupees is due on the fifth of next month",
+      "codemixTranscript": "Your EMI of one thousand eight hundred and forty rupees is due on the fifth of next month.",
+      "audioUrl": "/sample-audio/BANK-EN-01.wav",
+      "durationSec": 6.48,
+      "ttfaMs": 752,
+      "costCredits": 0.181,
+      "wer": 0.615,
+      "entityF1": 0.0,
+      "status": "review",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Your",
+          "startSec": 0.022,
+          "endSec": 0.194
+        },
+        {
+          "text": "E",
+          "startSec": 0.306,
+          "endSec": 0.449
+        },
+        {
+          "text": "M",
+          "startSec": 0.449,
+          "endSec": 0.564
+        },
+        {
+          "text": "I",
+          "startSec": 0.564,
+          "endSec": 0.711
+        },
+        {
+          "text": "of",
+          "startSec": 0.728,
+          "endSec": 1.085
+        },
+        {
+          "text": "one",
+          "startSec": 1.349,
+          "endSec": 1.587
+        },
+        {
+          "text": "thousand",
+          "startSec": 1.587,
+          "endSec": 2.048
+        },
+        {
+          "text": "eight",
+          "startSec": 2.186,
+          "endSec": 2.432
+        },
+        {
+          "text": "hundred",
+          "startSec": 2.433,
+          "endSec": 2.748
+        },
+        {
+          "text": "and",
+          "startSec": 2.75,
+          "endSec": 2.896
+        },
+        {
+          "text": "forty",
+          "startSec": 2.902,
+          "endSec": 3.437
+        },
+        {
+          "text": "rupees",
+          "startSec": 3.437,
+          "endSec": 3.963
+        },
+        {
+          "text": "is",
+          "startSec": 3.964,
+          "endSec": 4.205
+        },
+        {
+          "text": "due",
+          "startSec": 4.206,
+          "endSec": 4.569
+        },
+        {
+          "text": "on",
+          "startSec": 4.589,
+          "endSec": 4.754
+        },
+        {
+          "text": "the",
+          "startSec": 4.754,
+          "endSec": 4.838
+        },
+        {
+          "text": "fifth",
+          "startSec": 4.841,
+          "endSec": 5.273
+        },
+        {
+          "text": "of",
+          "startSec": 5.273,
+          "endSec": 5.513
+        },
+        {
+          "text": "next",
+          "startSec": 5.532,
+          "endSec": 5.911
+        },
+        {
+          "text": "month",
+          "startSec": 5.928,
+          "endSec": 6.322
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Your",
+          "heard": "Your",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.022,
+          "endSec": 0.194
+        },
+        {
+          "index": 1,
+          "expected": "EMI",
+          "heard": "EMI",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.306,
+          "endSec": 0.449
+        },
+        {
+          "index": 2,
+          "expected": "of",
+          "heard": "of",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.449,
+          "endSec": 0.564
+        },
+        {
+          "index": 3,
+          "expected": "Rs.",
+          "heard": "one",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 0.564,
+          "endSec": 0.711
+        },
+        {
+          "index": 4,
+          "expected": "1,840",
+          "heard": "thousand",
+          "match": "mismatch",
+          "fieldId": "f-emi-en",
+          "startSec": 0.728,
+          "endSec": 1.085
+        },
+        {
+          "index": 5,
+          "expected": "is",
+          "heard": "eight",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 1.349,
+          "endSec": 1.587
+        },
+        {
+          "index": 6,
+          "expected": "due",
+          "heard": "hundred",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 1.587,
+          "endSec": 2.048
+        },
+        {
+          "index": 7,
+          "expected": "on",
+          "heard": "and",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.186,
+          "endSec": 2.432
+        },
+        {
+          "index": 8,
+          "expected": "the",
+          "heard": "forty",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.433,
+          "endSec": 2.748
+        },
+        {
+          "index": 9,
+          "expected": "5th",
+          "heard": "rupees",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.75,
+          "endSec": 2.896
+        },
+        {
+          "index": 10,
+          "expected": "of",
+          "heard": "is",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.902,
+          "endSec": 3.437
+        },
+        {
+          "index": 11,
+          "expected": "next",
+          "heard": "due",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.437,
+          "endSec": 3.963
+        },
+        {
+          "index": 12,
+          "expected": "month.",
+          "heard": "on",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.964,
+          "endSec": 4.205
+        }
+      ],
+      "failedFields": [
+        {
+          "id": "f-emi-en",
+          "fieldName": "emi_amount",
+          "fieldType": "currency",
+          "expectedValue": "1,840",
+          "acceptedForms": [
+            "₹1840",
+            "Rs 1840",
+            "1840 rupees"
+          ],
+          "heardValue": "Your E M I of one thousand eight hundred and forty rupees is due on the fifth of",
+          "reason": "Currency value 1,840 was not recovered as digits; needs review.",
+          "startSec": 0.022,
+          "endSec": 0.194
+        }
+      ],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-BANK-BN-01",
+      "caseId": "BANK-BN-01",
+      "pack": "banking",
+      "language": "bn-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "roopa_bn_conversational",
+      "inputText": "আপনার EMI ₹2,450 বকেয়া রয়েছে, ৫ তারিখের মধ্যে পরিশোধ করুন।",
+      "verbatimTranscript": "আপনার ইএমআই দুই হাজার চারশো পঞ্চাশ রুপিস বকেয়া রয়েছে পাঁচ তারিখের মধ্যে পরিশোধ করুন",
+      "codemixTranscript": "আপনার EMI ₹2450 বকেয়া রয়েছে, 5 তারিখের মধ্যে পরিশোধ করুন।",
+      "audioUrl": "/sample-audio/BANK-BN-01.wav",
+      "durationSec": 6.72,
+      "ttfaMs": 774,
+      "costCredits": 0.19,
+      "wer": 0.1,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "আপনার",
+          "startSec": 0.06,
+          "endSec": 0.549
+        },
+        {
+          "text": "ইএমআই",
+          "startSec": 0.549,
+          "endSec": 1.058
+        },
+        {
+          "text": "দুই",
+          "startSec": 1.058,
+          "endSec": 1.259
+        },
+        {
+          "text": "হাজার",
+          "startSec": 1.259,
+          "endSec": 1.639
+        },
+        {
+          "text": "চারশো",
+          "startSec": 1.639,
+          "endSec": 2.149
+        },
+        {
+          "text": "পঞ্চাশ",
+          "startSec": 2.149,
+          "endSec": 2.646
+        },
+        {
+          "text": "রুপিস",
+          "startSec": 2.646,
+          "endSec": 3.13
+        },
+        {
+          "text": "বকেয়া",
+          "startSec": 3.477,
+          "endSec": 3.886
+        },
+        {
+          "text": "রয়েছে",
+          "startSec": 3.887,
+          "endSec": 4.412
+        },
+        {
+          "text": "পাঁচ",
+          "startSec": 4.599,
+          "endSec": 4.885
+        },
+        {
+          "text": "তারিখের",
+          "startSec": 4.923,
+          "endSec": 5.344
+        },
+        {
+          "text": "মধ্যে",
+          "startSec": 5.344,
+          "endSec": 5.723
+        },
+        {
+          "text": "পরিশোধ",
+          "startSec": 5.752,
+          "endSec": 6.251
+        },
+        {
+          "text": "করুন",
+          "startSec": 6.263,
+          "endSec": 6.675
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "আপনার",
+          "heard": "আপনার",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.06,
+          "endSec": 0.549
+        },
+        {
+          "index": 1,
+          "expected": "EMI",
+          "heard": "EMI",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.549,
+          "endSec": 1.058
+        },
+        {
+          "index": 2,
+          "expected": "₹2,450",
+          "heard": "₹2450",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.058,
+          "endSec": 1.259
+        },
+        {
+          "index": 3,
+          "expected": "বকেয়া",
+          "heard": "বকেয়া",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.259,
+          "endSec": 1.639
+        },
+        {
+          "index": 4,
+          "expected": "রয়েছে,",
+          "heard": "রয়েছে,",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.639,
+          "endSec": 2.149
+        },
+        {
+          "index": 5,
+          "expected": "৫",
+          "heard": "5",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.149,
+          "endSec": 2.646
+        },
+        {
+          "index": 6,
+          "expected": "তারিখের",
+          "heard": "তারিখের",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.646,
+          "endSec": 3.13
+        },
+        {
+          "index": 7,
+          "expected": "মধ্যে",
+          "heard": "মধ্যে",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.477,
+          "endSec": 3.886
+        },
+        {
+          "index": 8,
+          "expected": "পরিশোধ",
+          "heard": "পরিশোধ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.887,
+          "endSec": 4.412
+        },
+        {
+          "index": 9,
+          "expected": "করুন।",
+          "heard": "করুন।",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 4.599,
+          "endSec": 4.885
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-BANK-GU-01",
+      "caseId": "BANK-GU-01",
+      "pack": "banking",
+      "language": "gu-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "pooja_gu_customer",
+      "inputText": "તમારો EMI ₹3,120 છે, કૃપા કરીને 7 તારીખ સુધી જમા કરો.",
+      "verbatimTranscript": "તમારો ઇ એમ આઈ ત્રણ હજાર એકસો વીસ રૂપીસ છે કૃપા કરીને સાત તારીખ સુધી જમા કરો",
+      "codemixTranscript": "તમારો EMI ₹3,120 છે, કૃપા કરીને 7 તારીખ સુધી જમા કરો.",
+      "audioUrl": "/sample-audio/BANK-GU-01.wav",
+      "durationSec": 6.4,
+      "ttfaMs": 729,
+      "costCredits": 0.1795,
+      "wer": 0.0,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "તમારો",
+          "startSec": 0.059,
+          "endSec": 0.451
+        },
+        {
+          "text": "ઇ",
+          "startSec": 0.451,
+          "endSec": 0.56
+        },
+        {
+          "text": "એમ",
+          "startSec": 0.56,
+          "endSec": 0.765
+        },
+        {
+          "text": "આઈ",
+          "startSec": 0.849,
+          "endSec": 1.016
+        },
+        {
+          "text": "ત્રણ",
+          "startSec": 1.02,
+          "endSec": 1.317
+        },
+        {
+          "text": "હજાર",
+          "startSec": 1.317,
+          "endSec": 1.761
+        },
+        {
+          "text": "એકસો",
+          "startSec": 1.761,
+          "endSec": 2.209
+        },
+        {
+          "text": "વીસ",
+          "startSec": 2.209,
+          "endSec": 2.591
+        },
+        {
+          "text": "રૂપીસ",
+          "startSec": 2.591,
+          "endSec": 3.057
+        },
+        {
+          "text": "છે",
+          "startSec": 3.057,
+          "endSec": 3.361
+        },
+        {
+          "text": "કૃપા",
+          "startSec": 3.672,
+          "endSec": 4.016
+        },
+        {
+          "text": "કરીને",
+          "startSec": 4.035,
+          "endSec": 4.471
+        },
+        {
+          "text": "સાત",
+          "startSec": 4.471,
+          "endSec": 4.878
+        },
+        {
+          "text": "તારીખ",
+          "startSec": 4.906,
+          "endSec": 5.244
+        },
+        {
+          "text": "સુધી",
+          "startSec": 5.244,
+          "endSec": 5.619
+        },
+        {
+          "text": "જમા",
+          "startSec": 5.619,
+          "endSec": 5.977
+        },
+        {
+          "text": "કરો",
+          "startSec": 5.988,
+          "endSec": 6.321
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "તમારો",
+          "heard": "તમારો",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.059,
+          "endSec": 0.451
+        },
+        {
+          "index": 1,
+          "expected": "EMI",
+          "heard": "EMI",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.451,
+          "endSec": 0.56
+        },
+        {
+          "index": 2,
+          "expected": "₹3,120",
+          "heard": "₹3,120",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.56,
+          "endSec": 0.765
+        },
+        {
+          "index": 3,
+          "expected": "છે,",
+          "heard": "છે,",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.849,
+          "endSec": 1.016
+        },
+        {
+          "index": 4,
+          "expected": "કૃપા",
+          "heard": "કૃપા",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.02,
+          "endSec": 1.317
+        },
+        {
+          "index": 5,
+          "expected": "કરીને",
+          "heard": "કરીને",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.317,
+          "endSec": 1.761
+        },
+        {
+          "index": 6,
+          "expected": "7",
+          "heard": "7",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.761,
+          "endSec": 2.209
+        },
+        {
+          "index": 7,
+          "expected": "તારીખ",
+          "heard": "તારીખ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.209,
+          "endSec": 2.591
+        },
+        {
+          "index": 8,
+          "expected": "સુધી",
+          "heard": "સુધી",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.591,
+          "endSec": 3.057
+        },
+        {
+          "index": 9,
+          "expected": "જમા",
+          "heard": "જમા",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.057,
+          "endSec": 3.361
+        },
+        {
+          "index": 10,
+          "expected": "કરો.",
+          "heard": "કરો.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.672,
+          "endSec": 4.016
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-RAIL-MR-02",
+      "caseId": "RAIL-MR-02",
+      "pack": "railways",
+      "language": "mr-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "ishita_mr_conversational",
+      "inputText": "तुमचा PNR क्रमांक 4821950317 आहे, गाडी फलाट क्रमांक 4 वर येईल.",
+      "verbatimTranscript": "तुमचा पी एन आर क्रमांक चार आठ दोन एक नऊ पाच शून्य तीन एक सात आहे गाडी फलाट क्रमांक चार वर येईल",
+      "codemixTranscript": "तुमचा PNR क्रमांक 4821950317 आहे. गाडी फलाट क्रमांक 4 वर येईल.",
+      "audioUrl": "/sample-audio/RAIL-MR-02.wav",
+      "durationSec": 8.64,
+      "ttfaMs": 957,
+      "costCredits": 0.193,
+      "wer": 0.091,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "तुमचा",
+          "startSec": 0.068,
+          "endSec": 0.463
+        },
+        {
+          "text": "पी",
+          "startSec": 0.504,
+          "endSec": 0.581
+        },
+        {
+          "text": "एन",
+          "startSec": 0.581,
+          "endSec": 0.768
+        },
+        {
+          "text": "आर",
+          "startSec": 0.771,
+          "endSec": 0.975
+        },
+        {
+          "text": "क्रमांक",
+          "startSec": 0.982,
+          "endSec": 1.584
+        },
+        {
+          "text": "चार",
+          "startSec": 1.626,
+          "endSec": 2.095
+        },
+        {
+          "text": "आठ",
+          "startSec": 2.095,
+          "endSec": 2.519
+        },
+        {
+          "text": "दोन",
+          "startSec": 2.601,
+          "endSec": 3.039
+        },
+        {
+          "text": "एक",
+          "startSec": 3.039,
+          "endSec": 3.392
+        },
+        {
+          "text": "नऊ",
+          "startSec": 3.5,
+          "endSec": 3.838
+        },
+        {
+          "text": "पाच",
+          "startSec": 3.858,
+          "endSec": 4.224
+        },
+        {
+          "text": "शून्य",
+          "startSec": 4.224,
+          "endSec": 4.68
+        },
+        {
+          "text": "तीन",
+          "startSec": 4.724,
+          "endSec": 5.039
+        },
+        {
+          "text": "एक",
+          "startSec": 5.087,
+          "endSec": 5.332
+        },
+        {
+          "text": "सात",
+          "startSec": 5.332,
+          "endSec": 5.686
+        },
+        {
+          "text": "आहे",
+          "startSec": 5.701,
+          "endSec": 6.059
+        },
+        {
+          "text": "गाडी",
+          "startSec": 6.26,
+          "endSec": 6.661
+        },
+        {
+          "text": "फलाट",
+          "startSec": 6.675,
+          "endSec": 7.036
+        },
+        {
+          "text": "क्रमांक",
+          "startSec": 7.048,
+          "endSec": 7.663
+        },
+        {
+          "text": "चार",
+          "startSec": 7.668,
+          "endSec": 7.99
+        },
+        {
+          "text": "वर",
+          "startSec": 7.994,
+          "endSec": 8.197
+        },
+        {
+          "text": "येईल",
+          "startSec": 8.197,
+          "endSec": 8.6
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "तुमचा",
+          "heard": "तुमचा",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.068,
+          "endSec": 0.463
+        },
+        {
+          "index": 1,
+          "expected": "PNR",
+          "heard": "PNR",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.504,
+          "endSec": 0.581
+        },
+        {
+          "index": 2,
+          "expected": "क्रमांक",
+          "heard": "क्रमांक",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.581,
+          "endSec": 0.768
+        },
+        {
+          "index": 3,
+          "expected": "4821950317",
+          "heard": "4821950317",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.771,
+          "endSec": 0.975
+        },
+        {
+          "index": 4,
+          "expected": "आहे,",
+          "heard": "आहे.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.982,
+          "endSec": 1.584
+        },
+        {
+          "index": 5,
+          "expected": "गाडी",
+          "heard": "गाडी",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.626,
+          "endSec": 2.095
+        },
+        {
+          "index": 6,
+          "expected": "फलाट",
+          "heard": "फलाट",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.095,
+          "endSec": 2.519
+        },
+        {
+          "index": 7,
+          "expected": "क्रमांक",
+          "heard": "क्रमांक",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.601,
+          "endSec": 3.039
+        },
+        {
+          "index": 8,
+          "expected": "4",
+          "heard": "4",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.039,
+          "endSec": 3.392
+        },
+        {
+          "index": 9,
+          "expected": "वर",
+          "heard": "वर",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.5,
+          "endSec": 3.838
+        },
+        {
+          "index": 10,
+          "expected": "येईल.",
+          "heard": "येईल.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.858,
+          "endSec": 4.224
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-RAIL-TA-01",
+      "caseId": "RAIL-TA-01",
+      "pack": "railways",
+      "language": "ta-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "gokul_ta_narration",
+      "inputText": "உங்கள் PNR எண் 7391048256, ரயில் நடைமேடை 3 இல் வரும்.",
+      "verbatimTranscript": "உங்கள் பி என் ஆர் எண் ஏழு மூன்று ஒன்பது ஒன்று பூஜ்ஜியம் நான்கு எட்டு இரண்டு ஐந்து ஆறு ரயில் நடைமேடை மூன்று இல் வரும்",
+      "codemixTranscript": "உங்கள் PNR எண் 7391048256, ரயில் நடைமேடை 3-இல் வரும்.",
+      "audioUrl": "/sample-audio/RAIL-TA-01.wav",
+      "durationSec": 8.8,
+      "ttfaMs": 1011,
+      "costCredits": 0.1795,
+      "wer": 0.222,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "உங்கள்",
+          "startSec": 0.061,
+          "endSec": 0.386
+        },
+        {
+          "text": "பி",
+          "startSec": 0.45,
+          "endSec": 0.569
+        },
+        {
+          "text": "என்",
+          "startSec": 0.569,
+          "endSec": 0.772
+        },
+        {
+          "text": "ஆர்",
+          "startSec": 0.773,
+          "endSec": 1.013
+        },
+        {
+          "text": "எண்",
+          "startSec": 1.013,
+          "endSec": 1.38
+        },
+        {
+          "text": "ஏழு",
+          "startSec": 1.389,
+          "endSec": 1.986
+        },
+        {
+          "text": "மூன்று",
+          "startSec": 2.075,
+          "endSec": 2.747
+        },
+        {
+          "text": "ஒன்பது",
+          "startSec": 2.747,
+          "endSec": 3.311
+        },
+        {
+          "text": "ஒன்று",
+          "startSec": 3.311,
+          "endSec": 3.798
+        },
+        {
+          "text": "பூஜ்ஜியம்",
+          "startSec": 3.834,
+          "endSec": 4.369
+        },
+        {
+          "text": "நான்கு",
+          "startSec": 4.369,
+          "endSec": 4.891
+        },
+        {
+          "text": "எட்டு",
+          "startSec": 4.914,
+          "endSec": 5.35
+        },
+        {
+          "text": "இரண்டு",
+          "startSec": 5.35,
+          "endSec": 5.818
+        },
+        {
+          "text": "ஐந்து",
+          "startSec": 5.818,
+          "endSec": 6.213
+        },
+        {
+          "text": "ஆறு",
+          "startSec": 6.213,
+          "endSec": 6.687
+        },
+        {
+          "text": "ரயில்",
+          "startSec": 6.909,
+          "endSec": 7.262
+        },
+        {
+          "text": "நடைமேடை",
+          "startSec": 7.281,
+          "endSec": 7.853
+        },
+        {
+          "text": "மூன்று",
+          "startSec": 7.853,
+          "endSec": 8.236
+        },
+        {
+          "text": "இல்",
+          "startSec": 8.251,
+          "endSec": 8.397
+        },
+        {
+          "text": "வரும்",
+          "startSec": 8.397,
+          "endSec": 8.76
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "உங்கள்",
+          "heard": "உங்கள்",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.061,
+          "endSec": 0.386
+        },
+        {
+          "index": 1,
+          "expected": "PNR",
+          "heard": "PNR",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.45,
+          "endSec": 0.569
+        },
+        {
+          "index": 2,
+          "expected": "எண்",
+          "heard": "எண்",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.569,
+          "endSec": 0.772
+        },
+        {
+          "index": 3,
+          "expected": "7391048256,",
+          "heard": "7391048256,",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.773,
+          "endSec": 1.013
+        },
+        {
+          "index": 4,
+          "expected": "ரயில்",
+          "heard": "ரயில்",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.013,
+          "endSec": 1.38
+        },
+        {
+          "index": 5,
+          "expected": "நடைமேடை",
+          "heard": "நடைமேடை",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.389,
+          "endSec": 1.986
+        },
+        {
+          "index": 6,
+          "expected": "3",
+          "heard": "3-இல்",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.075,
+          "endSec": 2.747
+        },
+        {
+          "index": 7,
+          "expected": "இல்",
+          "heard": "வரும்.",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.747,
+          "endSec": 3.311
+        },
+        {
+          "index": 8,
+          "expected": "வரும்.",
+          "heard": "",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.311,
+          "endSec": 3.798
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-RAIL-TE-01",
+      "caseId": "RAIL-TE-01",
+      "pack": "railways",
+      "language": "te-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "kavitha_te_conversation",
+      "inputText": "మీ PNR సంఖ్య 6150928374, రైలు ప్లాట్‌ఫారం 2 కు వస్తుంది.",
+      "verbatimTranscript": "మీ పీఎన్ఆర్ సంఖ్య ఆరు ఒకటి ఐదు సున్నా తొమ్మిది రెండు ఎనిమిది మూడు ఏడు నాలుగు రైలు ప్లాట్ఫారం రెండుకు వస్తుంది",
+      "codemixTranscript": "మీ PNR సంఖ్య 6150928374 రైలు platform 2-కు వస్తుంది.",
+      "audioUrl": "/sample-audio/RAIL-TE-01.wav",
+      "durationSec": 9.04,
+      "ttfaMs": 1011,
+      "costCredits": 0.184,
+      "wer": 0.444,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "మీ",
+          "startSec": 0.012,
+          "endSec": 0.264
+        },
+        {
+          "text": "పీఎన్ఆర్",
+          "startSec": 0.279,
+          "endSec": 0.837
+        },
+        {
+          "text": "సంఖ్య",
+          "startSec": 0.837,
+          "endSec": 1.352
+        },
+        {
+          "text": "ఆరు",
+          "startSec": 1.503,
+          "endSec": 2.007
+        },
+        {
+          "text": "ఒకటి",
+          "startSec": 2.007,
+          "endSec": 2.542
+        },
+        {
+          "text": "ఐదు",
+          "startSec": 2.542,
+          "endSec": 2.935
+        },
+        {
+          "text": "సున్నా",
+          "startSec": 2.935,
+          "endSec": 3.477
+        },
+        {
+          "text": "తొమ్మిది",
+          "startSec": 3.48,
+          "endSec": 3.96
+        },
+        {
+          "text": "రెండు",
+          "startSec": 3.96,
+          "endSec": 4.41
+        },
+        {
+          "text": "ఎనిమిది",
+          "startSec": 4.41,
+          "endSec": 4.942
+        },
+        {
+          "text": "మూడు",
+          "startSec": 4.942,
+          "endSec": 5.464
+        },
+        {
+          "text": "ఏడు",
+          "startSec": 5.496,
+          "endSec": 5.922
+        },
+        {
+          "text": "నాలుగు",
+          "startSec": 5.922,
+          "endSec": 6.525
+        },
+        {
+          "text": "రైలు",
+          "startSec": 6.692,
+          "endSec": 7.138
+        },
+        {
+          "text": "ప్లాట్ఫారం",
+          "startSec": 7.155,
+          "endSec": 7.83
+        },
+        {
+          "text": "రెండుకు",
+          "startSec": 7.83,
+          "endSec": 8.323
+        },
+        {
+          "text": "వస్తుంది",
+          "startSec": 8.323,
+          "endSec": 8.956
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "మీ",
+          "heard": "మీ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.012,
+          "endSec": 0.264
+        },
+        {
+          "index": 1,
+          "expected": "PNR",
+          "heard": "PNR",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.279,
+          "endSec": 0.837
+        },
+        {
+          "index": 2,
+          "expected": "సంఖ్య",
+          "heard": "సంఖ్య",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.837,
+          "endSec": 1.352
+        },
+        {
+          "index": 3,
+          "expected": "6150928374,",
+          "heard": "6150928374",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.503,
+          "endSec": 2.007
+        },
+        {
+          "index": 4,
+          "expected": "రైలు",
+          "heard": "రైలు",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.007,
+          "endSec": 2.542
+        },
+        {
+          "index": 5,
+          "expected": "ప్లాట్‌ఫారం",
+          "heard": "platform",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.542,
+          "endSec": 2.935
+        },
+        {
+          "index": 6,
+          "expected": "2",
+          "heard": "2-కు",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.935,
+          "endSec": 3.477
+        },
+        {
+          "index": 7,
+          "expected": "కు",
+          "heard": "వస్తుంది.",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.48,
+          "endSec": 3.96
+        },
+        {
+          "index": 8,
+          "expected": "వస్తుంది.",
+          "heard": "",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.96,
+          "endSec": 4.41
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-RAIL-KN-01",
+      "caseId": "RAIL-KN-01",
+      "pack": "railways",
+      "language": "kn-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "chaitra_kn_conversation",
+      "inputText": "ನಿಮ್ಮ PNR ಸಂಖ್ಯೆ 9042817365, ರೈಲು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ 1 ಕ್ಕೆ ಬರುತ್ತದೆ.",
+      "verbatimTranscript": "ನಿಮ್ಮ ಪಿಎನ್ಆರ್ ಸಂಖ್ಯೆ ಒಂಬತ್ತು ಸೊನ್ನೆ ನಾಲ್ಕು ಎರಡು ಎಂಟು ಒಂದು ಏಳು ಮೂರು ಆರು ಐದು ರೈಲು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಒಂದಕ್ಕೆ ಬರುತ್ತದೆ",
+      "codemixTranscript": "ನಿಮ್ಮ PNR ಸಂಖ್ಯೆ 9042817365 ರೈಲು platform ಒಂದಕ್ಕೆ ಬರುತ್ತದೆ.",
+      "audioUrl": "/sample-audio/RAIL-KN-01.wav",
+      "durationSec": 9.2,
+      "ttfaMs": 1038,
+      "costCredits": 0.196,
+      "wer": 0.444,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "ನಿಮ್ಮ",
+          "startSec": 0.016,
+          "endSec": 0.485
+        },
+        {
+          "text": "ಪಿಎನ್ಆರ್",
+          "startSec": 0.59,
+          "endSec": 1.137
+        },
+        {
+          "text": "ಸಂಖ್ಯೆ",
+          "startSec": 1.137,
+          "endSec": 1.674
+        },
+        {
+          "text": "ಒಂಬತ್ತು",
+          "startSec": 1.837,
+          "endSec": 2.425
+        },
+        {
+          "text": "ಸೊನ್ನೆ",
+          "startSec": 2.425,
+          "endSec": 2.954
+        },
+        {
+          "text": "ನಾಲ್ಕು",
+          "startSec": 2.954,
+          "endSec": 3.504
+        },
+        {
+          "text": "ಎರಡು",
+          "startSec": 3.504,
+          "endSec": 3.995
+        },
+        {
+          "text": "ಎಂಟು",
+          "startSec": 4.155,
+          "endSec": 4.643
+        },
+        {
+          "text": "ಒಂದು",
+          "startSec": 4.643,
+          "endSec": 5.1
+        },
+        {
+          "text": "ಏಳು",
+          "startSec": 5.229,
+          "endSec": 5.686
+        },
+        {
+          "text": "ಮೂರು",
+          "startSec": 5.686,
+          "endSec": 6.166
+        },
+        {
+          "text": "ಆರು",
+          "startSec": 6.183,
+          "endSec": 6.539
+        },
+        {
+          "text": "ಐದು",
+          "startSec": 6.539,
+          "endSec": 6.942
+        },
+        {
+          "text": "ರೈಲು",
+          "startSec": 7.043,
+          "endSec": 7.483
+        },
+        {
+          "text": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್",
+          "startSec": 7.504,
+          "endSec": 8.039
+        },
+        {
+          "text": "ಒಂದಕ್ಕೆ",
+          "startSec": 8.039,
+          "endSec": 8.529
+        },
+        {
+          "text": "ಬರುತ್ತದೆ",
+          "startSec": 8.529,
+          "endSec": 9.149
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "ನಿಮ್ಮ",
+          "heard": "ನಿಮ್ಮ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.016,
+          "endSec": 0.485
+        },
+        {
+          "index": 1,
+          "expected": "PNR",
+          "heard": "PNR",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.59,
+          "endSec": 1.137
+        },
+        {
+          "index": 2,
+          "expected": "ಸಂಖ್ಯೆ",
+          "heard": "ಸಂಖ್ಯೆ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.137,
+          "endSec": 1.674
+        },
+        {
+          "index": 3,
+          "expected": "9042817365,",
+          "heard": "9042817365",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.837,
+          "endSec": 2.425
+        },
+        {
+          "index": 4,
+          "expected": "ರೈಲು",
+          "heard": "ರೈಲು",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.425,
+          "endSec": 2.954
+        },
+        {
+          "index": 5,
+          "expected": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್",
+          "heard": "platform",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.954,
+          "endSec": 3.504
+        },
+        {
+          "index": 6,
+          "expected": "1",
+          "heard": "ಒಂದಕ್ಕೆ",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.504,
+          "endSec": 3.995
+        },
+        {
+          "index": 7,
+          "expected": "ಕ್ಕೆ",
+          "heard": "ಬರುತ್ತದೆ.",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 4.155,
+          "endSec": 4.643
+        },
+        {
+          "index": 8,
+          "expected": "ಬರುತ್ತದೆ.",
+          "heard": "",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 4.643,
+          "endSec": 5.1
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-HLTH-ML-01",
+      "caseId": "HLTH-ML-01",
+      "pack": "health",
+      "language": "ml-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "anagha_ml_companion",
+      "inputText": "ഈ മരുന്ന് 2.5 mg വീതം ദിവസത്തിൽ രണ്ടുതവണ കഴിക്കുക.",
+      "verbatimTranscript": "ഈ മരുന്ന് രണ്ട് ദശാംശം അഞ്ച് മില്ലിഗ്രാം വീതം ദിവസത്തിൽ രണ്ട് തവണ കഴിക്കുക",
+      "codemixTranscript": "ഈ മരുന്ന് 2.5mg വീതം ദിവസത്തിൽ 2 തവണ കഴിക്കുക.",
+      "audioUrl": "/sample-audio/HLTH-ML-01.wav",
+      "durationSec": 5.84,
+      "ttfaMs": 746,
+      "costCredits": 0.175,
+      "wer": 0.5,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "ഈ",
+          "startSec": 0.014,
+          "endSec": 0.22
+        },
+        {
+          "text": "മരുന്ന്",
+          "startSec": 0.22,
+          "endSec": 0.753
+        },
+        {
+          "text": "രണ്ട്",
+          "startSec": 1.053,
+          "endSec": 1.528
+        },
+        {
+          "text": "ദശാംശം",
+          "startSec": 1.544,
+          "endSec": 2.216
+        },
+        {
+          "text": "അഞ്ച്",
+          "startSec": 2.216,
+          "endSec": 2.54
+        },
+        {
+          "text": "മില്ലിഗ്രാം",
+          "startSec": 2.54,
+          "endSec": 3.072
+        },
+        {
+          "text": "വീതം",
+          "startSec": 3.079,
+          "endSec": 3.523
+        },
+        {
+          "text": "ദിവസത്തിൽ",
+          "startSec": 3.801,
+          "endSec": 4.494
+        },
+        {
+          "text": "രണ്ട്",
+          "startSec": 4.513,
+          "endSec": 4.908
+        },
+        {
+          "text": "തവണ",
+          "startSec": 4.908,
+          "endSec": 5.241
+        },
+        {
+          "text": "കഴിക്കുക",
+          "startSec": 5.263,
+          "endSec": 5.775
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "ഈ",
+          "heard": "ഈ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.014,
+          "endSec": 0.22
+        },
+        {
+          "index": 1,
+          "expected": "മരുന്ന്",
+          "heard": "മരുന്ന്",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.22,
+          "endSec": 0.753
+        },
+        {
+          "index": 2,
+          "expected": "2.5",
+          "heard": "2.5mg",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 1.053,
+          "endSec": 1.528
+        },
+        {
+          "index": 3,
+          "expected": "mg",
+          "heard": "വീതം",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 1.544,
+          "endSec": 2.216
+        },
+        {
+          "index": 4,
+          "expected": "വീതം",
+          "heard": "ദിവസത്തിൽ",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.216,
+          "endSec": 2.54
+        },
+        {
+          "index": 5,
+          "expected": "ദിവസത്തിൽ",
+          "heard": "2",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.54,
+          "endSec": 3.072
+        },
+        {
+          "index": 6,
+          "expected": "രണ്ടുതവണ",
+          "heard": "തവണ",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.079,
+          "endSec": 3.523
+        },
+        {
+          "index": 7,
+          "expected": "കഴിക്കുക.",
+          "heard": "കഴിക്കുക.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.801,
+          "endSec": 4.494
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-HLTH-PA-01",
+      "caseId": "HLTH-PA-01",
+      "pack": "health",
+      "language": "pa-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "anand_pa_customer",
+      "inputText": "ਇਹ ਦਵਾਈ 500 mg ਦਿਨ ਵਿੱਚ ਦੋ ਵਾਰ ਖਾਓ।",
+      "verbatimTranscript": "ਇਹ ਦਵਾਈ ਪੰਜ ਸੌ ਮਿਲੀਗ੍ਰਾਮ ਦਿਨ ਵਿੱਚ ਦੋ ਵਾਰ ਖਾਓ।",
+      "codemixTranscript": "ਇਹ ਦਵਾਈ 500 mg ਦਿਨ ਵਿੱਚ 2 ਵਾਰ ਖਾਓ।",
+      "audioUrl": "/sample-audio/HLTH-PA-01.wav",
+      "durationSec": 3.2,
+      "ttfaMs": 409,
+      "costCredits": 0.1525,
+      "wer": 0.111,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "ਇਹ",
+          "startSec": 0.013,
+          "endSec": 0.26
+        },
+        {
+          "text": "ਦਵਾਈ",
+          "startSec": 0.26,
+          "endSec": 0.703
+        },
+        {
+          "text": "ਪੰਜ",
+          "startSec": 0.744,
+          "endSec": 0.964
+        },
+        {
+          "text": "ਸੌ",
+          "startSec": 0.964,
+          "endSec": 1.193
+        },
+        {
+          "text": "ਮਿਲੀਗ੍ਰਾਮ",
+          "startSec": 1.193,
+          "endSec": 1.826
+        },
+        {
+          "text": "ਦਿਨ",
+          "startSec": 1.826,
+          "endSec": 2.079
+        },
+        {
+          "text": "ਵਿੱਚ",
+          "startSec": 2.079,
+          "endSec": 2.339
+        },
+        {
+          "text": "ਦੋ",
+          "startSec": 2.37,
+          "endSec": 2.492
+        },
+        {
+          "text": "ਵਾਰ",
+          "startSec": 2.537,
+          "endSec": 2.77
+        },
+        {
+          "text": "ਖਾਓ।",
+          "startSec": 2.771,
+          "endSec": 3.116
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "ਇਹ",
+          "heard": "ਇਹ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.013,
+          "endSec": 0.26
+        },
+        {
+          "index": 1,
+          "expected": "ਦਵਾਈ",
+          "heard": "ਦਵਾਈ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.26,
+          "endSec": 0.703
+        },
+        {
+          "index": 2,
+          "expected": "500",
+          "heard": "500",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.744,
+          "endSec": 0.964
+        },
+        {
+          "index": 3,
+          "expected": "mg",
+          "heard": "mg",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.964,
+          "endSec": 1.193
+        },
+        {
+          "index": 4,
+          "expected": "ਦਿਨ",
+          "heard": "ਦਿਨ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.193,
+          "endSec": 1.826
+        },
+        {
+          "index": 5,
+          "expected": "ਵਿੱਚ",
+          "heard": "ਵਿੱਚ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.826,
+          "endSec": 2.079
+        },
+        {
+          "index": 6,
+          "expected": "ਦੋ",
+          "heard": "2",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.079,
+          "endSec": 2.339
+        },
+        {
+          "index": 7,
+          "expected": "ਵਾਰ",
+          "heard": "ਵਾਰ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.37,
+          "endSec": 2.492
+        },
+        {
+          "index": 8,
+          "expected": "ਖਾਓ।",
+          "heard": "ਖਾਓ।",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.537,
+          "endSec": 2.77
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-HLTH-OD-01",
+      "caseId": "HLTH-OD-01",
+      "pack": "health",
+      "language": "od-IN",
+      "model": "bulbul:v3",
+      "speaker": "shubh",
+      "inputText": "ଏହି ଔଷଧ 5 ml ଦିନକୁ ଦୁଇଥର ଖାଆନ୍ତୁ।",
+      "verbatimTranscript": "ଏହି ଔଷଧ ପାଞ୍ଚ ମିଲିଲିଟର ଦିନକୁ ଦୁଇଥର ଖାଆନ୍ତୁ।",
+      "codemixTranscript": "ଏହି ଔଷଧ 5ml ଦିନକୁ 2 ଥର ଖାଆନ୍ତୁ।",
+      "audioUrl": "/sample-audio/HLTH-OD-01.wav",
+      "durationSec": 2.73,
+      "ttfaMs": 648,
+      "costCredits": 0.1495,
+      "wer": 0.571,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "ଏହି",
+          "startSec": 0.142,
+          "endSec": 0.335
+        },
+        {
+          "text": "ଔଷଧ",
+          "startSec": 0.335,
+          "endSec": 0.715
+        },
+        {
+          "text": "ପାଞ୍ଚ",
+          "startSec": 0.721,
+          "endSec": 0.978
+        },
+        {
+          "text": "ମିଲିଲିଟର",
+          "startSec": 0.978,
+          "endSec": 1.43
+        },
+        {
+          "text": "ଦିନକୁ",
+          "startSec": 1.431,
+          "endSec": 1.757
+        },
+        {
+          "text": "ଦୁଇଥର",
+          "startSec": 1.757,
+          "endSec": 2.181
+        },
+        {
+          "text": "ଖାଆନ୍ତୁ।",
+          "startSec": 2.189,
+          "endSec": 2.661
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "ଏହି",
+          "heard": "ଏହି",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.142,
+          "endSec": 0.335
+        },
+        {
+          "index": 1,
+          "expected": "ଔଷଧ",
+          "heard": "ଔଷଧ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.335,
+          "endSec": 0.715
+        },
+        {
+          "index": 2,
+          "expected": "5",
+          "heard": "5ml",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 0.721,
+          "endSec": 0.978
+        },
+        {
+          "index": 3,
+          "expected": "ml",
+          "heard": "ଦିନକୁ",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 0.978,
+          "endSec": 1.43
+        },
+        {
+          "index": 4,
+          "expected": "ଦିନକୁ",
+          "heard": "2",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 1.431,
+          "endSec": 1.757
+        },
+        {
+          "index": 5,
+          "expected": "ଦୁଇଥର",
+          "heard": "ଥର",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 1.757,
+          "endSec": 2.181
+        },
+        {
+          "index": 6,
+          "expected": "ଖାଆନ୍ତୁ।",
+          "heard": "ଖାଆନ୍ତୁ।",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.189,
+          "endSec": 2.661
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-CODE-HI-01",
+      "caseId": "CODE-HI-01",
+      "pack": "code_switching",
+      "language": "hi-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "shubh_enhi_ads",
+      "inputText": "कृपया अपना OTP 482190 किसी के साथ share न करें।",
+      "verbatimTranscript": "कृपया अपना ओ टी पी चार आठ दो एक नौ शून्य किसी के साथ शेयर न करें।",
+      "codemixTranscript": "कृपया अपना OTP 482190 किसी के साथ share न करें।",
+      "audioUrl": "/sample-audio/CODE-HI-01.wav",
+      "durationSec": 4.48,
+      "ttfaMs": 562,
+      "costCredits": 0.1705,
+      "wer": 0.0,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "कृपया",
+          "startSec": 0.06,
+          "endSec": 0.336
+        },
+        {
+          "text": "अपना",
+          "startSec": 0.336,
+          "endSec": 0.535
+        },
+        {
+          "text": "ओ",
+          "startSec": 0.535,
+          "endSec": 0.611
+        },
+        {
+          "text": "टी",
+          "startSec": 0.611,
+          "endSec": 0.763
+        },
+        {
+          "text": "पी",
+          "startSec": 0.802,
+          "endSec": 0.899
+        },
+        {
+          "text": "चार",
+          "startSec": 0.899,
+          "endSec": 1.217
+        },
+        {
+          "text": "आठ",
+          "startSec": 1.217,
+          "endSec": 1.459
+        },
+        {
+          "text": "दो",
+          "startSec": 1.459,
+          "endSec": 1.783
+        },
+        {
+          "text": "एक",
+          "startSec": 1.888,
+          "endSec": 2.251
+        },
+        {
+          "text": "नौ",
+          "startSec": 2.251,
+          "endSec": 2.579
+        },
+        {
+          "text": "शून्य",
+          "startSec": 2.579,
+          "endSec": 3.055
+        },
+        {
+          "text": "किसी",
+          "startSec": 3.059,
+          "endSec": 3.296
+        },
+        {
+          "text": "के",
+          "startSec": 3.311,
+          "endSec": 3.39
+        },
+        {
+          "text": "साथ",
+          "startSec": 3.391,
+          "endSec": 3.666
+        },
+        {
+          "text": "शेयर",
+          "startSec": 3.666,
+          "endSec": 3.962
+        },
+        {
+          "text": "न",
+          "startSec": 3.962,
+          "endSec": 4.121
+        },
+        {
+          "text": "करें।",
+          "startSec": 4.133,
+          "endSec": 4.439
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "कृपया",
+          "heard": "कृपया",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.06,
+          "endSec": 0.336
+        },
+        {
+          "index": 1,
+          "expected": "अपना",
+          "heard": "अपना",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.336,
+          "endSec": 0.535
+        },
+        {
+          "index": 2,
+          "expected": "OTP",
+          "heard": "OTP",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.535,
+          "endSec": 0.611
+        },
+        {
+          "index": 3,
+          "expected": "482190",
+          "heard": "482190",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.611,
+          "endSec": 0.763
+        },
+        {
+          "index": 4,
+          "expected": "किसी",
+          "heard": "किसी",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.802,
+          "endSec": 0.899
+        },
+        {
+          "index": 5,
+          "expected": "के",
+          "heard": "के",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.899,
+          "endSec": 1.217
+        },
+        {
+          "index": 6,
+          "expected": "साथ",
+          "heard": "साथ",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.217,
+          "endSec": 1.459
+        },
+        {
+          "index": 7,
+          "expected": "share",
+          "heard": "share",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.459,
+          "endSec": 1.783
+        },
+        {
+          "index": 8,
+          "expected": "न",
+          "heard": "न",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.888,
+          "endSec": 2.251
+        },
+        {
+          "index": 9,
+          "expected": "करें।",
+          "heard": "करें।",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.251,
+          "endSec": 2.579
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-EXPR-EN-01",
+      "caseId": "EXPR-EN-01",
+      "pack": "expressive",
+      "language": "en-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "shubh_en_narration_gentle",
+      "inputText": "Please verify the ToneOps release report for Rs. 950 today.",
+      "verbatimTranscript": "Please verify the Tone Ops release report for nine hundred and fifty rupees today.",
+      "codemixTranscript": "Please verify the Tone Ops release report for nine hundred and fifty rupees today.",
+      "audioUrl": "/sample-audio/EXPR-EN-01.wav",
+      "durationSec": 5.92,
+      "ttfaMs": 715,
+      "costCredits": 0.1885,
+      "wer": 0.7,
+      "entityF1": 0.0,
+      "status": "review",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Please",
+          "startSec": 0.009,
+          "endSec": 0.467
+        },
+        {
+          "text": "verify",
+          "startSec": 0.469,
+          "endSec": 1.092
+        },
+        {
+          "text": "the",
+          "startSec": 1.092,
+          "endSec": 1.213
+        },
+        {
+          "text": "Tone",
+          "startSec": 1.213,
+          "endSec": 1.564
+        },
+        {
+          "text": "Ops",
+          "startSec": 1.564,
+          "endSec": 1.955
+        },
+        {
+          "text": "release",
+          "startSec": 1.963,
+          "endSec": 2.484
+        },
+        {
+          "text": "report",
+          "startSec": 2.485,
+          "endSec": 3.084
+        },
+        {
+          "text": "for",
+          "startSec": 3.236,
+          "endSec": 3.465
+        },
+        {
+          "text": "nine",
+          "startSec": 3.466,
+          "endSec": 3.87
+        },
+        {
+          "text": "hundred",
+          "startSec": 3.87,
+          "endSec": 4.192
+        },
+        {
+          "text": "and",
+          "startSec": 4.194,
+          "endSec": 4.347
+        },
+        {
+          "text": "fifty",
+          "startSec": 4.348,
+          "endSec": 4.691
+        },
+        {
+          "text": "rupees",
+          "startSec": 4.691,
+          "endSec": 5.223
+        },
+        {
+          "text": "today.",
+          "startSec": 5.424,
+          "endSec": 5.795
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Please",
+          "heard": "Please",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.009,
+          "endSec": 0.467
+        },
+        {
+          "index": 1,
+          "expected": "verify",
+          "heard": "verify",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.469,
+          "endSec": 1.092
+        },
+        {
+          "index": 2,
+          "expected": "the",
+          "heard": "the",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.092,
+          "endSec": 1.213
+        },
+        {
+          "index": 3,
+          "expected": "ToneOps",
+          "heard": "Tone",
+          "match": "mismatch",
+          "fieldId": "f-brand-en",
+          "startSec": 1.213,
+          "endSec": 1.564
+        },
+        {
+          "index": 4,
+          "expected": "release",
+          "heard": "Ops",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 1.564,
+          "endSec": 1.955
+        },
+        {
+          "index": 5,
+          "expected": "report",
+          "heard": "release",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 1.963,
+          "endSec": 2.484
+        },
+        {
+          "index": 6,
+          "expected": "for",
+          "heard": "report",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.485,
+          "endSec": 3.084
+        },
+        {
+          "index": 7,
+          "expected": "Rs.",
+          "heard": "for",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.236,
+          "endSec": 3.465
+        },
+        {
+          "index": 8,
+          "expected": "950",
+          "heard": "nine",
+          "match": "mismatch",
+          "fieldId": "f-amt-en",
+          "startSec": 3.466,
+          "endSec": 3.87
+        },
+        {
+          "index": 9,
+          "expected": "today.",
+          "heard": "hundred",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 3.87,
+          "endSec": 4.192
+        }
+      ],
+      "failedFields": [
+        {
+          "id": "f-brand-en",
+          "fieldName": "brand_name",
+          "fieldType": "proper_noun",
+          "expectedValue": "ToneOps",
+          "acceptedForms": [],
+          "heardValue": "Please verify the Tone Ops release report for nine hundred and fifty rupees toda",
+          "reason": "Term 'ToneOps' was not found verbatim; check for valid transliteration.",
+          "startSec": 0.009,
+          "endSec": 0.467
+        },
+        {
+          "id": "f-amt-en",
+          "fieldName": "report_amount",
+          "fieldType": "currency",
+          "expectedValue": "950",
+          "acceptedForms": [],
+          "heardValue": "Please verify the Tone Ops release report for nine hundred and fifty rupees toda",
+          "reason": "Currency value 950 was not recovered as digits; needs review.",
+          "startSec": 0.009,
+          "endSec": 0.467
+        }
+      ],
+      "fixAttempt": null
+    }
+  ]
+}
