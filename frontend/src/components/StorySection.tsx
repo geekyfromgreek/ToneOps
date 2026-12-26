@@ -517,7 +517,7 @@ export function StorySection() {
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-b from-[#6958cc]/20 via-transparent to-[#1b1a21]"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#1b1a21]"
               />
               <Link
                 href="/runs/run-sample-001"
