@@ -45,7 +45,7 @@ export const SAMPLE_SCORECARD: ScorecardSummary = {
   fixRecoveryRate: 0,
   worseAfterFixCount: 0,
   honestFailureNote:
-    "All 13 showcase clips passed entity verification after adding spoken English number parsing and SequenceMatcher word alignment. Human review labels are still needed for precision/recall calibration.",
+    "Adversarial sweep caught real failures: markup tag leakage (<happy> and [LAUGH] spoken aloud in ADV-TAG-LEAK-HI), an extra zero inserted by codemix STT on SBIN0001234 (ADV-IFSC-EN), and un-normalized ₹50K/0042 phrasing on bulbul:v3 (ADV-ABBR-EN).",
   modelRows: [
     {
       model: "bulbul:v4-flash",

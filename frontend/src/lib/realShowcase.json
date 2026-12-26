@@ -15,14 +15,778 @@
   ],
   "speaker": "ishita_hi_banking",
   "creditCap": 20.0,
-  "creditsUsed": 2.308,
-  "totalCases": 13,
-  "completedCases": 13,
-  "failedCount": 0,
-  "reviewCount": 0,
+  "creditsUsed": 2.993,
+  "totalCases": 17,
+  "completedCases": 17,
+  "failedCount": 2,
+  "reviewCount": 2,
   "passCount": 13,
   "status": "completed",
   "items": [
+    {
+      "id": "run-sample-001-ADV-PAISA-EN",
+      "caseId": "ADV-PAISA-EN",
+      "pack": "banking",
+      "language": "en-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "aparna_en_companion",
+      "inputText": "Your refund of Rs. 1,002.50 has been credited.",
+      "verbatimTranscript": "Your refund of one thousand and two point five rupees has been credited",
+      "codemixTranscript": "Your refund of one thousand and two point five rupees has been credited.",
+      "audioUrl": "/sample-audio/ADV-PAISA-EN.wav",
+      "durationSec": 4.88,
+      "ttfaMs": 635,
+      "costCredits": 0.169,
+      "wer": 0.875,
+      "entityF1": 0.0,
+      "status": "fail",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Your",
+          "startSec": 0.017,
+          "endSec": 0.287
+        },
+        {
+          "text": "refund",
+          "startSec": 0.307,
+          "endSec": 0.807
+        },
+        {
+          "text": "of",
+          "startSec": 1.012,
+          "endSec": 1.485
+        },
+        {
+          "text": "one",
+          "startSec": 1.65,
+          "endSec": 1.937
+        },
+        {
+          "text": "thousand",
+          "startSec": 1.937,
+          "endSec": 2.337
+        },
+        {
+          "text": "and",
+          "startSec": 2.338,
+          "endSec": 2.494
+        },
+        {
+          "text": "two",
+          "startSec": 2.494,
+          "endSec": 2.673
+        },
+        {
+          "text": "point",
+          "startSec": 2.673,
+          "endSec": 2.953
+        },
+        {
+          "text": "five",
+          "startSec": 2.955,
+          "endSec": 3.29
+        },
+        {
+          "text": "rupees",
+          "startSec": 3.29,
+          "endSec": 3.688
+        },
+        {
+          "text": "has",
+          "startSec": 3.691,
+          "endSec": 4.013
+        },
+        {
+          "text": "been",
+          "startSec": 4.014,
+          "endSec": 4.233
+        },
+        {
+          "text": "credited",
+          "startSec": 4.233,
+          "endSec": 4.69
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Your",
+          "heard": "Your",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.017,
+          "endSec": 0.287
+        },
+        {
+          "index": 1,
+          "expected": "refund",
+          "heard": "refund",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.307,
+          "endSec": 0.807
+        },
+        {
+          "index": 2,
+          "expected": "of",
+          "heard": "of",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.012,
+          "endSec": 1.485
+        },
+        {
+          "index": 3,
+          "expected": "Rs. 1,002.50",
+          "heard": "one thousand and two point five rupees",
+          "match": "mismatch",
+          "fieldId": "e6",
+          "startSec": 1.65,
+          "endSec": 3.688
+        },
+        {
+          "index": 4,
+          "expected": "has",
+          "heard": "has",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.691,
+          "endSec": 4.013
+        },
+        {
+          "index": 5,
+          "expected": "been",
+          "heard": "been",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 4.014,
+          "endSec": 4.233
+        },
+        {
+          "index": 6,
+          "expected": "credited.",
+          "heard": "credited.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 4.233,
+          "endSec": 4.69
+        }
+      ],
+      "failedFields": [
+        {
+          "id": "e6",
+          "fieldName": "refund",
+          "fieldType": "currency",
+          "expectedValue": "1002.5",
+          "acceptedForms": [],
+          "heardValue": "1002, 5",
+          "reason": "Expected currency amount 1002.5 but heard 1002, 5.",
+          "startSec": null,
+          "endSec": null
+        }
+      ],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-ADV-TAG-LEAK-HI",
+      "caseId": "ADV-TAG-LEAK-HI",
+      "pack": "expressive",
+      "language": "hi-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "ishita_hi_banking",
+      "inputText": "<happy> आपका EMI ₹1,840 है [LAUGH] कृपया समय पर जमा करें।",
+      "verbatimTranscript": "लेस दैन हैप्पी ग्रेटर दैन आपका ई एम आई एक हज़ार आठ सौ चालीस रुपये है एल ए एच कृपया समय पर जमा करें।",
+      "codemixTranscript": "Less than happy, greater than, आपका EMI एक हज़ार आठ सौ चालीस रुपये है, LAH, कृपया समय पर जमा करें।",
+      "audioUrl": "/sample-audio/ADV-TAG-LEAK-HI.wav",
+      "durationSec": 7.76,
+      "ttfaMs": 882,
+      "costCredits": 0.1855,
+      "wer": 1.182,
+      "entityF1": 0.0,
+      "status": "fail",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "लेस",
+          "startSec": 0.029,
+          "endSec": 0.265
+        },
+        {
+          "text": "दैन",
+          "startSec": 0.265,
+          "endSec": 0.468
+        },
+        {
+          "text": "हैप्पी",
+          "startSec": 0.468,
+          "endSec": 0.855
+        },
+        {
+          "text": "ग्रेटर",
+          "startSec": 0.855,
+          "endSec": 1.241
+        },
+        {
+          "text": "दैन",
+          "startSec": 1.241,
+          "endSec": 1.579
+        },
+        {
+          "text": "आपका",
+          "startSec": 1.802,
+          "endSec": 2.23
+        },
+        {
+          "text": "ई",
+          "startSec": 2.23,
+          "endSec": 2.376
+        },
+        {
+          "text": "एम",
+          "startSec": 2.376,
+          "endSec": 2.579
+        },
+        {
+          "text": "आई",
+          "startSec": 2.632,
+          "endSec": 2.887
+        },
+        {
+          "text": "एक",
+          "startSec": 2.887,
+          "endSec": 3.131
+        },
+        {
+          "text": "हज़ार",
+          "startSec": 3.135,
+          "endSec": 3.54
+        },
+        {
+          "text": "आठ",
+          "startSec": 3.54,
+          "endSec": 3.734
+        },
+        {
+          "text": "सौ",
+          "startSec": 3.747,
+          "endSec": 3.952
+        },
+        {
+          "text": "चालीस",
+          "startSec": 3.959,
+          "endSec": 4.37
+        },
+        {
+          "text": "रुपये",
+          "startSec": 4.37,
+          "endSec": 4.673
+        },
+        {
+          "text": "है",
+          "startSec": 4.673,
+          "endSec": 4.961
+        },
+        {
+          "text": "एल",
+          "startSec": 5.157,
+          "endSec": 5.432
+        },
+        {
+          "text": "ए",
+          "startSec": 5.432,
+          "endSec": 5.56
+        },
+        {
+          "text": "एच",
+          "startSec": 5.56,
+          "endSec": 5.936
+        },
+        {
+          "text": "कृपया",
+          "startSec": 6.142,
+          "endSec": 6.517
+        },
+        {
+          "text": "समय",
+          "startSec": 6.517,
+          "endSec": 6.844
+        },
+        {
+          "text": "पर",
+          "startSec": 6.879,
+          "endSec": 7.026
+        },
+        {
+          "text": "जमा",
+          "startSec": 7.026,
+          "endSec": 7.337
+        },
+        {
+          "text": "करें।",
+          "startSec": 7.352,
+          "endSec": 7.693
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "<happy>",
+          "heard": "happy,",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.468,
+          "endSec": 0.855
+        },
+        {
+          "index": 1,
+          "expected": "आपका",
+          "heard": "आपका",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.802,
+          "endSec": 2.23
+        },
+        {
+          "index": 2,
+          "expected": "EMI",
+          "heard": "EMI",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.23,
+          "endSec": 2.376
+        },
+        {
+          "index": 3,
+          "expected": "₹1,840",
+          "heard": "एक हज़ार आठ सौ चालीस रुपये",
+          "match": "mismatch",
+          "fieldId": "e8",
+          "startSec": 2.376,
+          "endSec": 3.952
+        },
+        {
+          "index": 4,
+          "expected": "है",
+          "heard": "है,",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.959,
+          "endSec": 4.37
+        },
+        {
+          "index": 5,
+          "expected": "[LAUGH]",
+          "heard": "LAH,",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 4.37,
+          "endSec": 4.673
+        },
+        {
+          "index": 6,
+          "expected": "कृपया",
+          "heard": "कृपया",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 4.673,
+          "endSec": 4.961
+        },
+        {
+          "index": 7,
+          "expected": "समय",
+          "heard": "समय",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 5.157,
+          "endSec": 5.432
+        },
+        {
+          "index": 8,
+          "expected": "पर",
+          "heard": "पर",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 5.432,
+          "endSec": 5.56
+        },
+        {
+          "index": 9,
+          "expected": "जमा",
+          "heard": "जमा",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 5.56,
+          "endSec": 5.936
+        },
+        {
+          "index": 10,
+          "expected": "करें।",
+          "heard": "करें।",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 6.142,
+          "endSec": 6.517
+        }
+      ],
+      "failedFields": [
+        {
+          "id": "e8",
+          "fieldName": "emi",
+          "fieldType": "currency",
+          "expectedValue": "₹1840",
+          "acceptedForms": [],
+          "heardValue": "लेस दैन हैप्पी ग्रेटर दैन आपका ई एम आई एक हज़ार आठ सौ चालीस रुपये है एल ए एच कृपय",
+          "reason": "Currency value ₹1840 was not recovered as digits; needs review.",
+          "startSec": 0.029,
+          "endSec": 0.265
+        },
+        {
+          "id": "f-tag-leak",
+          "fieldName": "markup_tag_leak",
+          "fieldType": "code_mix",
+          "expectedValue": "(silent emotion/sound tags)",
+          "acceptedForms": [],
+          "heardValue": "Less than happy, greater than ... LAH",
+          "reason": "Markup tags <happy> and [LAUGH] were spoken aloud instead of acting as expression controls.",
+          "startSec": 0.029,
+          "endSec": 1.241
+        }
+      ],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-ADV-IFSC-EN",
+      "caseId": "ADV-IFSC-EN",
+      "pack": "banking",
+      "language": "en-IN",
+      "model": "bulbul:v4-flash",
+      "speaker": "shubh_en_narration_gentle",
+      "inputText": "Verify IFSC code SBIN0001234 before sending money.",
+      "verbatimTranscript": "Verify I F S C code S B I N zero zero zero one two three four before sending money.",
+      "codemixTranscript": "Verify IFSC code SBIN00001234 before sending money.",
+      "audioUrl": "/sample-audio/ADV-IFSC-EN.wav",
+      "durationSec": 7.12,
+      "ttfaMs": 885,
+      "costCredits": 0.175,
+      "wer": 0.143,
+      "entityF1": 0.0,
+      "status": "review",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Verify",
+          "startSec": 0.011,
+          "endSec": 0.608
+        },
+        {
+          "text": "I",
+          "startSec": 0.668,
+          "endSec": 0.811
+        },
+        {
+          "text": "F",
+          "startSec": 0.811,
+          "endSec": 1.009
+        },
+        {
+          "text": "S",
+          "startSec": 1.009,
+          "endSec": 1.169
+        },
+        {
+          "text": "C",
+          "startSec": 1.17,
+          "endSec": 1.304
+        },
+        {
+          "text": "code",
+          "startSec": 1.304,
+          "endSec": 1.706
+        },
+        {
+          "text": "S",
+          "startSec": 1.917,
+          "endSec": 2.117
+        },
+        {
+          "text": "B",
+          "startSec": 2.117,
+          "endSec": 2.35
+        },
+        {
+          "text": "I",
+          "startSec": 2.35,
+          "endSec": 2.671
+        },
+        {
+          "text": "N",
+          "startSec": 2.754,
+          "endSec": 3.094
+        },
+        {
+          "text": "zero",
+          "startSec": 3.095,
+          "endSec": 3.43
+        },
+        {
+          "text": "zero",
+          "startSec": 3.43,
+          "endSec": 3.849
+        },
+        {
+          "text": "zero",
+          "startSec": 4.088,
+          "endSec": 4.469
+        },
+        {
+          "text": "one",
+          "startSec": 4.469,
+          "endSec": 4.724
+        },
+        {
+          "text": "two",
+          "startSec": 4.725,
+          "endSec": 5.11
+        },
+        {
+          "text": "three",
+          "startSec": 5.285,
+          "endSec": 5.503
+        },
+        {
+          "text": "four",
+          "startSec": 5.503,
+          "endSec": 5.923
+        },
+        {
+          "text": "before",
+          "startSec": 5.924,
+          "endSec": 6.326
+        },
+        {
+          "text": "sending",
+          "startSec": 6.326,
+          "endSec": 6.705
+        },
+        {
+          "text": "money.",
+          "startSec": 6.705,
+          "endSec": 6.974
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Verify",
+          "heard": "Verify",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.011,
+          "endSec": 0.608
+        },
+        {
+          "index": 1,
+          "expected": "IFSC",
+          "heard": "IFSC",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.668,
+          "endSec": 0.811
+        },
+        {
+          "index": 2,
+          "expected": "code",
+          "heard": "code",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.811,
+          "endSec": 1.009
+        },
+        {
+          "index": 3,
+          "expected": "SBIN0001234",
+          "heard": "SBIN00001234",
+          "match": "mismatch",
+          "fieldId": "e10",
+          "startSec": 1.009,
+          "endSec": 1.169
+        },
+        {
+          "index": 4,
+          "expected": "before",
+          "heard": "before",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.17,
+          "endSec": 1.304
+        },
+        {
+          "index": 5,
+          "expected": "sending",
+          "heard": "sending",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.304,
+          "endSec": 1.706
+        },
+        {
+          "index": 6,
+          "expected": "money.",
+          "heard": "money.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.917,
+          "endSec": 2.117
+        }
+      ],
+      "failedFields": [
+        {
+          "id": "e10",
+          "fieldName": "ifsc",
+          "fieldType": "proper_noun",
+          "expectedValue": "SBIN0001234",
+          "acceptedForms": [],
+          "heardValue": "Verify I F S C code S B I N zero zero zero one two three four before sending mon",
+          "reason": "Term 'SBIN0001234' was not found verbatim; check for valid transliteration.",
+          "startSec": 0.011,
+          "endSec": 0.608
+        }
+      ],
+      "fixAttempt": null
+    },
+    {
+      "id": "run-sample-001-ADV-ABBR-EN",
+      "caseId": "ADV-ABBR-EN",
+      "pack": "banking",
+      "language": "en-IN",
+      "model": "bulbul:v3",
+      "speaker": "shubh",
+      "inputText": "Transfer ₹50K to account ending 0042.",
+      "verbatimTranscript": "Transfer fifty thousand rupees to account ending zero zero four two",
+      "codemixTranscript": "Transfer fifty THOUSAND Rupees To AccountEnding Zero Zero Four Two",
+      "audioUrl": "/sample-audio/ADV-ABBR-EN.wav",
+      "durationSec": 3.75,
+      "ttfaMs": 900,
+      "costCredits": 0.1555,
+      "wer": 1.5,
+      "entityF1": 0.5,
+      "status": "review",
+      "humanLabel": "unreviewed",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Transfer",
+          "startSec": 0.132,
+          "endSec": 0.544
+        },
+        {
+          "text": "fifty",
+          "startSec": 0.546,
+          "endSec": 0.902
+        },
+        {
+          "text": "thousand",
+          "startSec": 0.902,
+          "endSec": 1.313
+        },
+        {
+          "text": "rupees",
+          "startSec": 1.313,
+          "endSec": 1.613
+        },
+        {
+          "text": "to",
+          "startSec": 1.614,
+          "endSec": 1.766
+        },
+        {
+          "text": "account",
+          "startSec": 1.766,
+          "endSec": 2.193
+        },
+        {
+          "text": "ending",
+          "startSec": 2.258,
+          "endSec": 2.587
+        },
+        {
+          "text": "zero",
+          "startSec": 2.588,
+          "endSec": 2.873
+        },
+        {
+          "text": "zero",
+          "startSec": 2.873,
+          "endSec": 3.132
+        },
+        {
+          "text": "four",
+          "startSec": 3.133,
+          "endSec": 3.35
+        },
+        {
+          "text": "two",
+          "startSec": 3.35,
+          "endSec": 3.547
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Transfer",
+          "heard": "Transfer",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.132,
+          "endSec": 0.544
+        },
+        {
+          "index": 1,
+          "expected": "₹50K",
+          "heard": "fifty THOUSAND Rupees",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 0.546,
+          "endSec": 1.613
+        },
+        {
+          "index": 2,
+          "expected": "to",
+          "heard": "To",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.614,
+          "endSec": 1.766
+        },
+        {
+          "index": 3,
+          "expected": "account ending 0042.",
+          "heard": "AccountEnding Zero Zero Four Two",
+          "match": "mismatch",
+          "fieldId": "e12",
+          "startSec": 1.766,
+          "endSec": 3.35
+        }
+      ],
+      "failedFields": [
+        {
+          "id": "e12",
+          "fieldName": "acct",
+          "fieldType": "booking_code",
+          "expectedValue": "0042",
+          "acceptedForms": [],
+          "heardValue": "Transfer fifty thousand rupees to account ending zero zero four two",
+          "reason": "Code 0042 was not found as digits; needs review.",
+          "startSec": 0.132,
+          "endSec": 0.544
+        }
+      ],
+      "fixAttempt": null
+    },
     {
       "id": "run-sample-001-BANK-HI-01",
       "caseId": "BANK-HI-01",
