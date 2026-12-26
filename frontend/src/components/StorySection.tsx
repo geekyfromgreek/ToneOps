@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { ToneOpsMascot } from "@/components/ToneOpsMascot";
 import { ScrollProductStage } from "@/components/VisualClips";
 
 const SERVICE_ROWS = [
@@ -443,47 +444,29 @@ export function StorySection() {
           </div>
 
           {/* 2-line Display H1 */}
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-[82px] font-semibold text-[#3d4048] dark:text-white leading-[1.02] tracking-[-0.04em]">
-            Catch &amp; Fix Spoken Errors
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-[78px] font-semibold text-[#3d4048] dark:text-white leading-[1.03] tracking-[-0.04em]">
+            Catch Errors Before Release.
             <br />
-            Before Release.
+            Fix &amp; Ship Your Agents.
           </h1>
 
           {/* Subtitle */}
           <p className="mx-auto max-w-[680px] text-sm sm:text-[17px] font-medium text-[#57576b] dark:text-white/75 leading-[1.5]">
-            Evaluation harness and release guardrail for Indian multilingual voice agents. Detect
-            currency, code, and dosage failures, then close the loop with a verified fix.
+            Evaluation harness and release guardrail for Indian multilingual voice agents. Audit
+            currency, codes, and doses, repair spoken mistakes, and ship with confidence.
           </p>
 
-          {/* Center glowing CTA pill with cute 3D peeking mascot */}
-          <div className="pt-4 sm:pt-6 relative flex justify-center">
-            <motion.div
-              className="relative inline-flex flex-col items-center group"
-              initial="rest"
-              whileHover="hover"
-              whileFocus="hover"
-            >
-              <motion.img
-                src="/images/toneops-mascot-crop.jpg"
-                alt="Friendly 3D voice agent mascot waving and inviting you to test your agent"
-                variants={{
-                  rest: { y: 4, rotate: -2 },
-                  hover: { y: -8, rotate: 4, scale: 1.06 },
-                }}
-                animate={{ y: [4, -4, 4], rotate: [-2.5, 2.5, -2.5] }}
-                transition={{
-                  y: { duration: 2.8, repeat: Infinity, ease: "easeInOut" },
-                  rotate: { duration: 2.8, repeat: Infinity, ease: "easeInOut" },
-                }}
-                className="pointer-events-none select-none w-36 sm:w-44 h-auto -mb-3 relative z-0 mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
-              />
+          {/* Center glowing CTA pill with compact interactive 3D mascot */}
+          <div className="pt-2 relative flex justify-center">
+            <div className="relative inline-flex flex-col items-center">
+              <ToneOpsMascot />
               <Link
                 href="/#run-launcher"
                 className="pixgro-cta cta-glow-pulse relative z-10 inline-flex items-center justify-center px-9 py-4 text-sm sm:text-base font-semibold rounded-full text-white"
               >
                 Test Your Agent
               </Link>
-            </motion.div>
+            </div>
           </div>
         </div>
 
