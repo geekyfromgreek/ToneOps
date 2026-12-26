@@ -318,6 +318,63 @@ def align_words(
     return aligned
 
 
+def extract_entities_from_text(text: str) -> tuple[CriticalEntity, ...]:
+    """Auto-detect currency amounts, clinical dosages, and digit codes in free text."""
+    normalized = normalize_digits(text)
+    entities: list[CriticalEntity] = []
+    seen_values: set[str] = set()
+
+    for idx, match in enumerate(_CURRENCY_RE.finditer(normalized), start=1):
+        raw_num = (match.group(1) or match.group(2) or "").replace(",", "")
+        if not raw_num or raw_num in seen_values:
+            continue
+        seen_values.add(raw_num)
+        entities.append(
+            CriticalEntity(
+                id=f"auto-cur-{idx}",
+                field_name=f"amount_{idx}",
+                field_type="currency",
+                expected_value=f"₹{raw_num}",
+                accepted_forms=(raw_num, f"Rs {raw_num}", f"₹{raw_num}"),
+            )
+        )
+
+    for idx, match in enumerate(_DOSAGE_RE.finditer(normalized), start=1):
+        num = match.group(1)
+        unit = match.group(2).lower()
+        val = f"{num} {unit}"
+        if val in seen_values:
+            continue
+        seen_values.add(val)
+        seen_values.add(num)
+        entities.append(
+            CriticalEntity(
+                id=f"auto-dose-{idx}",
+                field_name=f"dosage_{idx}",
+                field_type="dosage",
+                expected_value=val,
+                accepted_forms=(val, f"{num}{unit}"),
+            )
+        )
+
+    for idx, match in enumerate(_SEQUENCE_RE.finditer(normalized), start=1):
+        code = match.group(1)
+        if code in seen_values or len(code) < 6:
+            continue
+        seen_values.add(code)
+        entities.append(
+            CriticalEntity(
+                id=f"auto-code-{idx}",
+                field_name=f"code_{idx}",
+                field_type="booking_code",
+                expected_value=code,
+                accepted_forms=(code, " ".join(code)),
+            )
+        )
+
+    return tuple(entities)
+
+
 def evaluate_case_deterministic(
     *,
     expected_text: str,

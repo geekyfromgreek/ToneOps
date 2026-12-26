@@ -95,12 +95,21 @@ export interface BenchmarkRun {
   items: CaseEvaluation[];
 }
 
+export interface CustomCaseInput {
+  text: string;
+  language: string;
+  pack: string;
+}
+
 export interface CreateRunPayload {
   title: string;
   packs: string[];
   models: ModelId[];
   speaker: string;
   creditCap: number;
+  languages?: string[];
+  maxCases?: number;
+  customCases?: CustomCaseInput[];
 }
 
 export interface ModelScoreRow {

@@ -11,8 +11,9 @@ from uuid import uuid4
 import httpx
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 
+from toneops.checkers import extract_entities_from_text
 from toneops.config import Settings, get_settings
 from toneops.credit_breaker import CreditBreaker, CreditCapExceededError, estimate_tts_credits
 from toneops.ecosystem import (
@@ -46,6 +47,7 @@ from toneops.schemas import (
     TranslateRequest,
     TranslateResponse,
 )
+from toneops.store import ToneOpsStore
 
 _SPEC_BY_CASE_ID: dict[str, EvalCaseSpec] = {spec.case_id: spec for spec in DEFAULT_PACK_CASES}
 
@@ -61,9 +63,10 @@ def create_app(
         session_cap=cfg.effective_session_credit_cap(),
         total_budget=cfg.total_credit_budget,
     )
-    runs_store: dict[str, BenchmarkRun] = {}
-    run_meta: dict[str, dict[str, object]] = {}
     resolved_audio_root = (audio_root or AUDIO_ROOT).resolve()
+    db_path = resolved_audio_root.parent / "toneops.db"
+    persistence = ToneOpsStore(db_path)
+    runs_store, run_meta = persistence.load_all()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -284,13 +287,18 @@ def create_app(
     async def list_packs() -> dict[str, object]:
         return list_packs_summary()
 
-    @app.get("/v1/audio/{run_id}/{filename}", tags=["audio"])
-    async def get_audio(run_id: str, filename: str, request: Request) -> FileResponse:
+    @app.get("/v1/audio/{run_id}/{filename}", tags=["audio"], response_model=None)
+    async def get_audio(run_id: str, filename: str, request: Request) -> Response:
         root: Path = request.app.state.audio_root
         target = (root / run_id / filename).resolve()
-        if not target.is_relative_to(root) or not target.is_file():
+        if not target.is_relative_to(root):
             raise HTTPException(status_code=404, detail="Audio file not found.")
-        return FileResponse(target, media_type="audio/wav", filename=target.name)
+        if target.is_file():
+            return FileResponse(target, media_type="audio/wav", filename=target.name)
+        blob = persistence.get_audio(run_id, filename)
+        if blob is not None:
+            return Response(content=blob, media_type="audio/wav")
+        raise HTTPException(status_code=404, detail="Audio file not found.")
 
     @app.get("/v1/runs", response_model=list[BenchmarkRun], tags=["runs"])
     async def list_runs(store: StoreDep) -> list[BenchmarkRun]:
@@ -322,19 +330,40 @@ def create_app(
                 cap=cb.session_cap,
             )
 
-        selected = select_cases(
-            packs=list(payload.packs),
-            languages=list(payload.languages),
-            max_cases=payload.max_cases,
-        )
+        if not payload.packs and not payload.custom_cases:
+            raise HTTPException(
+                status_code=422,
+                detail="Provide at least one test pack or one custom sentence.",
+            )
+
+        selected: list[EvalCaseSpec] = []
+        for idx, custom in enumerate(payload.custom_cases, start=1):
+            selected.append(
+                EvalCaseSpec(
+                    case_id=f"CUSTOM-{idx}",
+                    pack=custom.pack,
+                    language=custom.language,
+                    text=custom.text,
+                    entities=extract_entities_from_text(custom.text),
+                )
+            )
+        if payload.packs:
+            selected.extend(
+                select_cases(
+                    packs=list(payload.packs),
+                    languages=list(payload.languages),
+                    max_cases=payload.max_cases,
+                )
+            )
 
         run_id = f"run-{uuid4().hex[:8]}"
         cb.register_run(run_id, payload.credit_cap)
 
+        pack_names = list(dict.fromkeys([*payload.packs, *(c.pack for c in payload.custom_cases)]))
         run = BenchmarkRun(
             id=run_id,
             title=payload.title,
-            packs=list(payload.packs),
+            packs=pack_names,
             models=list(payload.models),
             speaker=payload.speaker,
             credit_cap=payload.credit_cap,
@@ -346,6 +375,7 @@ def create_app(
         )
         store[run_id] = run
         request.app.state.run_meta[run_id] = {"specs": selected}
+        persistence.save_run(run, selected)
         return run
 
     @app.post("/v1/runs/{run_id}/execute", response_model=BenchmarkRun, tags=["runs"])
@@ -392,6 +422,12 @@ def create_app(
                 run.pass_count += 1
 
         run.status = "stopped_cap" if stopped_for_cap else "completed"
+        for item in run.items:
+            wav_name = item.audio_url.rsplit("/", 1)[-1]
+            wav_file = root / run_id / wav_name
+            if wav_file.is_file():
+                persistence.save_audio(run_id, wav_name, wav_file.read_bytes())
+        persistence.save_run(run, specs)
         return run
 
     @app.get("/v1/runs/{run_id}", response_model=BenchmarkRun, tags=["runs"])
@@ -418,6 +454,7 @@ def create_app(
         for item in run.items:
             if item.id == case_id or item.case_id == case_id:
                 item.human_label = payload.label
+                persistence.save_run(run)
                 return item
         raise HTTPException(
             status_code=404,
@@ -448,7 +485,10 @@ def create_app(
                 status_code=404,
                 detail=f"Case '{case_id}' not found in run '{run_id}'.",
             )
-        spec = _SPEC_BY_CASE_ID.get(target.case_id)
+        meta_specs: list[EvalCaseSpec] = request.app.state.run_meta.get(run_id, {}).get("specs", [])
+        spec = next((s for s in meta_specs if s.case_id == target.case_id), None)
+        if spec is None:
+            spec = _SPEC_BY_CASE_ID.get(target.case_id)
         if spec is None:
             raise HTTPException(
                 status_code=404,
@@ -465,6 +505,11 @@ def create_app(
             audio_root=root,
         )
         target.fix_attempt = fix
+        after_name = fix.after_audio_url.rsplit("/", 1)[-1]
+        after_file = root / run_id / after_name
+        if after_file.is_file():
+            persistence.save_audio(run_id, after_name, after_file.read_bytes())
+        persistence.save_run(run)
         return target
 
     @app.get("/v1/runs/{run_id}/export", tags=["runs"])

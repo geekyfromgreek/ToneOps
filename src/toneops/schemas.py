@@ -137,14 +137,21 @@ class BenchmarkRun(CamelModel):
     items: list[CaseEvaluation] = Field(default_factory=list)
 
 
+class CustomCaseInput(CamelModel):
+    text: str = Field(min_length=1, max_length=500)
+    language: LanguageCode = "hi-IN"
+    pack: PackName = "banking"
+
+
 class CreateRunRequest(CamelModel):
     title: str = Field(min_length=2, max_length=120)
-    packs: list[PackName] = Field(min_length=1)
+    packs: list[PackName] = Field(default_factory=list)
     models: list[ModelId] = Field(min_length=1)
     speaker: str = Field(min_length=1, max_length=80)
     credit_cap: float = Field(gt=0.0, le=1000.0)
     languages: list[LanguageCode] = Field(default_factory=lambda: ["hi-IN", "mr-IN"])
     max_cases: int = Field(default=3, ge=1, le=50)
+    custom_cases: list[CustomCaseInput] = Field(default_factory=list)
 
 
 class HumanReviewRequest(CamelModel):

@@ -27,6 +27,8 @@ export default function RunsPage() {
   const [dataMode, setDataMode] = useState<"live" | "sample">("sample");
   const [runActionNote, setRunActionNote] = useState<string | null>(null);
   const [runActionError, setRunActionError] = useState<string | null>(null);
+  const [lastCompletedRunId, setLastCompletedRunId] = useState<string | null>(null);
+  const [showSampleFallback, setShowSampleFallback] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -82,6 +84,7 @@ export default function RunsPage() {
       );
       const executed = await executeRun(created.data.id);
       setRuns((prev) => prev.map((r) => (r.id === executed.data.id ? executed.data : r)));
+      setLastCompletedRunId(executed.data.id);
       const updatedHealth = await checkBackendHealth();
       if (updatedHealth) setHealth(updatedHealth);
       setRunActionNote(
@@ -113,8 +116,9 @@ export default function RunsPage() {
   };
 
   const effectiveState = loading ? "loading" : viewState;
-  const showingFallbackPreview = dataMode === "live" && runs.length === 0;
-  const displaySource = showingFallbackPreview ? samplePreviewRuns : runs;
+  const liveHasZeroRuns = dataMode === "live" && runs.length === 0;
+  const displaySource =
+    liveHasZeroRuns && showSampleFallback ? samplePreviewRuns : runs;
   const visibleRuns = effectiveState === "partial" ? displaySource.slice(0, 1) : displaySource;
 
   return (
@@ -178,11 +182,25 @@ export default function RunsPage() {
           </div>
         </div>
 
-        <RunForm onSubmit={handleCreateRun} disabled={effectiveState === "loading"} />
+        <RunForm
+          onSubmit={handleCreateRun}
+          disabled={effectiveState === "loading"}
+          dataMode={dataMode}
+          hackathonDay={health?.hackathonDay ?? 2}
+          maxCreditCap={health?.sessionCreditCap ?? 160}
+        />
 
         {runActionNote ? (
-          <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-4 py-2.5 text-xs text-[var(--text)]">
-            {runActionNote}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-4 py-2.5 text-xs text-[var(--text)]">
+            <span>{runActionNote}</span>
+            {lastCompletedRunId ? (
+              <Link
+                href={`/runs/${lastCompletedRunId}`}
+                className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-white font-medium hover:opacity-90"
+              >
+                Listen & inspect
+              </Link>
+            ) : null}
           </div>
         ) : null}
         {runActionError ? (
@@ -190,9 +208,18 @@ export default function RunsPage() {
             {runActionError}
           </div>
         ) : null}
-        {showingFallbackPreview && !loading ? (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
-            Connected to live API. No live runs yet on this instance, so sample preview runs are shown below. Submit the form above to execute a real Sarvam run.
+        {liveHasZeroRuns && !loading ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
+            <span>
+              Connected to live Sarvam API. Submit a custom sentence above to synthesize real audio.
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowSampleFallback((v) => !v)}
+              className="text-[var(--accent)] font-medium hover:underline"
+            >
+              {showSampleFallback ? "Hide sample walkthrough" : "View sample walkthrough"}
+            </button>
           </div>
         ) : null}
 

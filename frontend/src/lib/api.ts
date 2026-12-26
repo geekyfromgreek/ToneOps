@@ -44,6 +44,15 @@ export interface TranslateResult {
 
 const API_BASE = "/api/v1";
 
+/** Map backend-canonical /v1/audio/... URLs through the Next.js /api proxy rewrite. */
+export function resolveAudioUrl(rawUrl: string): string {
+  if (!rawUrl) return rawUrl;
+  if (rawUrl.startsWith("/v1/audio/")) {
+    return `/api${rawUrl}`;
+  }
+  return rawUrl;
+}
+
 export async function checkBackendHealth(): Promise<BackendHealth | null> {
   try {
     const response = await fetch("/api/health", { cache: "no-store" });

@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import WaveSurfer from "wavesurfer.js";
 import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
+import { resolveAudioUrl } from "@/lib/api";
 import type { AlignedWord, WordTimestamp } from "@/lib/types";
 
 interface WaveformInspectorProps {
@@ -47,6 +48,8 @@ export function WaveformInspector({
   const [durationSec, setDurationSec] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
 
+  const resolvedAudioUrl = resolveAudioUrl(audioUrl);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -67,7 +70,7 @@ export function WaveformInspector({
 
     const ws = WaveSurfer.create({
       container,
-      url: audioUrl,
+      url: resolvedAudioUrl,
       backend: "WebAudio",
       height: 76,
       waveColor,
@@ -108,7 +111,7 @@ export function WaveformInspector({
       wsRef.current = null;
       regionsRef.current = null;
     };
-  }, [audioUrl]);
+  }, [resolvedAudioUrl]);
 
   useEffect(() => {
     if (!wsRef.current || !isReady) return;
@@ -196,9 +199,13 @@ export function WaveformInspector({
             <div className="text-sm font-medium text-[var(--text)]">{label}</div>
             {isPlaceholderSample ? (
               <div className="text-xs text-[var(--text-muted)]">
-                Sample tone clip (connect backend for live Sarvam audio)
+                Sample tone preview (run a live test for real Sarvam voice)
               </div>
-            ) : null}
+            ) : (
+              <div className="text-xs text-[var(--pass)]">
+                Live Sarvam audio (Bulbul TTS)
+              </div>
+            )}
           </div>
         </div>
 
@@ -230,7 +237,7 @@ export function WaveformInspector({
             {currentSec.toFixed(2)}s / {durationSec > 0 ? durationSec.toFixed(2) : "--"}s
           </span>
           <a
-            href={audioUrl}
+            href={resolvedAudioUrl}
             download
             className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors duration-150"
           >
