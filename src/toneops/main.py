@@ -212,6 +212,107 @@ def create_app(
     async def list_ecosystem_products() -> list[EcosystemProduct]:
         return SARVAM_ECOSYSTEM_PRODUCTS
 
+    @app.get("/v1/platform/token-telemetry", tags=["platform"])
+    async def platform_token_telemetry(
+        app_cfg: SettingsDep, cb: BreakerDep, store: StoreDep
+    ) -> dict[str, object]:
+        """Live Token Factory-style throughput and credit telemetry across evaluated runs."""
+        snap = cb.snapshot()
+        runs = list(store.values())
+        all_items = [item for run in runs for item in run.items]
+        total_chars = sum(len(item.input_text) for item in all_items)
+        avg_ttfa = (
+            round(sum(item.ttfa_ms for item in all_items) / len(all_items))
+            if all_items
+            else 0
+        )
+        avg_cost = (
+            round(sum(item.cost_credits for item in all_items) / len(all_items), 4)
+            if all_items
+            else 0.0
+        )
+        return {
+            "hackathonDay": app_cfg.hackathon_day(),
+            "dailyCap": app_cfg.daily_credit_cap,
+            "sessionCap": float(snap["session_cap"]),
+            "sessionUsed": float(snap["session_used"]),
+            "sessionRemaining": float(snap["session_remaining"]),
+            "totalRuns": len(runs),
+            "totalEvaluatedCases": len(all_items),
+            "totalCharactersSynthesized": total_chars,
+            "avgTtfaMs": avg_ttfa,
+            "avgCreditsPerCase": avg_cost,
+        }
+
+    @app.get("/v1/platform/traces", tags=["platform"])
+    async def platform_traces(store: StoreDep) -> dict[str, object]:
+        """Live Sarvam Prism-style structured trace export for evaluated voice cases."""
+        traces = [
+            {
+                "traceId": item.id,
+                "runId": run.id,
+                "caseId": item.case_id,
+                "model": item.model,
+                "speaker": item.speaker,
+                "language": item.language,
+                "pack": item.pack,
+                "ttfaMs": item.ttfa_ms,
+                "durationSec": item.duration_sec,
+                "wer": item.wer,
+                "entityF1": item.entity_f1,
+                "status": item.status,
+                "humanLabel": item.human_label,
+                "costCredits": item.cost_credits,
+                "failedFieldCount": len(item.failed_fields),
+            }
+            for run in store.values()
+            for item in run.items
+        ]
+        return {"count": len(traces), "traces": traces}
+
+    @app.get("/v1/platform/assets", tags=["platform"])
+    async def platform_assets(store: StoreDep) -> dict[str, object]:
+        """Live Content Studio-style QA gate catalog of generated multilingual WAV assets."""
+        assets = [
+            {
+                "assetId": item.id,
+                "runId": run.id,
+                "caseId": item.case_id,
+                "language": item.language,
+                "pack": item.pack,
+                "model": item.model,
+                "durationSec": item.duration_sec,
+                "audioUrl": item.audio_url,
+                "qaStatus": item.status,
+                "humanLabel": item.human_label,
+            }
+            for run in store.values()
+            for item in run.items
+        ]
+        return {"count": len(assets), "assets": assets}
+
+    @app.get("/v1/platform/triage-queue", tags=["platform"])
+    async def platform_triage_queue(store: StoreDep) -> dict[str, object]:
+        """Live Cowork-style review queue surfacing flagged or unreviewed voice cases."""
+        queue = [
+            {
+                "itemId": item.id,
+                "runId": run.id,
+                "caseId": item.case_id,
+                "language": item.language,
+                "model": item.model,
+                "status": item.status,
+                "humanLabel": item.human_label,
+                "wer": item.wer,
+                "reason": item.failed_fields[0].reason if item.failed_fields else "Awaiting sign-off",
+                "audioUrl": item.audio_url,
+            }
+            for run in store.values()
+            for item in run.items
+            if item.status != "pass" or item.human_label == "unreviewed"
+        ]
+        return {"count": len(queue), "queue": queue}
+
     @app.post("/v1/tools/translate", response_model=TranslateResponse, tags=["tools"])
     async def tool_translate(
         payload: TranslateRequest, app_cfg: SettingsDep, cb: BreakerDep
@@ -326,6 +427,51 @@ def create_app(
             pack=pack,  # type: ignore[arg-type]
         )
         return {"candidates": candidates, "count": len(candidates)}
+
+    @app.post("/v1/workflows/doc-file-to-tests", tags=["workflows"])
+    async def workflow_doc_file_to_tests(
+        file: Annotated[UploadFile, File(...)],
+        language: Annotated[str, Form()] = "en-IN",
+        pack: Annotated[str, Form()] = "banking",
+    ) -> dict[str, object]:
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="Uploaded document file is empty.")
+        if len(content) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="File size exceeds 5 MB limit.")
+
+        filename = (file.filename or "document.txt").lower()
+        raw_text = ""
+        if filename.endswith((".txt", ".csv", ".md", ".json", ".log")):
+            raw_text = content.decode("utf-8", errors="ignore")
+        elif filename.endswith(".pdf"):
+            # Extract readable ASCII/UTF-8 text spans from simple text-based PDFs without heavy deps.
+            raw_text = content.decode("latin-1", errors="ignore")
+            raw_text = " ".join(
+                chunk for chunk in raw_text.splitlines() if any(ch.isdigit() for ch in chunk)
+            )[:4000]
+        else:
+            raise HTTPException(
+                status_code=415,
+                detail="Supported formats: .txt, .csv, .md, .json, or text-based .pdf.",
+            )
+
+        if not raw_text.strip():
+            raise HTTPException(
+                status_code=422,
+                detail="Could not extract readable text from this file. Paste the text directly.",
+            )
+        candidates = build_doc_test_candidates(
+            raw_text,
+            language=language,  # type: ignore[arg-type]
+            pack=pack,  # type: ignore[arg-type]
+        )
+        return {
+            "filename": file.filename or "document",
+            "extractedPreview": raw_text.strip()[:300],
+            "candidates": candidates,
+            "count": len(candidates),
+        }
 
     @app.post("/v1/workflows/dictate-to-test", tags=["workflows"])
     async def workflow_dictate_to_test(

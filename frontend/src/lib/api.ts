@@ -285,6 +285,37 @@ export async function runDocToTests(payload: {
   });
 }
 
+export async function runDocFileToTests(
+  file: File,
+  language: string,
+  pack: string,
+): Promise<{
+  filename: string;
+  extractedPreview: string;
+  candidates: DocTestCandidate[];
+  count: number;
+}> {
+  const form = new FormData();
+  form.append("file", file, file.name);
+  form.append("language", language);
+  form.append("pack", pack);
+  const response = await fetch(`${API_BASE}/workflows/doc-file-to-tests`, {
+    method: "POST",
+    body: form,
+  });
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const err = (await response.json()) as { detail?: string };
+      if (typeof err.detail === "string") detail = err.detail;
+    } catch {
+      // ignore non-JSON
+    }
+    throw new Error(detail || `File upload failed (${response.status})`);
+  }
+  return response.json();
+}
+
 export async function runDictateToTest(
   file: Blob,
   filename: string,

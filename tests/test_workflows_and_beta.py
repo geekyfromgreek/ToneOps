@@ -163,3 +163,26 @@ def test_semantic_judge_clears_false_positive_review(tmp_path: Path) -> None:
     assert item["status"] == "pass"
     assert item["entityF1"] == 1.0
     assert item["failedFields"] == []
+
+
+def test_doc_file_upload_and_platform_stack_endpoints(tmp_path: Path) -> None:
+    cfg = Settings(_env_file=None)
+    client = TestClient(create_app(cfg, voice_client=_FakeMultiModelClient(), audio_root=tmp_path / "a"))
+
+    upload = client.post(
+        "/v1/workflows/doc-file-to-tests",
+        files={"file": ("invoice.txt", b"Invoice #901234 total Rs. 1,840 due today.", "text/plain")},
+        data={"language": "en-IN", "pack": "banking"},
+    )
+    assert upload.status_code == 200
+    assert upload.json()["filename"] == "invoice.txt"
+    assert upload.json()["count"] >= 1
+
+    for path in (
+        "/v1/platform/token-telemetry",
+        "/v1/platform/traces",
+        "/v1/platform/assets",
+        "/v1/platform/triage-queue",
+    ):
+        resp = client.get(path)
+        assert resp.status_code == 200, f"{path} returned {resp.status_code}"

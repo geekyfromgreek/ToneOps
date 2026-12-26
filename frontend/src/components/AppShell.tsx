@@ -5,6 +5,7 @@ import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "mot
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
+import { ParticleRays } from "@/components/ParticleRays";
 import type { ViewState } from "@/lib/types";
 
 interface UiContextValue {
@@ -96,7 +97,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <UiContext.Provider value={{ viewState, setViewState, isDark, toggleDark }}>
-        <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] overflow-x-clip">
+        <div className="relative min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] overflow-x-clip">
+          <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <ParticleRays
+              color="#6750B9"
+              particleColor="#B9A8FF"
+              angle={0}
+              spread={1}
+              particleCount={21000}
+              sparkle={1}
+              rippleStrength={1}
+              intro={true}
+            />
+          </div>
           <motion.div
             aria-hidden="true"
             style={{ scaleX: smoothProgress, transformOrigin: "0% 50%" }}
@@ -159,34 +172,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   Open Diagnostics
                 </Link>
               </div>
-            </div>
-
-            <div className="hidden md:flex mt-2 items-center justify-end gap-2 text-xs text-[var(--text-muted)]">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
-                Sample data
-              </span>
-              <label className="inline-flex items-center gap-1.5">
-                <span>State</span>
-                <select
-                  aria-label="Preview screen state"
-                  value={viewState}
-                  onChange={(e) => setViewState(e.target.value as ViewState)}
-                  className="px-2 py-0.5 leading-normal text-xs rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
-                >
-                  <option value="ready">Ready</option>
-                  <option value="loading">Loading</option>
-                  <option value="empty">Empty</option>
-                  <option value="error">Error</option>
-                  <option value="partial">Partial</option>
-                </select>
-              </label>
-              <button
-                type="button"
-                onClick={toggleDark}
-                className="px-2.5 py-0.5 text-xs font-medium rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)] transition-colors duration-150 whitespace-nowrap"
-              >
-                {isDark ? "Light mode" : "Dark mode"}
-              </button>
             </div>
 
             {/* Mobile single-row header */}
@@ -351,7 +336,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </AnimatePresence>
           </header>
 
-          <main className="flex-1 mx-auto w-full max-w-[1320px] px-4 sm:px-6 pt-2 pb-16">
+          <main className="relative z-10 flex-1 mx-auto w-full max-w-[1320px] px-4 sm:px-6 pt-2 pb-16">
             {children}
           </main>
 

@@ -4,10 +4,14 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import {
   type DocTestCandidate,
+  createRun,
+  executeRun,
   runDictateToTest,
+  runDocFileToTests,
   runDocToTests,
   runTranslateAndAudit,
 } from "@/lib/api";
+import type { ModelId } from "@/lib/types";
 
 const LOCALES = [
   { code: "hi-IN", label: "Hindi (hi-IN)" },
@@ -43,10 +47,12 @@ export function StudioWorkflows({
   const [lastRunId, setLastRunId] = useState<string | null>(null);
   const [lastSummary, setLastSummary] = useState<string | null>(null);
 
-  // Tab 2: Doc -> Test Suite
+  // Tab 2: Doc -> Test Suite (text + file upload)
   const [docText, setDocText] = useState(
     "Invoice #482190: Total payable amount is ₹2,450 by 10 Jan.\nPrescription: Take 2.5 mg tablet twice daily after food.",
   );
+  const [docLang, setDocLang] = useState("en-IN");
+  const [docFilename, setDocFilename] = useState<string | null>(null);
   const [docCandidates, setDocCandidates] = useState<DocTestCandidate[]>([]);
 
   // Tab 3: Dictate -> Test (mic + file)
@@ -60,18 +66,56 @@ export function StudioWorkflows({
   const mediaRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
 
+  const selectedModel = (): ModelId =>
+    useBeta && betaVoiceConfigured ? "beta-voice" : "bulbul:v4-flash";
+
+  const runCasesDirect = async (
+    title: string,
+    cases: Array<{ text: string; language: string; pack: string }>,
+  ) => {
+    setError(null);
+    setLastSummary(null);
+    setBusy(true);
+    try {
+      const model = selectedModel();
+      const created = await createRun(
+        {
+          title,
+          packs: [],
+          models: [model],
+          speaker: "ishita_hi_banking",
+          creditCap: Math.max(5, cases.length * 2),
+          languages: [cases[0]?.language || "hi-IN"],
+          maxCases: cases.length,
+          customCases: cases,
+        },
+        false,
+      );
+      const executed = await executeRun(created.data.id);
+      setLastRunId(executed.data.id);
+      setLastSummary(
+        `Audited ${executed.data.completedCases} case(s) with ${model} | ${executed.data.failedCount} fail · ${executed.data.reviewCount} review · ${executed.data.passCount} pass | ${executed.data.creditsUsed.toFixed(2)} cr`,
+      );
+      onRunCreated?.(executed.data.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Live test & audit failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleTranslateAudit = async () => {
     setError(null);
     setLastSummary(null);
     setBusy(true);
     try {
-      const models = useBeta && betaVoiceConfigured ? ["beta-voice"] : ["bulbul:v4-flash"];
+      const model = selectedModel();
       const run = await runTranslateAndAudit({
         text: srcText,
         sourceLanguageCode: "en-IN",
         targetLanguageCode: targetLang,
         pack: "banking",
-        models,
+        models: [model],
         speaker: "ishita_hi_banking",
         translateModel: "mayura:v1",
       });
@@ -92,16 +136,32 @@ export function StudioWorkflows({
 
   const handleDocExtract = async () => {
     setError(null);
+    setDocFilename(null);
     setBusy(true);
     try {
       const res = await runDocToTests({
         text: docText,
-        language: "en-IN",
+        language: docLang,
         pack: "banking",
       });
       setDocCandidates(res.candidates);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Document extraction failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDocFileUpload = async (file: File) => {
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await runDocFileToTests(file, docLang, "banking");
+      setDocFilename(res.filename);
+      setDocCandidates(res.candidates);
+      if (res.extractedPreview) setDocText(res.extractedPreview);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Document file upload failed.");
     } finally {
       setBusy(false);
     }
@@ -189,6 +249,17 @@ export function StudioWorkflows({
         </div>
       </div>
 
+      {betaVoiceConfigured ? (
+        <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text)]">
+          <input
+            type="checkbox"
+            checked={useBeta}
+            onChange={(e) => setUseBeta(e.target.checked)}
+          />
+          Use Beta Voice (Early Access) for workflow audits
+        </label>
+      ) : null}
+
       {tab === "translate" ? (
         <div className="space-y-3">
           <textarea
@@ -210,16 +281,6 @@ export function StudioWorkflows({
                 </option>
               ))}
             </select>
-            {betaVoiceConfigured ? (
-              <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text)]">
-                <input
-                  type="checkbox"
-                  checked={useBeta}
-                  onChange={(e) => setUseBeta(e.target.checked)}
-                />
-                Use Beta Voice (Early Access)
-              </label>
-            ) : null}
             <button
               type="button"
               disabled={!liveAvailable || busy}
@@ -229,19 +290,6 @@ export function StudioWorkflows({
               {busy ? "Running..." : "Translate, Speak & Audit"}
             </button>
           </div>
-          {lastSummary ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text)]">
-              <span>{lastSummary}</span>
-              {lastRunId ? (
-                <Link
-                  href={`/runs/${lastRunId}`}
-                  className="text-[var(--accent)] font-semibold hover:underline"
-                >
-                  Open audio
-                </Link>
-              ) : null}
-            </div>
-          ) : null}
         </div>
       ) : null}
 
@@ -251,31 +299,94 @@ export function StudioWorkflows({
             rows={3}
             value={docText}
             onChange={(e) => setDocText(e.target.value)}
-            placeholder="Paste invoice, ticket, or prescription text to extract voice audit cases..."
+            placeholder="Paste invoice, ticket, or prescription text, or upload a file below..."
             className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
           />
-          <button
-            type="button"
-            disabled={!liveAvailable || busy}
-            onClick={handleDocExtract}
-            className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--action)] text-white disabled:opacity-50"
-          >
-            {busy ? "Extracting..." : "Extract voice test cases"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={docLang}
+              onChange={(e) => setDocLang(e.target.value)}
+              className="px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+            >
+              {LOCALES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!liveAvailable || busy}
+              onClick={handleDocExtract}
+              className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--action)] text-white disabled:opacity-50"
+            >
+              {busy ? "Extracting..." : "Extract voice test cases"}
+            </button>
+            <label className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] cursor-pointer">
+              Upload file (.txt/.csv/.pdf)
+              <input
+                type="file"
+                accept=".txt,.csv,.md,.json,.pdf,text/plain,application/pdf"
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleDocFileUpload(f);
+                }}
+              />
+            </label>
+            {docCandidates.length > 0 ? (
+              <button
+                type="button"
+                disabled={!liveAvailable || busy}
+                onClick={() =>
+                  void runCasesDirect(
+                    `Doc audit (${docFilename || "pasted text"})`,
+                    docCandidates.map((c) => ({
+                      text: c.text,
+                      language: c.language,
+                      pack: c.pack,
+                    })),
+                  )
+                }
+                className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--pass)] text-white disabled:opacity-50"
+              >
+                Test & Audit all ({docCandidates.length})
+              </button>
+            ) : null}
+          </div>
+          {docFilename ? (
+            <div className="text-xs text-[var(--text-muted)]">Loaded file: {docFilename}</div>
+          ) : null}
           {docCandidates.length > 0 ? (
             <div className="space-y-2">
               {docCandidates.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-1"
+                  className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs flex flex-wrap items-center justify-between gap-2"
                 >
-                  <div className="font-semibold text-[var(--text)]">{c.id}: {c.text}</div>
-                  <div className="text-[var(--text-muted)]">
-                    Detected entities:{" "}
-                    {c.entities.length > 0
-                      ? c.entities.map((e) => `${e.fieldType}=${e.expectedValue}`).join(", ")
-                      : "none"}
+                  <div className="space-y-1 min-w-0">
+                    <div className="font-semibold text-[var(--text)]">
+                      {c.id}: {c.text}
+                    </div>
+                    <div className="text-[var(--text-muted)]">
+                      Detected entities:{" "}
+                      {c.entities.length > 0
+                        ? c.entities.map((e) => `${e.fieldType}=${e.expectedValue}`).join(", ")
+                        : "none"}
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    disabled={!liveAvailable || busy}
+                    onClick={() =>
+                      void runCasesDirect(`Doc case ${c.id}`, [
+                        { text: c.text, language: c.language, pack: c.pack },
+                      ])
+                    }
+                    className="shrink-0 px-3 py-1.5 rounded-full bg-[var(--accent)] text-white font-medium disabled:opacity-50"
+                  >
+                    Test & Audit
+                  </button>
                 </div>
               ))}
             </div>
@@ -291,9 +402,7 @@ export function StudioWorkflows({
               disabled={!liveAvailable || busy}
               onClick={toggleMic}
               className={`px-4 py-2 text-xs font-medium rounded-full ${
-                recording
-                  ? "bg-[var(--fail)] text-white"
-                  : "bg-[var(--action)] text-white"
+                recording ? "bg-[var(--fail)] text-white" : "bg-[var(--action)] text-white"
               } disabled:opacity-50`}
             >
               {recording ? "Stop & Transcribe" : "Record voice note"}
@@ -312,21 +421,53 @@ export function StudioWorkflows({
             </label>
           </div>
           {dictateOut ? (
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-1">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-2">
               <div className="font-medium text-[var(--text)]">
                 Transcript ({dictateOut.languageCode}
                 {dictateOut.scriptCode ? ` · ${dictateOut.scriptCode}` : ""}):{" "}
                 {dictateOut.transcript}
               </div>
-              <div className="text-[var(--text-muted)]">
-                Entities:{" "}
-                {dictateOut.detectedEntities.length > 0
-                  ? dictateOut.detectedEntities
-                      .map((e) => `${e.fieldType}=${e.expectedValue}`)
-                      .join(", ")
-                  : "none detected"}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[var(--text-muted)]">
+                  Entities:{" "}
+                  {dictateOut.detectedEntities.length > 0
+                    ? dictateOut.detectedEntities
+                        .map((e) => `${e.fieldType}=${e.expectedValue}`)
+                        .join(", ")
+                    : "none detected"}
+                </span>
+                <button
+                  type="button"
+                  disabled={!liveAvailable || busy || !dictateOut.transcript.trim()}
+                  onClick={() =>
+                    void runCasesDirect("Dictated voice audit", [
+                      {
+                        text: dictateOut.transcript.trim(),
+                        language: dictateOut.languageCode || "hi-IN",
+                        pack: "banking",
+                      },
+                    ])
+                  }
+                  className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-white font-medium disabled:opacity-50"
+                >
+                  Test & Audit transcript
+                </button>
               </div>
             </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {lastSummary ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text)]">
+          <span>{lastSummary}</span>
+          {lastRunId ? (
+            <Link
+              href={`/runs/${lastRunId}`}
+              className="text-[var(--accent)] font-semibold hover:underline"
+            >
+              Open audio
+            </Link>
           ) : null}
         </div>
       ) : null}

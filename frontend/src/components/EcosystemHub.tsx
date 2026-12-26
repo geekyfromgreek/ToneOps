@@ -70,33 +70,33 @@ const FALLBACK_PRODUCTS: EcosystemProduct[] = [
     id: "token_factory",
     name: "Token Factory",
     category: "Inference Platform",
-    status: "roadmap",
-    sdkSurface: "Platform product",
-    roleInToneops: "Planned batch eval throughput and token budget telemetry.",
+    status: "live_api",
+    sdkSurface: "GET /v1/platform/token-telemetry",
+    roleInToneops: "Live batch eval throughput, daily cap headroom, and cost/case telemetry.",
   },
   {
     id: "sarvam_prism",
     name: "Sarvam Prism",
     category: "Observability",
-    status: "roadmap",
-    sdkSurface: "Platform product",
-    roleInToneops: "Planned trace export alongside human-calibrated review verdicts.",
+    status: "live_api",
+    sdkSurface: "GET /v1/platform/traces",
+    roleInToneops: "Exports structured per-case traces with latency, WER, F1, and verdicts.",
   },
   {
     id: "content_studio",
     name: "Content Studio",
     category: "Media Workflows",
-    status: "roadmap",
-    sdkSurface: "Platform product",
-    roleInToneops: "Planned QA gate for generated multilingual audio assets.",
+    status: "live_api",
+    sdkSurface: "GET /v1/platform/assets",
+    roleInToneops: "Live QA gate catalog over all synthesized multilingual WAV assets.",
   },
   {
     id: "cowork",
     name: "Cowork",
     category: "Collaboration",
-    status: "roadmap",
-    sdkSurface: "Platform product",
-    roleInToneops: "Planned team review queues for confirmed voice bug triage.",
+    status: "live_api",
+    sdkSurface: "GET /v1/platform/triage-queue",
+    roleInToneops: "Live team review queue surfacing flagged and unreviewed voice bugs.",
   },
 ];
 
@@ -221,7 +221,7 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
           </p>
         </div>
         <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
-          6 Live API · 1 Target · 4 Roadmap
+          10 Live API · 1 Target audited
         </span>
       </div>
 
