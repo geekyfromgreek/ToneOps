@@ -1,94 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="ToneOps Multi-Product Sarvam Studio combining Translate, Document AI, Dictate, and Cross-Model A/B Arena">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" width="1200" height="370" role="img" aria-label="Dove-lavender layered editorial deck showing ToneOps multi-product Sarvam workflows">
   <defs>
-    <linearGradient id="stBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0F0F17" />
-      <stop offset="50%" stop-color="#171526" />
-      <stop offset="100%" stop-color="#1E1730" />
+    <filter id="deckShadow" x="-8%" y="-10%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#35286B" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="studioBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F2EFF9"/>
+      <stop offset="100%" stop-color="#E7E2F4"/>
     </linearGradient>
-    <radialGradient id="orbA" cx="20%" cy="25%" r="35%">
-      <stop offset="0%" stop-color="#6750B9" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#6750B9" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="orbB" cx="85%" cy="75%" r="38%">
-      <stop offset="0%" stop-color="#2BB079" stop-opacity="0.20" />
-      <stop offset="100%" stop-color="#2BB079" stop-opacity="0" />
-    </radialGradient>
   </defs>
 
-  <rect width="1200" height="360" rx="20" fill="url(#stBg)" stroke="#2E2A44" />
-  <rect width="1200" height="360" rx="20" fill="url(#orbA)" />
-  <rect width="1200" height="360" rx="20" fill="url(#orbB)" />
+  <rect width="1200" height="370" rx="28" fill="url(#studioBg)"/>
+  <circle cx="1110" cy="70" r="90" fill="#6750B9" fill-opacity="0.06"/>
+  <circle cx="96" cy="322" r="72" fill="#8C7AE6" fill-opacity="0.07"/>
 
-  <text x="42" y="42" fill="#A99DF5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">MULTI-PRODUCT GUARDRAIL STUDIO</text>
-  <text x="42" y="72" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.4">
-    One harness uniting the full Sarvam voice stack.
-  </text>
+  <text x="52" y="48" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#54429E">MULTI-PRODUCT WORKFLOW STUDIO  /  STACK COMPOSITION</text>
+  <text x="1148" y="48" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6B608A">4 END-TO-END FLOWS</text>
 
   <!-- Card 1: Translate + Audit -->
-  <g transform="translate(42, 102)">
-    <rect x="0" y="0" width="266" height="218" rx="16" fill="#1C1A29" stroke="#4D427D" />
-    <rect x="18" y="18" width="96" height="22" rx="11" fill="#2B2447" stroke="#6750B9" />
-    <text x="66" y="33" text-anchor="middle" fill="#CFC4FF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">COMBO 01</text>
-    <text x="18" y="68" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">Translate + Audit</text>
-    <text x="18" y="92" fill="#B5B1C9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Mayura translates scripts to</text>
-    <text x="18" y="110" fill="#B5B1C9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">spoken code-mixed form, then</text>
-    <text x="18" y="128" fill="#B5B1C9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Bulbul + Saaras audit live.</text>
-    <line x1="18" y1="150" x2="248" y2="150" stroke="#302C47" />
-    <text x="18" y="176" fill="#8C78E6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Mayura -> Bulbul -> Saaras</text>
-    <circle cx="242" cy="196" r="4" fill="#8C78E6">
-      <animate attributeName="opacity" values="1;0.25;1" dur="2.2s" repeatCount="indefinite" />
-    </circle>
-    <text x="18" y="200" fill="#7CE0B6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10">1-CLICK DIAGNOSTICS</text>
+  <g transform="translate(52, 86) rotate(-1.5)" filter="url(#deckShadow)">
+    <rect width="256" height="224" rx="20" fill="#FFFFFF" stroke="#DCD4EE"/>
+    <rect x="0" y="0" width="256" height="8" rx="4" fill="#6750B9"/>
+    <text x="22" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6750B9">FLOW 01</text>
+    <text x="22" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#1F1A33">Translate + Audit</text>
+    <text x="22" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">Mayura translates scripts</text>
+    <text x="22" y="116" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">into code-mixed speech,</text>
+    <text x="22" y="134" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">then audits audio directly.</text>
+    <rect x="22" y="170" width="212" height="32" rx="10" fill="#F4F1FC"/>
+    <text x="128" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#54429E">Mayura -&gt; Bulbul -&gt; Saaras</text>
   </g>
 
   <!-- Card 2: Doc to Tests -->
-  <g transform="translate(326, 102)">
-    <rect x="0" y="0" width="266" height="218" rx="16" fill="#182422" stroke="#2F6E57" />
-    <rect x="18" y="18" width="96" height="22" rx="11" fill="#1D3830" stroke="#388B6C" />
-    <text x="66" y="33" text-anchor="middle" fill="#85EAC3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">COMBO 02</text>
-    <text x="18" y="68" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">Doc to Tests</text>
-    <text x="18" y="92" fill="#B7D9CC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Turns invoices, tickets, and</text>
-    <text x="18" y="110" fill="#B7D9CC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">prescriptions into runnable</text>
-    <text x="18" y="128" fill="#B7D9CC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">₹, PNR, and mg audit cases.</text>
-    <line x1="18" y1="150" x2="248" y2="150" stroke="#26473B" />
-    <text x="18" y="176" fill="#5EE0A8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Doc AI -> Entity Rules</text>
-    <circle cx="242" cy="196" r="4" fill="#2BB079">
-      <animate attributeName="opacity" values="1;0.25;1" dur="2.2s" begin="0.5s" repeatCount="indefinite" />
-    </circle>
-    <text x="18" y="200" fill="#7CE0B6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10">AUTO ENTITY DETECTION</text>
+  <g transform="translate(332, 74) rotate(1)" filter="url(#deckShadow)">
+    <rect width="256" height="224" rx="20" fill="#FFFFFF" stroke="#DCD4EE"/>
+    <rect x="0" y="0" width="256" height="8" rx="4" fill="#1F7A55"/>
+    <text x="22" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#1F7A55">FLOW 02</text>
+    <text x="22" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#1F1A33">Doc to Tests</text>
+    <text x="22" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">Paste text or upload PDF,</text>
+    <text x="22" y="116" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">CSV, JSON, or Markdown</text>
+    <text x="22" y="134" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">to extract entity cases.</text>
+    <rect x="22" y="170" width="212" height="32" rx="10" fill="#EAF6F0"/>
+    <text x="128" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#196A49">Doc Upload -&gt; Test &amp; Audit</text>
   </g>
 
   <!-- Card 3: Dictate to Test -->
-  <g transform="translate(610, 102)">
-    <rect x="0" y="0" width="266" height="218" rx="16" fill="#231D2B" stroke="#6B4D7E" />
-    <rect x="18" y="18" width="96" height="22" rx="11" fill="#352642" stroke="#8C62AA" />
-    <text x="66" y="33" text-anchor="middle" fill="#E3C7FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">COMBO 03</text>
-    <text x="18" y="68" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">Dictate to Test</text>
-    <text x="18" y="92" fill="#D2C2DF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Record from browser mic or</text>
-    <text x="18" y="110" fill="#D2C2DF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">upload WAV/WebM to auto-detect</text>
-    <text x="18" y="128" fill="#D2C2DF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">locale, script, and entities.</text>
-    <line x1="18" y1="150" x2="248" y2="150" stroke="#3F304D" />
-    <text x="18" y="176" fill="#D5A6FF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Dictate -> Language ID</text>
-    <circle cx="242" cy="196" r="4" fill="#D5A6FF">
-      <animate attributeName="opacity" values="1;0.25;1" dur="2.2s" begin="1.0s" repeatCount="indefinite" />
-    </circle>
-    <text x="18" y="200" fill="#E3C7FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10">MIC + FILE UPLOAD</text>
+  <g transform="translate(612, 88) rotate(-1)" filter="url(#deckShadow)">
+    <rect width="256" height="224" rx="20" fill="#FFFFFF" stroke="#DCD4EE"/>
+    <rect x="0" y="0" width="256" height="8" rx="4" fill="#D98A1F"/>
+    <text x="22" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#B56E10">FLOW 03</text>
+    <text x="22" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#1F1A33">Dictate to Test</text>
+    <text x="22" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">Record in-browser voice</text>
+    <text x="22" y="116" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">notes or upload WAV/WebM</text>
+    <text x="22" y="134" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">for instant Lang ID + audit.</text>
+    <rect x="22" y="170" width="212" height="32" rx="10" fill="#FDF4E3"/>
+    <text x="128" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#9A5D10">Mic -&gt; Dictate -&gt; Lang ID</text>
   </g>
 
   <!-- Card 4: Cross-Model A/B Arena -->
-  <g transform="translate(894, 102)">
-    <rect x="0" y="0" width="264" height="218" rx="16" fill="#251F1A" stroke="#856333" />
-    <rect x="18" y="18" width="96" height="22" rx="11" fill="#3B2E1B" stroke="#B8863E" />
-    <text x="66" y="33" text-anchor="middle" fill="#FFD996" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">COMBO 04</text>
-    <text x="18" y="68" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">A/B Voice Arena</text>
-    <text x="18" y="92" fill="#E0CFB6" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Compare Beta Voice, v4-flash,</text>
-    <text x="18" y="110" fill="#E0CFB6" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">and v3 side by side with real</text>
-    <text x="18" y="128" fill="#E0CFB6" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">audio, WER, F1, and credit cost.</text>
-    <line x1="18" y1="150" x2="246" y2="150" stroke="#473A28" />
-    <text x="18" y="176" fill="#FFCA6E" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">beta-voice vs flash vs v3</text>
-    <circle cx="240" cy="196" r="4" fill="#F0B14A">
-      <animate attributeName="opacity" values="1;0.25;1" dur="2.2s" begin="1.5s" repeatCount="indefinite" />
-    </circle>
-    <text x="18" y="200" fill="#FFD996" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10">SIDE-BY-SIDE WAVS</text>
+  <g transform="translate(892, 74) rotate(1.4)" filter="url(#deckShadow)">
+    <rect width="256" height="224" rx="20" fill="#1F1A33" stroke="#3E3563"/>
+    <rect x="0" y="0" width="256" height="8" rx="4" fill="#B9A8FF"/>
+    <text x="22" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#B9A8FF">FLOW 04</text>
+    <text x="22" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#FFFFFF">A/B Voice Arena</text>
+    <text x="22" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#C8C1DF">Compare Beta Voice, v4</text>
+    <text x="22" y="116" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#C8C1DF">Flash, and v3 on identical</text>
+    <text x="22" y="134" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#C8C1DF">prompts, side by side.</text>
+    <rect x="22" y="170" width="212" height="32" rx="10" fill="#2F284C"/>
+    <text x="128" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#D5CAFF">WER · Entity F1 · Latency</text>
   </g>
 </svg>

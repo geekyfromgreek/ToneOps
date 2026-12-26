@@ -281,10 +281,34 @@ class LiveSarvamVoiceClient:
 def deterministic_rewrite_fallback(text: str) -> str:
     """Safe fallback rewrite when the reasoning LLM returns empty content.
 
-    Removes Indian comma separators in currency and spaces out long digit runs
-    so TTS speaks each character/number unambiguously.
+    Removes Indian comma separators in currency, strips non-control markup tags,
+    normalizes slash dates (e.g. 3/11 -> 3 November), and spaces out long digit runs.
     """
-    rewritten = re.sub(r"([0-9]),([0-9]{2,3})", r"\1\2", text)
+    months = (
+        "",
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    )
+
+    def _expand_date(match: re.Match[str]) -> str:
+        day, mon = int(match.group(1)), int(match.group(2))
+        if 1 <= day <= 31 and 1 <= mon <= 12:
+            return f"{day} {months[mon]}"
+        return match.group(0)
+
+    rewritten = re.sub(r"<[^>]+>|\[[A-Z]+\]", " ", text)
+    rewritten = re.sub(r"\b(\d{1,2})/(\d{1,2})\b", _expand_date, rewritten)
+    rewritten = re.sub(r"([0-9]),([0-9]{2,3})", r"\1\2", rewritten)
     rewritten = rewritten.replace("₹", "Rs. ")
 
     def _space_code(match: re.Match[str]) -> str:

@@ -135,7 +135,8 @@ export default function InspectorPage() {
   const handleRetest = async (evalId: string) => {
     setRetestingId(evalId);
     try {
-      const res = await triggerFixRetest(evalId, isSampleData, run?.id);
+      const targetItem = run?.items.find((i) => i.id === evalId);
+      const res = await triggerFixRetest(evalId, isSampleData, run?.id, targetItem);
       if (res.data) {
         setRun((prev) => {
           if (!prev) return prev;

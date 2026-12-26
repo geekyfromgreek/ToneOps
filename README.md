@@ -1,117 +1,129 @@
 <p align="center">
-  <img src="assets/toneops-hero.svg" alt="ToneOps storytelling hero banner showing a Hindi banking voice error caught, repaired, and verified" width="100%" />
+  <img src="assets/toneops-hero.svg" alt="ToneOps editorial hero banner: Fluent voice does not mean accurate call" width="100%" />
 </p>
 
 <p align="center">
-  <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Live_UI-toneops.vercel.app-6750B9?style=flat-square" alt="Live UI" /></a>
-  <a href="https://toneops.onrender.com/health"><img src="https://img.shields.io/badge/Live_API-toneops.onrender.com-1F7A55?style=flat-square" alt="Live API" /></a>
-  <img src="https://img.shields.io/badge/Tests-33%2F33_passing-1F7A55?style=flat-square" alt="33/33 tests passing" />
-  <img src="https://img.shields.io/badge/Showcase-18_real_audio_clips-6750B9?style=flat-square" alt="18 real audio clips" />
-  <img src="https://img.shields.io/badge/Locales-11_Indian_languages-5a4b99?style=flat-square" alt="11 Indian locales" />
+  <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Web_App-toneops.vercel.app-6750B9?style=flat-square" alt="ToneOps Web App" /></a>
+  <a href="https://toneops.onrender.com/docs"><img src="https://img.shields.io/badge/OpenAPI-Reference-1F7A55?style=flat-square" alt="OpenAPI Reference" /></a>
+  <img src="https://img.shields.io/badge/Checks-37%2B_passing-1F7A55?style=flat-square" alt="37+ tests passing" />
+  <img src="https://img.shields.io/badge/Audio_Corpus-18_real_clips-6750B9?style=flat-square" alt="18 real audio clips" />
+  <img src="https://img.shields.io/badge/Locales-11_Indian_languages-4B3B96?style=flat-square" alt="11 Indian locales" />
 </p>
 
-**ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It catches high-risk spoken failures (`₹` amounts, 10-digit PNRs, OTPs, clinical dosages, and code-mixed prompts) before callers hear them, then closes the loop with a controlled one-retry repair and human-verified sign-off.
+**ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It detects high-risk spoken failures (`₹` amounts, 10-digit PNRs, IFSC codes, clinical dosages, slash dates, and markup leakage) before callers hear them, then closes the loop with a controlled one-retry repair and human-verified sign-off.
 
 ---
 
-## Why This Problem Is Real
+## Why This Problem Matters
 
 <p align="center">
-  <img src="assets/toneops-story.svg" alt="Three high-stakes Indian voice failure scenarios: Banking amount drop, Railways PNR digit drop, and Health dosage decimal drop" width="100%" />
+  <img src="assets/toneops-story.svg" alt="Three pastel art-print triptych showing silent failures in Banking, Railways, and Healthcare" width="100%" />
 </p>
 
-Voice models routinely sound natural while failing silently on **non-standard words** (currency, numbers, identifiers, units, and abbreviations). In banking, travel, and healthcare, aggregate Word Error Rate (WER) hides the exact mistakes that break user trust: dropping a zero in `₹1,840`, truncating a digit in a 10-digit PNR, or reading `2.5 mg` as `25 mg`.
+Modern voice models sound natural while failing silently on **non-standard words**: currency amounts, numeric identifiers, abbreviations, dates, and clinical units. In banking, travel, and healthcare, aggregate Word Error Rate (WER) averages away the single dropped zero or misread decimal that breaks caller trust.
 
-Research and production engineering teams document the same pattern:
-- **[Transformer-based Models of Text Normalization for Speech Applications (arXiv:2202.00153)](https://arxiv.org/abs/2202.00153):** Numbers, currencies, and identifiers depend on surrounding context to decide between cardinal, ordinal, and digit-by-digit spoken forms.
-- **[A Multi-Task Learning Model for Jointly Performing Text Normalization, POS Tagging, and Homograph Disambiguation (arXiv:2401.06321)](https://arxiv.org/abs/2401.06321):** Treating text normalization in isolation causes avoidable pronunciation and meaning errors in speech synthesis.
-- **[Deepgram Voice Agent Evaluation Guides](https://deepgram.com/learn):** Production voice evaluations prioritize **entity accuracy**, **streaming latency**, and messy real-world audio over clean-dataset WER averages.
+Published research and production voice teams consistently highlight the same gap:
+- **[Transformer-based Models of Text Normalization for Speech Applications (arXiv:2202.00153)](https://arxiv.org/abs/2202.00153):** Numbers, currencies, and identifiers require surrounding context to choose between cardinal, ordinal, and digit-by-digit spoken forms.
+- **[Joint Text Normalization, POS Tagging, and Homograph Disambiguation (arXiv:2401.06321)](https://arxiv.org/abs/2401.06321):** Isolating text normalization from downstream synthesis introduces avoidable pronunciation and semantic errors.
+- **[Deepgram Voice Agent Evaluation Guides](https://deepgram.com/learn):** Reliable voice evaluation prioritizes **entity accuracy**, **streaming latency**, and messy real-world audio over clean-dataset WER.
 
 ---
 
 ## How ToneOps Closes the Loop
 
 <p align="center">
-  <img src="assets/toneops-loop.svg" alt="ToneOps closed evaluation and one-retry repair loop" width="100%" />
+  <img src="assets/toneops-loop.svg" alt="Deep midnight orbital diagram showing ToneOps closed evaluation and one-retry repair loop" width="100%" />
 </p>
 
-ToneOps treats every transcript mismatch as a **suspected failure** because speech-to-text makes errors too:
-1. **Synthesize (`Bulbul`):** Generates speech across 5 high-risk packs (`banking`, `railways`, `health`, `code_switching`, `expressive`) with strict `(model, speaker)` validation.
-2. **Transcribe (`Saaras` dual STT):** Runs both `verbatim` (with verified word-level timestamps) and `codemix` (normalizing spoken Indian amounts straight back to digits).
-3. **Deterministic Audit first (`src/toneops/checkers.py`):** Translates digits across 9 Indic Unicode blocks (`०-९`, `০-৯`, `૦-૯`, `੦-੯`, `୦-୯`, `௦-௯`, `౦-౯`, `೦-೯`, `൦-൯`) and checks exact currency, sequence, and dosage accuracy in under 1 ms before touching an LLM.
-4. **Controlled Repair Loop (`Sarvam 105B` + `dict_id`):** When an entity fails, ToneOps proposes a spoken rewrite or pronunciation dictionary override, retests once inside a hard credit cap, and compares before/after audio and WER.
-5. **Human-Calibrated Guardrail:** Reviewers confirm bugs, mark valid spoken variants, or flag STT slips in **Audio Diagnostics**, tracking judge precision and recall so confirmed fixes feed back into regression checks.
+Every transcript mismatch is treated as a **suspected failure** because speech-to-text makes errors too:
+
+1. **Synthesize (`Bulbul`):** Generates multilingual speech across 5 high-risk packs (`banking`, `railways`, `health`, `code_switching`, `expressive`) with strict `(model, speaker)` validation against the installed `sarvamai` SDK.
+2. **Transcribe (`Saaras` Dual STT):** Runs both `verbatim` (real word-level timestamps) and `codemix` (normalizing spoken Indian amounts straight back to digits).
+3. **Deterministic Audit (`src/toneops/checkers.py`):** Normalizes digits across 9 Indic Unicode blocks (`०-९`, `০-৯`, `૦-૯`, `੦-੯`, `୦-୯`, `௦-௯`, `౦-౯`, `೦-೯`, `൦-൯`), parses spoken English numbers and decimals, aligns tokens with `difflib.SequenceMatcher`, and checks exact entity parity in under 1 ms.
+4. **Controlled One-Retry Repair (`Sarvam 105B` + `dict_id`):** On failure, ToneOps proposes a spoken rewrite (backed by a deterministic fallback that strips leaked markup tags, expands slash dates like `3/11` to `3 November`, normalizes `₹` commas, and spaces long digit sequences), retests once inside a hard credit cap, and compares before/after audio directly in the inspector.
+5. **Human-Calibrated Scorecard:** Reviewers classify flagged clips (`Mark as bug`, `STT misheard`, `Valid spoken form`) in **Audio Diagnostics**, driving a dynamic **Scorecard** (`GET /v1/scorecard`) with per-model pass rate, mean WER, p50/p95 TTFA, judge precision/recall, and fix recovery rate.
 
 ---
 
-## Multi-Product Sarvam Studio
+## Real Adversarial Findings (18 Recorded Clips)
 
 <p align="center">
-  <img src="assets/toneops-studio.svg" alt="ToneOps Multi-Product Sarvam Studio combining Translate + Audit, Doc to Tests, Dictate to Test, and Cross-Model A/B Voice Arena" width="100%" />
+  <img src="assets/toneops-findings.svg" alt="Graphite specimen sheet documenting four verified adversarial voice evaluation findings" width="100%" />
 </p>
 
-- **Translate + Audit (`POST /v1/workflows/translate-and-audit`):** Translates English scripts via `Mayura` into code-mixed spoken form, synthesizes audio, and runs dual `Saaras` STT + entity checks in one click.
-- **Doc to Tests (`POST /v1/workflows/doc-to-tests`):** Extracts `₹` amounts, booking codes, and clinical dosages from invoice, ticket, or prescription text into runnable audit cases.
-- **Dictate to Test (`POST /v1/workflows/dictate-to-test`):** Live browser mic recording (`MediaRecorder`) and WAV/WebM upload through `Dictate` + `Language ID` with auto-entity detection.
-- **Cross-Model A/B Voice Arena:** Run any custom sentence or pack across multiple models (`beta-voice`, `bulbul:v4-flash`, `bulbul:v3`) side by side with distinct WAV recordings, WER, Entity F1, latency, and cost. Set `TONEOPS_BETA_TTS_MODEL` server-side to unlock **Beta Voice (Early Access)** without exposing internal model names.
+All **18 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/sample-audio/) are real synthesized WAV files across **11 Indian locales** (`2 fail | 2 review | 14 pass`):
 
-## Real Adversarial Findings (18 Live Audio Clips)
+- **`ADV-TAG-LEAK-HI` (`FAIL`):** Misspelled emotion tag `<hapyp>` leaked into speech as `"Less than happy, greater than..."` with no warning while `[LAUGHH]` was normalized.
+- **`ADV-DATE-SLASH-EN` (`FAIL`):** Numeric slash date `3/11` was spoken as `"three by eleven"` instead of `3 November`.
+- **`ADV-IFSC-EN` (`REVIEW`):** `verbatim` STT heard 3 zeros (`S B I N zero zero zero one two three four`), whereas `codemix` STT inserted a 4th zero (`SBIN00001234`).
+- **`ADV-ABBR-EN` (`REVIEW`):** `codemix` STT returned `"fifty THOUSAND Rupees To AccountEnding Zero Zero Four Two"` on `bulbul:v3`.
 
-<p align="center">
-  <img src="assets/toneops-findings.svg" alt="Real adversarial voice findings: markup tag leakage, slash date spoken as fraction, IFSC extra-zero STT slip, and v3 codemix formatting" width="100%" />
-</p>
-
-All **18 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/sample-audio/) are real synthesized Sarvam WAV files across **11 Indian locales** (`2 fail | 2 review | 14 pass`):
-- **`ADV-TAG-LEAK-HI` (`FAIL`):** `<happy>` and `[LAUGH]` spoken aloud as `"Less than happy, greater than ... LAH"`.
-- **`ADV-DATE-SLASH-EN` (`FAIL`):** `3/11` spoken aloud as `"three by eleven"` instead of `3 November`.
-- **`ADV-IFSC-EN` (`REVIEW`):** Verbatim STT heard 3 zeros (`S B I N zero zero zero one two three four`), while codemix STT inserted a 4th zero (`SBIN00001234`).
-- **`ADV-ABBR-EN` (`REVIEW`):** Codemix STT returned `"Transfer fifty THOUSAND Rupees To AccountEnding Zero Zero Four Two"` on `bulbul:v3`.
+The homepage also embeds an **18.6-second catch-and-repair reel** (`frontend/public/videos/toneops-catch-repair.mp4`) built from actual showcase audio waveforms and diagnostic frames.
 
 ---
 
-## Live Architecture (Zero-Secret Frontend)
+## Multi-Product Workflow Studio
 
 <p align="center">
-  <img src="assets/toneops-deploy.svg" alt="Zero-secret production deployment architecture connecting Vercel, Render Docker FastAPI, and Sarvam AI" width="100%" />
+  <img src="assets/toneops-studio.svg" alt="Dove-lavender layered editorial deck showing ToneOps multi-product Sarvam workflows" width="100%" />
 </p>
 
-- **Live UI:** [toneops.vercel.app](https://toneops.vercel.app) (Next.js App Router with automatic **Live API / Sample data** toggle)
-- **Live API:** [toneops.onrender.com/health](https://toneops.onrender.com/health) (FastAPI in Docker with thread-safe `CreditBreaker`)
-- **API Docs:** [toneops.onrender.com/docs](https://toneops.onrender.com/docs)
+- **Translate + Audit (`POST /v1/workflows/translate-and-audit`):** Translates English scripts via `Mayura` into code-mixed spoken text, synthesizes audio, and runs dual `Saaras` STT + entity checks in one pass.
+- **Doc to Tests (`POST /v1/workflows/doc-to-tests`, `POST /v1/workflows/doc-file-to-tests`):** Paste text or upload `.txt`, `.csv`, `.md`, `.json`, or `.pdf` files to extract `₹` amounts, booking codes, and dosages into runnable test cases with direct **Test & Audit** execution.
+- **Dictate to Test (`POST /v1/workflows/dictate-to-test`):** Record voice notes in-browser (`MediaRecorder`) or upload WAV/WebM audio through `Dictate` + `Language ID` with auto-entity extraction and one-click audit.
+- **Cross-Model A/B Voice Arena:** Evaluate any pack or custom sentence across `beta-voice`, `bulbul:v4-flash`, and `bulbul:v3` side by side with isolated audio clips, WER, Entity F1, latency, and cost. Setting `TONEOPS_BETA_TTS_MODEL` server-side enables **Beta Voice (Early Access)** without exposing internal model identifiers.
 
 ---
 
-## Sarvam Ecosystem Coverage (11 Products)
+## Production Topology & Security
+
+<p align="center">
+  <img src="assets/toneops-deploy.svg" alt="Blueprint diagram of ToneOps zero-secret deployment architecture across Vercel, Render Docker FastAPI, and Sarvam AI" width="100%" />
+</p>
+
+- **Web App:** [toneops.vercel.app](https://toneops.vercel.app) (Next.js App Router proxying `/api/health` and `/api/v1/*` server-side)
+- **API & Health:** [toneops.onrender.com/health](https://toneops.onrender.com/health) (FastAPI in Docker with SQLite persistence and thread-safe `CreditBreaker`)
+- **OpenAPI Spec:** [toneops.onrender.com/docs](https://toneops.onrender.com/docs)
+
+`SARVAM_API_KEY` and `TONEOPS_BETA_TTS_MODEL` live strictly in backend `SecretStr` configuration and never reach the browser bundle.
+
+---
+
+## Platform Coverage (11 Sarvam Products)
 
 | Product | Status | Role in ToneOps |
 | --- | --- | --- |
-| **Bulbul** | `Live API` | Synthesizes multilingual test packs and applies `dict_id` pronunciation overrides. |
-| **Saaras** | `Live API` | Dual STT (`verbatim` + `codemix`) with real word timestamps and INR normalization. |
-| **Sarvam 105B** | `Live API` | Proposes spoken rewrites and repair notes inside a hard 1-retry cap. |
-| **Mayura / Sarvam Translate** | `Live API` | Translates prompts across 11 Indian locales in code-mixed spoken form (`POST /v1/tools/translate`). |
-| **Dictate** | `Live API` | Transcribes spoken reviewer prompts and bug notes (`POST /v1/tools/dictate`). |
-| **Document AI** | `Live API` | Inspects parsing capabilities and extracts risky entities from docs (`GET /v1/tools/doc-ai/capabilities`). |
-| **Voice Agents** | `Target Audited` | Primary production system evaluated and guarded before release. |
-| **Token Factory** | `Roadmap` | Planned batch eval throughput and token budget telemetry. |
-| **Sarvam Prism** | `Roadmap` | Planned trace export alongside human-calibrated review verdicts. |
-| **Content Studio** | `Roadmap` | Planned QA gate for generated multilingual audio assets. |
-| **Cowork** | `Roadmap` | Planned team review queues for confirmed voice bug triage. |
-
-## Cumulative Daily Credit Cap
-
-`CreditBreaker` automatically computes the active session ceiling from `TONEOPS_HACKATHON_START_DATE` (`2026-12-25` in IST) and `TONEOPS_DAILY_CREDIT_CAP` (`80.0` cr/day), capped at `TONEOPS_TOTAL_CREDIT_BUDGET` (`1000.0` cr):
-
-- **Day 1 (Dec 25):** `80 cr`
-- **Day 2 (Dec 26):** `160 cr` (Day 1 + Day 2)
-- **Day 3 (Dec 27):** `240 cr` (Day 1 + Day 2 + Day 3)
-- **Day 4 (Dec 28):** `320 cr`
-- **Day 5 (Dec 29):** `400 cr`
-
-Set `TONEOPS_SESSION_CREDIT_CAP` explicitly to override the automatic cumulative cap.
+| **Bulbul** | `Integrated` | Synthesizes multilingual evaluation packs and applies `dict_id` pronunciation overrides. |
+| **Saaras** | `Integrated` | Dual STT (`verbatim` + `codemix`) with word-level timestamps and INR normalization. |
+| **Sarvam 105B** | `Integrated` | Semantic equivalence judgment and one-retry spoken rewrites. |
+| **Mayura / Sarvam Translate** | `Integrated` | Code-mixed translation across 11 Indian locales (`POST /v1/tools/translate`). |
+| **Dictate** | `Integrated` | Transcribes spoken reviewer prompts and voice notes (`POST /v1/tools/dictate`). |
+| **Document AI** | `Integrated` | Extracts risky spoken entities from uploaded documents (`POST /v1/workflows/doc-file-to-tests`). |
+| **Voice Agents** | `Target Audited` | Primary production system verified before release. |
+| **Token Factory** | `Telemetry Endpoint` | Token budget and batch throughput telemetry (`GET /v1/platform/token-telemetry`). |
+| **Sarvam Prism** | `Telemetry Endpoint` | Structured trace export with human verdicts (`GET /v1/platform/traces`). |
+| **Content Studio** | `Telemetry Endpoint` | QA catalog of generated multilingual WAV assets (`GET /v1/platform/assets`). |
+| **Cowork** | `Telemetry Endpoint` | Human triage queue for flagged and unreviewed cases (`GET /v1/platform/triage-queue`). |
 
 ---
 
-## Language Coverage (11 Indian Locales)
+## Credit Governance
+
+`CreditBreaker` computes a cumulative IST session ceiling from `TONEOPS_HACKATHON_START_DATE` (`2026-12-25`) and `TONEOPS_DAILY_CREDIT_CAP` (`80.0` cr/day), bounded by `TONEOPS_TOTAL_CREDIT_BUDGET` (`1000.0` cr):
+
+| Day | Date (IST) | Cumulative Cap |
+| --- | --- | --- |
+| Day 1 | Dec 25 | `80 cr` |
+| Day 2 | Dec 26 | `160 cr` |
+| Day 3 | Dec 27 | `240 cr` |
+| Day 4 | Dec 28 | `320 cr` |
+| Day 5 | Dec 29 | `400 cr` |
+
+Every paid request reserves a conservative estimate under a lock before execution and returns HTTP `402` if a session or per-run cap would be exceeded. Set `TONEOPS_SESSION_CREDIT_CAP` to override the automatic cumulative ceiling.
+
+---
+
+## Locales (11 Indian Languages)
 
 | Code | Language | Code | Language |
 | --- | --- | --- | --- |
@@ -124,13 +136,12 @@ Set `TONEOPS_SESSION_CREDIT_CAP` explicitly to override the automatic cumulative
 
 ---
 
-## Engineering Highlights
+## Key Engineering Notes
 
-- **Deterministic-First Architecture:** Live API testing showed `sarvam-105b` rejects `reasoning_effort="none"` (HTTP `400`) and burns reasoning tokens on `low` effort. Running regex and Indic-digit checkers first keeps checks fast and cheap, with a deterministic rewrite fallback if the LLM returns empty content.
-- **Thread-Safe `CreditBreaker`:** Reserves conservative cost estimates under a lock before every paid call and returns HTTP `402` if a session or per-run cap would be exceeded.
-- **Zero-Secret Client:** `SARVAM_API_KEY` stays server-side in `SecretStr`; Vercel proxies `/api/health` and `/api/v1/*` straight to Render.
-- **Verified `dict_id` Overrides:** Tested live with `client.pronunciation_dictionary.create`, confirming measurable audio and transcript changes when overriding brand and entity pronunciations.
-- **Audio Diagnostics UI:** Interactive `wavesurfer.js` WebAudio waveform with real-timestamp-only red markers, word-by-word Expected vs Heard diff, JSON/Markdown report export, keyboard navigation (`Space`, `J`, `K`), dark mode, and mobile-responsive drawer/card layouts.
+- **Deterministic-First Verification:** `sarvam-105b` rejects `reasoning_effort="none"` (`HTTP 400`). Running Indic-digit and regex entity checks first keeps audits sub-millisecond and inexpensive, invoking the reasoning model only for semantic disambiguation and controlled rewrites.
+- **Persistent Before/After Retest:** `POST /v1/retest-adhoc` executes a complete live rewrite -> TTS -> dual STT cycle on any showcase or custom clip, saving the repaired audio blob in SQLite so the Audio Diagnostics player renders real before/after comparison waveforms.
+- **Verified `dict_id` Overrides:** Validated against `client.pronunciation_dictionary.create` with measurable transcript and audio diffs.
+- **Accessible Diagnostics UI:** `wavesurfer.js` waveforms with real-timestamp failure markers, word-by-word Expected vs Heard diff, JSON/Markdown export, keyboard shortcuts (`Space`, `J`, `K`), dark mode, WebGL2 `ParticleRays` backdrop, and mobile-responsive drawer/card layouts.
 
 ---
 
@@ -155,13 +166,13 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` (and `http://127.0.0.1:8000/docs` for the OpenAPI docs).
+Visit `http://localhost:3000` for the web app and `http://127.0.0.1:8000/docs` for the interactive API reference.
 
 ---
 
-## Architecture Documentation
+## Module Walkthroughs
 
-Detailed module walkthroughs live in [`docs/explained/`](docs/explained/):
+Detailed architecture notes live in [`docs/explained/`](docs/explained/):
 - [`01-frontend-ui-fixtures.md`](docs/explained/01-frontend-ui-fixtures.md)
 - [`02-backend-skeleton-credit-breaker.md`](docs/explained/02-backend-skeleton-credit-breaker.md)
 - [`03-day1-smoke-script.md`](docs/explained/03-day1-smoke-script.md)
@@ -174,6 +185,6 @@ Detailed module walkthroughs live in [`docs/explained/`](docs/explained/):
 
 ## Stack
 
-- **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js
-- **Backend:** Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer`, Docker (Render)
-- **Testing & Linting:** `pytest`, `ruff`, `tsc --noEmit`
+- **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js, WebGL2 GLSL
+- **Backend:** Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, SQLite, `sarvamai==0.1.54a1`, `jiwer`, Docker (Render)
+- **Verification:** `pytest`, `ruff`, `tsc --noEmit`

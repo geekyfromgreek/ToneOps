@@ -1,101 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="ToneOps closed evaluation and one-retry repair architecture loop">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-label="Deep midnight orbital diagram showing ToneOps closed evaluation and one-retry repair loop">
   <defs>
-    <linearGradient id="loopBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#111118" />
-      <stop offset="100%" stop-color="#1B1928" />
+    <radialGradient id="nightGlow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#6750B9" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#272448" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#121324" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B9A8FF"/>
+      <stop offset="50%" stop-color="#58D6A4"/>
+      <stop offset="100%" stop-color="#F6B26B"/>
     </linearGradient>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7D73B5" />
-    </marker>
-    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2BB079" />
-    </marker>
-    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D48A18" />
-    </marker>
   </defs>
 
-  <rect width="1200" height="320" rx="18" fill="url(#loopBg)" stroke="#2C2940" />
+  <rect width="1200" height="410" rx="28" fill="#121324"/>
+  <rect width="1200" height="410" rx="28" fill="url(#nightGlow)"/>
 
-  <text x="36" y="38" fill="#9D90EC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="600">CLOSED-LOOP GUARDRAIL PIPELINE</text>
-  <text x="36" y="64" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="21" font-weight="700">
-    Synthesize, double-check, repair once, and calibrate against human ears.
-  </text>
+  <!-- Subtle stars / dots -->
+  <circle cx="92" cy="88" r="1.5" fill="#B9A8FF" opacity="0.5"/>
+  <circle cx="174" cy="318" r="1.8" fill="#58D6A4" opacity="0.45"/>
+  <circle cx="1064" cy="96" r="1.6" fill="#F6B26B" opacity="0.55"/>
+  <circle cx="1116" cy="294" r="1.4" fill="#B9A8FF" opacity="0.4"/>
+  <circle cx="312" cy="54" r="1.2" fill="#FFFFFF" opacity="0.3"/>
+  <circle cx="888" cy="356" r="1.3" fill="#FFFFFF" opacity="0.35"/>
 
-  <!-- Node 1: Bulbul TTS -->
-  <g transform="translate(36, 98)">
-    <rect x="0" y="0" width="192" height="106" rx="12" fill="#1E1C2D" stroke="#4D4478" />
-    <text x="16" y="26" fill="#A99DF5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">01 · SYNTHESIZE</text>
-    <text x="16" y="50" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Bulbul TTS</text>
-    <text x="16" y="72" fill="#B7B4CA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">5 risk packs · 11 locales</text>
-    <text x="16" y="90" fill="#8D89A6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">strict (model, speaker)</text>
+  <text x="600" y="48" text-anchor="middle" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.8" fill="#A79ED6">CLOSED-LOOP GUARDRAIL ARCHITECTURE</text>
+
+  <!-- Concentric orbital rings -->
+  <ellipse cx="600" cy="218" rx="430" ry="128" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-opacity="0.58" stroke-dasharray="8 7"/>
+  <ellipse cx="600" cy="218" rx="275" ry="86" fill="none" stroke="#6750B9" stroke-width="1.2" stroke-opacity="0.38"/>
+
+  <!-- Center core -->
+  <circle cx="600" cy="218" r="68" fill="#1C1A35" stroke="#8C7AE6" stroke-width="1.8"/>
+  <text x="600" y="210" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="700" fill="#F4F2FF">1-Retry</text>
+  <text x="600" y="232" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#58D6A4">CREDIT GATE</text>
+
+  <!-- Node 1: Synthesize (Left) -->
+  <g transform="translate(80, 178)">
+    <rect width="194" height="80" rx="18" fill="#1D1F36" stroke="#7A65CE" stroke-width="1.3"/>
+    <text x="18" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#B9A8FF">01  ·  BULBUL</text>
+    <text x="18" y="48" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Synthesize Packs</text>
+    <text x="18" y="67" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#AAA8C4">5 domains · 11 locales</text>
   </g>
 
-  <!-- Arrow 1 -> 2 -->
-  <path d="M228 151 L262 151" stroke="#7D73B5" stroke-width="2" marker-end="url(#arrow)" />
-  <circle cx="232" cy="151" r="4" fill="#8C78E6">
-    <animate attributeName="cx" values="230;258" dur="1.4s" repeatCount="indefinite" />
-  </circle>
-
-  <!-- Node 2: Saaras Dual STT -->
-  <g transform="translate(268, 98)">
-    <rect x="0" y="0" width="198" height="106" rx="12" fill="#1E1C2D" stroke="#4D4478" />
-    <text x="16" y="26" fill="#A99DF5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">02 · TRANSCRIBE</text>
-    <text x="16" y="50" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Saaras Dual STT</text>
-    <text x="16" y="72" fill="#B7B4CA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">verbatim + codemix</text>
-    <text x="16" y="90" fill="#8D89A6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">real word timestamps</text>
+  <!-- Node 2: Dual STT (Top Left-Center) -->
+  <g transform="translate(318, 72)">
+    <rect width="212" height="80" rx="18" fill="#1D1F36" stroke="#58D6A4" stroke-width="1.3"/>
+    <text x="18" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#58D6A4">02  ·  SAARAS DUAL STT</text>
+    <text x="18" y="48" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Verbatim + Codemix</text>
+    <text x="18" y="67" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#AAA8C4">Word timings + INR norm</text>
   </g>
 
-  <!-- Arrow 2 -> 3 -->
-  <path d="M466 151 L500 151" stroke="#7D73B5" stroke-width="2" marker-end="url(#arrow)" />
-  <circle cx="470" cy="151" r="4" fill="#8C78E6">
-    <animate attributeName="cx" values="468;496" dur="1.4s" begin="0.3s" repeatCount="indefinite" />
-  </circle>
-
-  <!-- Node 3: Deterministic Audit -->
-  <g transform="translate(506, 98)">
-    <rect x="0" y="0" width="206" height="106" rx="12" fill="#1A2622" stroke="#2D6E53" />
-    <text x="16" y="26" fill="#5EE0A8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">03 · AUDIT FIRST</text>
-    <text x="16" y="50" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Indic Entity Rules</text>
-    <text x="16" y="72" fill="#BCE8D5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">9 Unicode digit blocks</text>
-    <text x="16" y="90" fill="#7ACBA7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">&lt; 1 ms · zero LLM cost</text>
+  <!-- Node 3: Deterministic Audit (Top Right-Center) -->
+  <g transform="translate(670, 72)">
+    <rect width="218" height="80" rx="18" fill="#1D1F36" stroke="#F6B26B" stroke-width="1.3"/>
+    <text x="18" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#F6B26B">03  ·  RULE ENGINE</text>
+    <text x="18" y="48" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Indic Entity Audit</text>
+    <text x="18" y="67" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#AAA8C4">9 Indic scripts · &lt; 1 ms</text>
   </g>
 
-  <!-- Arrow 3 -> 4 -->
-  <path d="M712 151 L746 151" stroke="#D48A18" stroke-width="2" marker-end="url(#arrowAmber)" />
-  <circle cx="716" cy="151" r="4" fill="#F0B14A">
-    <animate attributeName="cx" values="714;742" dur="1.4s" begin="0.6s" repeatCount="indefinite" />
-  </circle>
-
-  <!-- Node 4: Repair Once -->
-  <g transform="translate(752, 98)">
-    <rect x="0" y="0" width="198" height="106" rx="12" fill="#2A2018" stroke="#7A561F" />
-    <text x="16" y="26" fill="#FFD17A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">04 · REPAIR ONCE</text>
-    <text x="16" y="50" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">105B + dict_id</text>
-    <text x="16" y="72" fill="#EDD6AF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Rewrite or alias override</text>
-    <text x="16" y="90" fill="#C9A875" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">hard 1-retry credit cap</text>
+  <!-- Node 4: 105B Repair (Right) -->
+  <g transform="translate(926, 178)">
+    <rect width="194" height="80" rx="18" fill="#1D1F36" stroke="#E87A64" stroke-width="1.3"/>
+    <text x="18" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#F59B88">04  ·  SARVAM 105B</text>
+    <text x="18" y="48" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Rewrite &amp; Retest</text>
+    <text x="18" y="67" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#AAA8C4">Before/after audio diff</text>
   </g>
 
-  <!-- Arrow 4 -> 5 -->
-  <path d="M950 151 L984 151" stroke="#2BB079" stroke-width="2" marker-end="url(#arrowGreen)" />
-  <circle cx="954" cy="151" r="4" fill="#5EE0A8">
-    <animate attributeName="cx" values="952;980" dur="1.4s" begin="0.9s" repeatCount="indefinite" />
-  </circle>
-
-  <!-- Node 5: Human Review -->
-  <g transform="translate(990, 98)">
-    <rect x="0" y="0" width="174" height="106" rx="12" fill="#231D36" stroke="#6750B9" />
-    <text x="16" y="26" fill="#C4B8FF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">05 · CALIBRATE</text>
-    <text x="16" y="50" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Human Review</text>
-    <text x="16" y="72" fill="#D5CCF7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Bug · STT slip · Valid</text>
-    <text x="16" y="90" fill="#A99DF5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">precision &amp; recall</text>
+  <!-- Node 5: Human Calibration (Bottom Center) -->
+  <g transform="translate(480, 298)">
+    <rect width="240" height="76" rx="18" fill="#1D1F36" stroke="#B9A8FF" stroke-width="1.3"/>
+    <text x="18" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#B9A8FF">05  ·  HUMAN CALIBRATION</text>
+    <text x="18" y="47" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Sign-off &amp; Scorecard</text>
+    <text x="18" y="64" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#AAA8C4">Bug vs STT slip vs variant</text>
   </g>
-
-  <!-- Return feedback arc from Node 5 back to Node 1 -->
-  <path d="M1077 204 L1077 258 Q1077 272 1063 272 L146 272 Q132 272 132 258 L132 210" fill="none" stroke="#4D4478" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrow)" />
-  <rect x="442" y="258" width="316" height="28" rx="14" fill="#181724" stroke="#3B365A" />
-  <text x="600" y="276" text-anchor="middle" fill="#CFC9ED" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Confirmed bugs &amp; verified fixes feed regression packs</text>
-  <circle cx="1077" cy="272" r="4" fill="#8C78E6">
-    <animate attributeName="cx" values="1070;138" dur="5.2s" repeatCount="indefinite" />
-  </circle>
 </svg>

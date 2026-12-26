@@ -841,6 +841,92 @@ def create_app(
         persistence.save_run(run)
         return target
 
+    @app.post("/v1/retest-adhoc", tags=["runs"])
+    async def retest_adhoc(
+        payload: dict[str, object],
+        request: Request,
+        cb: BreakerDep,
+    ) -> dict[str, object]:
+        """Run a real live Sarvam 105B rewrite + TTS + dual STT retest on any showcase or custom clip."""
+        from toneops.schemas import FailedField, FixAttempt
+
+        input_text = str(payload.get("inputText", "")).strip()
+        if not input_text:
+            raise HTTPException(status_code=422, detail="Provide inputText to retest.")
+
+        case_id = str(payload.get("caseId", "ADHOC"))
+        pack = str(payload.get("pack", "banking"))
+        language = str(payload.get("language", "hi-IN"))
+        model = str(payload.get("model", "bulbul:v4-flash"))
+        requested_speaker = str(payload.get("speaker", "ishita_hi_banking"))
+        if model == "beta-voice" and not request.app.state.settings.has_beta_voice():
+            model = "bulbul:v4-flash"
+        speaker = pick_speaker_for_model(model, requested_speaker)  # type: ignore[arg-type]
+
+        before_wer = float(payload.get("wer", 0.5) or 0.5)
+        before_audio_url = str(payload.get("beforeAudioUrl", ""))
+        verbatim = str(payload.get("verbatimTranscript", ""))
+        codemix = str(payload.get("codemixTranscript", ""))
+        reason = str(payload.get("failedReason", "Pronunciation or normalization mismatch."))
+
+        run_id = f"fix-{uuid4().hex[:8]}"
+        spec = EvalCaseSpec(
+            case_id=case_id,
+            pack=pack,  # type: ignore[arg-type]
+            language=language,  # type: ignore[arg-type]
+            text=input_text,
+            entities=extract_entities_from_text(input_text),
+        )
+        dummy_fields = (
+            [
+                FailedField(
+                    id=f"{run_id}-f0",
+                    field_name="speech_output",
+                    field_type="code_mix",
+                    expected_value=input_text[:80],
+                    accepted_forms=[input_text[:80]],
+                    heard_value=(codemix or verbatim)[:80],
+                    reason=reason,
+                )
+            ]
+            if reason
+            else []
+        )
+        dummy_item = CaseEvaluation(
+            id=f"{run_id}-{case_id}",
+            case_id=case_id,
+            pack=spec.pack,
+            language=spec.language,
+            model=model,  # type: ignore[arg-type]
+            speaker=speaker,
+            input_text=input_text,
+            verbatim_transcript=verbatim,
+            codemix_transcript=codemix,
+            audio_url=before_audio_url,
+            duration_sec=1.0,
+            ttfa_ms=0,
+            cost_credits=0.0,
+            wer=before_wer,
+            entity_f1=0.0,
+            status="fail",
+            failed_fields=dummy_fields,
+        )
+        client = get_or_create_voice_client(request)
+        root: Path = request.app.state.audio_root
+        fix: FixAttempt = repair_case_once(
+            run_id=run_id,
+            item=dummy_item,
+            spec=spec,
+            client=client,
+            breaker=cb,
+            audio_root=root,
+        )
+        after_name = fix.after_audio_url.rsplit("/", 1)[-1]
+        after_file = root / run_id / after_name
+        if after_file.is_file():
+            persistence.save_audio(run_id, after_name, after_file.read_bytes())
+        return fix.model_dump(by_alias=True)
+
     @app.get("/v1/runs/{run_id}/export", tags=["runs"])
     async def export_run_report(run_id: str, store: StoreDep) -> dict[str, object]:
         """Export a structured JSON + Markdown evaluation and bug report for a run."""
@@ -889,30 +975,79 @@ def create_app(
 
     @app.get("/v1/scorecard", response_model=ScorecardSummary, tags=["scorecard"])
     async def get_scorecard(cb: BreakerDep, store: StoreDep) -> ScorecardSummary:
+        from toneops.schemas import ModelScoreRow
+
         snap = cb.snapshot()
         all_items = [item for run in store.values() for item in run.items]
         labelled = [i for i in all_items if i.human_label != "unreviewed"]
         repaired = [i for i in all_items if i.fix_attempt is not None]
         fixed = [i for i in repaired if i.fix_attempt and i.fix_attempt.outcome == "fixed"]
         worse = [i for i in repaired if i.fix_attempt and i.fix_attempt.outcome == "worse"]
+
+        # Dynamic judge precision / recall against human-labelled clips
+        tp = sum(1 for i in labelled if i.status != "pass" and i.human_label == "confirmed_bug")
+        fp = sum(
+            1
+            for i in labelled
+            if i.status != "pass" and i.human_label in ("stt_error", "valid_variant")
+        )
+        fn = sum(1 for i in labelled if i.status == "pass" and i.human_label == "confirmed_bug")
+        precision = round(tp / (tp + fp), 3) if (tp + fp) > 0 else 0.0
+        recall = round(tp / (tp + fn), 3) if (tp + fn) > 0 else 0.0
+
+        # Group real per-model comparison rows
+        by_model: dict[str, list[CaseEvaluation]] = {}
+        for item in all_items:
+            by_model.setdefault(item.model, []).append(item)
+
+        def _percentile(values: list[int], pct: float) -> int:
+            if not values:
+                return 0
+            ordered = sorted(values)
+            idx = min(len(ordered) - 1, max(0, round((len(ordered) - 1) * pct)))
+            return ordered[idx]
+
+        model_rows = [
+            ModelScoreRow(
+                model=model,  # type: ignore[arg-type]
+                cases_run=len(items),
+                entity_pass_rate=round(
+                    sum(1 for i in items if i.status == "pass") / len(items), 3
+                ),
+                mean_wer=round(sum(i.wer for i in items) / len(items), 3),
+                p50_ttfa_ms=_percentile([i.ttfa_ms for i in items], 0.50),
+                p95_ttfa_ms=_percentile([i.ttfa_ms for i in items], 0.95),
+                credits_per_case=round(sum(i.cost_credits for i in items) / len(items), 3),
+            )
+            for model, items in sorted(by_model.items())
+        ]
+
+        flagged_items = [i for i in all_items if i.status != "pass"]
+        if flagged_items:
+            top = flagged_items[0]
+            detail = top.failed_fields[0].reason if top.failed_fields else f"status={top.status}"
+            failure_note = f"{len(flagged_items)} flagged case(s) active. Latest: {top.case_id} ({top.model}, WER {top.wer:.2f}) - {detail}"
+        elif all_items:
+            failure_note = "All evaluated cases passed deterministic checks. Add adversarial cases or label clips to calibrate judge accuracy."
+        else:
+            failure_note = "No evaluations executed yet on this instance. Run a custom sentence or workflow to populate live metrics."
+
         return ScorecardSummary(
             is_sample_data=len(all_items) == 0,
             sample_notice=(
                 "No live evaluations executed yet."
                 if len(all_items) == 0
-                else f"Computed from {len(all_items)} evaluated case(s)."
+                else f"Computed dynamically from {len(all_items)} evaluated case(s) across {len(model_rows)} model(s)."
             ),
             credits_used=float(snap["session_used"]),
             credit_budget=float(snap["total_budget"]),
             human_labelled_clips=len(labelled),
-            judge_precision=0.0,
-            judge_recall=0.0,
+            judge_precision=precision,
+            judge_recall=recall,
             fix_recovery_rate=round(len(fixed) / len(repaired), 3) if repaired else 0.0,
             worse_after_fix_count=len(worse),
-            honest_failure_note=(
-                "Precision and recall require human-labelled clips across pass and fail buckets."
-            ),
-            model_rows=[],
+            honest_failure_note=failure_note,
+            model_rows=model_rows,
         )
 
     return app

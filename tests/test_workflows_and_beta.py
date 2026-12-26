@@ -186,3 +186,72 @@ def test_doc_file_upload_and_platform_stack_endpoints(tmp_path: Path) -> None:
     ):
         resp = client.get(path)
         assert resp.status_code == 200, f"{path} returned {resp.status_code}"
+
+
+def test_dynamic_scorecard_computes_model_rows_and_judge_metrics(tmp_path: Path) -> None:
+    cfg = Settings(_env_file=None)
+    client = TestClient(create_app(cfg, voice_client=_FakeMultiModelClient(), audio_root=tmp_path / "a"))
+
+    created = client.post(
+        "/v1/runs",
+        json={
+            "title": "Scorecard test",
+            "packs": [],
+            "models": ["bulbul:v4-flash", "bulbul:v3"],
+            "speaker": "aparna_en_companion",
+            "creditCap": 5,
+            "customCases": [{"text": "Due on 3/11 for Rs. 1,840", "language": "en-IN", "pack": "banking"}],
+        },
+    )
+    assert created.status_code == 201
+    run_id = created.json()["id"]
+    executed = client.post(f"/v1/runs/{run_id}/execute")
+    assert executed.status_code == 200
+    item_id = executed.json()["items"][0]["id"]
+
+    review = client.post(f"/v1/runs/{run_id}/cases/{item_id}/review", json={"label": "confirmed_bug"})
+    assert review.status_code == 200
+
+    sc = client.get("/v1/scorecard")
+    assert sc.status_code == 200
+    body = sc.json()
+    assert body["isSampleData"] is False
+    assert body["humanLabelledClips"] == 1
+    assert len(body["modelRows"]) == 2
+    assert "model" in body["modelRows"][0]
+    assert isinstance(body["honestFailureNote"], str) and len(body["honestFailureNote"]) > 0
+
+
+def test_retest_adhoc_and_deterministic_rewrite_fallback(tmp_path: Path) -> None:
+    from toneops.pipeline import deterministic_rewrite_fallback
+
+    cleaned = deterministic_rewrite_fallback("<hapyp>Due on 3/11 for ₹1,840 [LAUGHH]")
+    assert "<hapyp>" not in cleaned
+    assert "[LAUGHH]" not in cleaned
+    assert "3 November" in cleaned
+    assert "Rs. 1840" in cleaned
+
+    cfg = Settings(_env_file=None)
+    client = TestClient(create_app(cfg, voice_client=_FakeMultiModelClient(), audio_root=tmp_path / "a"))
+    resp = client.post(
+        "/v1/retest-adhoc",
+        json={
+            "caseId": "ADV-DATE-SLASH-EN",
+            "pack": "banking",
+            "language": "en-IN",
+            "model": "bulbul:v4-flash",
+            "speaker": "aparna_en_companion",
+            "inputText": "Your payment is due on 3/11.",
+            "verbatimTranscript": "Your payment is due on three by eleven.",
+            "codemixTranscript": "Your payment is due on 3/11.",
+            "wer": 0.35,
+            "beforeAudioUrl": "/sample-audio/ADV-DATE-SLASH-EN.wav",
+            "failedReason": "Slash date spoken as fraction.",
+        },
+    )
+    assert resp.status_code == 200
+    fix = resp.json()
+    assert fix["afterAudioUrl"].startswith("/v1/audio/fix-")
+    assert "outcome" in fix
+    assert "afterText" in fix
+    assert "beforeText" in fix

@@ -1,90 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" role="img" aria-label="Three real-world voice failure scenarios showing why aggregate WER misses critical errors">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Three pastel art-print triptych showing Indian voice agent failures in Banking, Railways, and Healthcare">
   <defs>
-    <linearGradient id="storyBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#13131A" />
-      <stop offset="100%" stop-color="#1B1927" />
-    </linearGradient>
-    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
-      <stop offset="50%" stop-color="#8C78E6" stop-opacity="0.14" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-    </linearGradient>
+    <filter id="cardLift" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#221D2E" flood-opacity="0.06"/>
+    </filter>
   </defs>
 
-  <rect width="1200" height="330" rx="18" fill="url(#storyBg)" stroke="#2C2940" />
+  <rect width="1200" height="360" rx="26" fill="#FFFFFF" stroke="#EBE7F2" stroke-width="1"/>
+  <text x="48" y="46" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#6D6580">THE SILENT FAILURE TRIPTYCH  /  WHY AGGREGATE WER HIDES REAL RISK</text>
 
-  <!-- Header -->
-  <text x="36" y="38" fill="#9D90EC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="600">WHY AGGREGATE WER HIDES REAL BUGS</text>
-  <text x="36" y="64" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">
-    One wrong digit ruins the whole call, even when the voice sounds fluent.
-  </text>
-
-  <!-- Panel 1: Banking -->
-  <g transform="translate(36, 86)">
-    <rect x="0" y="0" width="360" height="212" rx="14" fill="#1C1B26" stroke="#37334F" />
-    <rect x="0" y="0" width="360" height="6" rx="3" fill="#E05246" />
-    <text x="20" y="34" fill="#F5A39C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">01 · BANKING · HI-IN</text>
-    <rect x="256" y="18" width="84" height="22" rx="11" fill="#3B1D22" stroke="#803538" />
-    <text x="298" y="33" text-anchor="middle" fill="#FF8C82" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">10x ERROR</text>
-
-    <text x="20" y="66" fill="#9E9BB5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">EXPECTED PROMPT</text>
-    <text x="20" y="88" fill="#EAE8F6" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">"आपका EMI ₹1,840 है"</text>
-
-    <line x1="20" y1="106" x2="340" y2="106" stroke="#2D2A3F" />
-
-    <text x="20" y="128" fill="#9E9BB5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">WHAT THE CALLER HEARD</text>
-    <rect x="20" y="138" width="320" height="34" rx="8" fill="#2E1B20" stroke="#7A2E30" />
-    <text x="32" y="160" fill="#FFB3AC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600">"एक सौ चौरासी रुपये" (₹184)</text>
-
-    <text x="20" y="195" fill="#B6B3CA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Impact: Trailing zero dropped on INR amount.</text>
-    <circle cx="332" cy="191" r="4" fill="#E05246">
-      <animate attributeName="opacity" values="1;0.25;1" dur="2.1s" repeatCount="indefinite" />
-    </circle>
+  <!-- Card 1: Banking (Soft Coral) -->
+  <g transform="translate(48, 70)" filter="url(#cardLift)">
+    <rect width="344" height="248" rx="22" fill="#FDEEE9" stroke="#F4D3C8"/>
+    <circle cx="292" cy="54" r="34" fill="#E3644B" fill-opacity="0.14"/>
+    <text x="26" y="38" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#B9402C">01  ·  BANKING</text>
+    <text x="26" y="102" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" fill="#2B1C19">&#8377;1,840</text>
+    <text x="26" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#9E3728">Currency comma &amp; zero drop</text>
+    <line x1="26" y1="150" x2="318" y2="150" stroke="#EAC8BD" stroke-width="1"/>
+    <text x="26" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#5D423C">Expected: "one thousand eight forty"</text>
+    <text x="26" y="200" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#5D423C">Risk: single dropped digit ruins payment</text>
+    <rect x="26" y="214" width="118" height="22" rx="11" fill="#E3644B" fill-opacity="0.16"/>
+    <text x="85" y="229" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#A63522">EXACT AMOUNT</text>
   </g>
 
-  <!-- Panel 2: Railways -->
-  <g transform="translate(420, 86)">
-    <rect x="0" y="0" width="360" height="212" rx="14" fill="#1C1B26" stroke="#37334F" />
-    <rect x="0" y="0" width="360" height="6" rx="3" fill="#D48A18" />
-    <text x="20" y="34" fill="#F2C97D" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">02 · RAILWAYS · MR-IN / EN</text>
-    <rect x="242" y="18" width="98" height="22" rx="11" fill="#352814" stroke="#805B1D" />
-    <text x="291" y="33" text-anchor="middle" fill="#FFD17A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">MISSING DIGIT</text>
-
-    <text x="20" y="66" fill="#9E9BB5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">EXPECTED PROMPT</text>
-    <text x="20" y="88" fill="#EAE8F6" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">"Your PNR is 2418907563"</text>
-
-    <line x1="20" y1="106" x2="340" y2="106" stroke="#2D2A3F" />
-
-    <text x="20" y="128" fill="#9E9BB5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">WHAT THE CALLER HEARD</text>
-    <rect x="20" y="138" width="320" height="34" rx="8" fill="#2D2418" stroke="#7A561F" />
-    <text x="32" y="160" fill="#FFE0A3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600">24189_7563 (9 digits spoken)</text>
-
-    <text x="20" y="195" fill="#B6B3CA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Impact: Ticket lookup fails silently on IVR.</text>
-    <circle cx="332" cy="191" r="4" fill="#D48A18">
-      <animate attributeName="opacity" values="1;0.25;1" dur="2.1s" begin="0.7s" repeatCount="indefinite" />
-    </circle>
+  <!-- Card 2: Railways (Warm Saffron) -->
+  <g transform="translate(428, 70)" filter="url(#cardLift)">
+    <rect width="344" height="248" rx="22" fill="#FDF4E3" stroke="#F0DFBC"/>
+    <rect x="262" y="24" width="56" height="56" rx="14" fill="#D98A1F" fill-opacity="0.12" transform="rotate(14 290 52)"/>
+    <text x="26" y="38" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#9A5D10">02  ·  RAILWAYS</text>
+    <text x="26" y="102" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" fill="#2A2215">PNR 10-d</text>
+    <text x="26" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#8C530D">Alphanumeric code truncation</text>
+    <line x1="26" y1="150" x2="318" y2="150" stroke="#EAD7B0" stroke-width="1"/>
+    <text x="26" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#5B492D">IFSC, PNR, and OTP require digit parity.</text>
+    <text x="26" y="200" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#5B492D">One extra zero breaks ticket lookup.</text>
+    <rect x="26" y="214" width="124" height="22" rx="11" fill="#D98A1F" fill-opacity="0.18"/>
+    <text x="88" y="229" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#8A510B">SEQUENCE CHECK</text>
   </g>
 
-  <!-- Panel 3: Health -->
-  <g transform="translate(804, 86)">
-    <rect x="0" y="0" width="360" height="212" rx="14" fill="#1C1B26" stroke="#37334F" />
-    <rect x="0" y="0" width="360" height="6" rx="3" fill="#8C78E6" />
-    <text x="20" y="34" fill="#C4B8FF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">03 · HEALTH · CODE-MIX</text>
-    <rect x="242" y="18" width="98" height="22" rx="11" fill="#272042" stroke="#5E4DB2" />
-    <text x="291" y="33" text-anchor="middle" fill="#CFC4FF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">SAFETY RISK</text>
-
-    <text x="20" y="66" fill="#9E9BB5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">EXPECTED PROMPT</text>
-    <text x="20" y="88" fill="#EAE8F6" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">"Subah 2.5 mg tablet lijiye"</text>
-
-    <line x1="20" y1="106" x2="340" y2="106" stroke="#2D2A3F" />
-
-    <text x="20" y="128" fill="#9E9BB5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">WHAT THE CALLER HEARD</text>
-    <rect x="20" y="138" width="320" height="34" rx="8" fill="#261E38" stroke="#5E4DB2" />
-    <text x="32" y="160" fill="#DCD4FF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600">"Subah 25 mg tablet lijiye"</text>
-
-    <text x="20" y="195" fill="#B6B3CA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Impact: Decimal point lost in clinical dose.</text>
-    <circle cx="332" cy="191" r="4" fill="#8C78E6">
-      <animate attributeName="opacity" values="1;0.25;1" dur="2.1s" begin="1.4s" repeatCount="indefinite" />
-    </circle>
+  <!-- Card 3: Healthcare (Sage Mint) -->
+  <g transform="translate(808, 70)" filter="url(#cardLift)">
+    <rect width="344" height="248" rx="22" fill="#EAF6F0" stroke="#C5E5D5"/>
+    <circle cx="288" cy="196" r="44" fill="#1F7A55" fill-opacity="0.09"/>
+    <text x="26" y="38" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#196A49">03  ·  HEALTHCARE</text>
+    <text x="26" y="102" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" fill="#162921">2.5 mg</text>
+    <text x="26" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#186646">Decimal &amp; unit safety risk</text>
+    <line x1="26" y1="150" x2="318" y2="150" stroke="#C5E2D3" stroke-width="1"/>
+    <text x="26" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#2F5243">2.5 mg misread as 25 mg is a 10x error.</text>
+    <text x="26" y="200" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#2F5243">Decimal point verified before sign-off.</text>
+    <rect x="26" y="214" width="122" height="22" rx="11" fill="#1F7A55" fill-opacity="0.16"/>
+    <text x="87" y="229" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#165F41">DOSAGE GUARD</text>
   </g>
 </svg>

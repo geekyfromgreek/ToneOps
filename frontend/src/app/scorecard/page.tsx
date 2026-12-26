@@ -4,8 +4,74 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useUiState } from "@/components/AppShell";
 import { StatePanel } from "@/components/StatePanel";
-import { getScorecard } from "@/lib/api";
-import type { ScorecardSummary } from "@/lib/types";
+import { getScorecard, listRuns } from "@/lib/api";
+import { SAMPLE_RUNS } from "@/lib/fixtures";
+import type { CaseEvaluation, ModelScoreRow, ScorecardSummary } from "@/lib/types";
+
+function computeDynamicScorecard(
+  items: CaseEvaluation[],
+  creditsUsed: number,
+  creditBudget: number,
+  isShowcase: boolean,
+): ScorecardSummary {
+  const labelled = items.filter((i) => i.humanLabel !== "unreviewed");
+  const repaired = items.filter((i) => i.fixAttempt !== null);
+  const fixed = repaired.filter((i) => i.fixAttempt?.outcome === "fixed");
+  const worse = repaired.filter((i) => i.fixAttempt?.outcome === "worse");
+
+  const tp = labelled.filter((i) => i.status !== "pass" && i.humanLabel === "confirmed_bug").length;
+  const fp = labelled.filter(
+    (i) => i.status !== "pass" && (i.humanLabel === "stt_error" || i.humanLabel === "valid_variant"),
+  ).length;
+  const fn = labelled.filter((i) => i.status === "pass" && i.humanLabel === "confirmed_bug").length;
+  const precision = tp + fp > 0 ? tp / (tp + fp) : 0;
+  const recall = tp + fn > 0 ? tp / (tp + fn) : 0;
+
+  const grouped = new Map<string, CaseEvaluation[]>();
+  for (const item of items) {
+    const arr = grouped.get(item.model) ?? [];
+    arr.push(item);
+    grouped.set(item.model, arr);
+  }
+  const percentile = (vals: number[], p: number) => {
+    if (vals.length === 0) return 0;
+    const sorted = [...vals].sort((a, b) => a - b);
+    return sorted[Math.min(sorted.length - 1, Math.round((sorted.length - 1) * p))];
+  };
+  const modelRows: ModelScoreRow[] = [...grouped.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([model, rows]) => ({
+      model: model as ModelScoreRow["model"],
+      casesRun: rows.length,
+      entityPassRate: rows.filter((r) => r.status === "pass").length / rows.length,
+      meanWer: rows.reduce((s, r) => s + r.wer, 0) / rows.length,
+      p50TtfaMs: percentile(rows.map((r) => r.ttfaMs), 0.5),
+      p95TtfaMs: percentile(rows.map((r) => r.ttfaMs), 0.95),
+      creditsPerCase: rows.reduce((s, r) => s + r.costCredits, 0) / rows.length,
+    }));
+
+  const flagged = items.filter((i) => i.status !== "pass");
+  const top = flagged[0];
+  const note = top
+    ? `${flagged.length} flagged case(s) across ${modelRows.length} model(s). Top issue: ${top.caseId} (${top.model}, WER ${top.wer.toFixed(2)}) - ${top.failedFields[0]?.reason ?? top.status}`
+    : "All evaluated clips passed deterministic entity verification.";
+
+  return {
+    isSampleData: isShowcase,
+    sampleNotice: isShowcase
+      ? `Computed dynamically from ${items.length} real showcase audio clips across ${modelRows.length} models. Run new tests to append live results.`
+      : `Computed dynamically from ${items.length} evaluated case(s) across ${modelRows.length} model(s).`,
+    creditsUsed,
+    creditBudget,
+    humanLabelledClips: labelled.length,
+    judgePrecision: precision,
+    judgeRecall: recall,
+    fixRecoveryRate: repaired.length > 0 ? fixed.length / repaired.length : 0,
+    worseAfterFixCount: worse.length,
+    honestFailureNote: note,
+    modelRows,
+  };
+}
 
 export default function ScorecardPage() {
   const { viewState, setViewState } = useUiState();
@@ -15,21 +81,29 @@ export default function ScorecardPage() {
 
   useEffect(() => {
     let active = true;
-    getScorecard(false).then(async (liveRes) => {
+    Promise.all([getScorecard(false), listRuns(false)]).then(([liveRes, runsRes]) => {
       if (!active) return;
-      const hasLiveData =
-        !liveRes.isSampleData &&
-        (liveRes.data.creditsUsed > 0 || liveRes.data.humanLabelledClips > 0);
-      if (hasLiveData) {
-        setScorecard(liveRes.data);
+      const liveItems = runsRes.isSampleData
+        ? []
+        : runsRes.data.flatMap((r) => r.items);
+      if (liveItems.length > 0) {
+        const computed =
+          liveRes.data.modelRows && liveRes.data.modelRows.length > 0
+            ? liveRes.data
+            : computeDynamicScorecard(
+                liveItems,
+                liveRes.data.creditsUsed,
+                liveRes.data.creditBudget,
+                false,
+              );
+        setScorecard(computed);
         setIsSampleData(false);
-        setLoading(false);
-        return;
+      } else {
+        const showcaseItems = SAMPLE_RUNS.flatMap((r) => r.items);
+        const totalCr = showcaseItems.reduce((s, i) => s + i.costCredits, 0);
+        setScorecard(computeDynamicScorecard(showcaseItems, totalCr, 1000, true));
+        setIsSampleData(true);
       }
-      const sampleRes = await getScorecard(true);
-      if (!active) return;
-      setScorecard(sampleRes.data);
-      setIsSampleData(true);
       setLoading(false);
     });
     return () => {

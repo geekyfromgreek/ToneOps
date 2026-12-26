@@ -1,73 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Real adversarial findings discovered across 18 live multilingual audio clips">
-  <defs>
-    <linearGradient id="fnBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#12121A" />
-      <stop offset="100%" stop-color="#1B1926" />
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" width="1200" height="350" role="img" aria-label="Graphite specimen sheet documenting four verified adversarial voice evaluation findings">
+  <rect width="1200" height="350" rx="26" fill="#171821"/>
+  <line x1="48" y1="62" x2="1152" y2="62" stroke="#2D2F3E" stroke-width="1"/>
+  <text x="48" y="42" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#9FA3BD">ADVERSARIAL SPECIMEN SHEET  /  18 RECORDED CLIPS  (2 FAIL · 2 REVIEW · 14 PASS)</text>
+  <text x="1152" y="42" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6F748F">REAL AUDIO ARTIFACTS</text>
 
-  <rect width="1200" height="320" rx="20" fill="url(#fnBg)" stroke="#2F2B44" />
-
-  <text x="42" y="40" fill="#F5A39C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">REAL ADVERSARIAL FINDINGS · 18 LIVE AUDIO CLIPS</text>
-  <text x="42" y="70" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.4">
-    Evidence-backed voice bugs caught before release.
-  </text>
-
-  <!-- Summary pill right -->
-  <g transform="translate(866, 36)">
-    <rect x="0" y="0" width="90" height="30" rx="15" fill="#3B1D22" stroke="#853538" />
-    <text x="45" y="19" text-anchor="middle" fill="#FF9E94" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">2 FAIL</text>
-    <rect x="98" y="0" width="100" height="30" rx="15" fill="#352814" stroke="#855D1E" />
-    <text x="148" y="19" text-anchor="middle" fill="#FFD17A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">2 REVIEW</text>
-    <rect x="206" y="0" width="88" height="30" rx="15" fill="#163026" stroke="#286E52" />
-    <text x="250" y="19" text-anchor="middle" fill="#6EE6B3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">14 PASS</text>
+  <!-- Specimen 1 -->
+  <g transform="translate(48, 86)">
+    <rect width="260" height="220" rx="18" fill="#1F212E" stroke="#36394D"/>
+    <rect x="20" y="20" width="60" height="22" rx="6" fill="#4A2124"/>
+    <text x="50" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#FF8C82">FAIL</text>
+    <text x="20" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-TAG-LEAK-HI</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#A9ADC4">Misspelled markup tag</text>
+    <text x="20" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#FF9E96">&lt;hapyp&gt; + [LAUGHH]</text>
+    <line x1="20" y1="138" x2="240" y2="138" stroke="#313447"/>
+    <text x="20" y="162" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">"Less than happy, greater</text>
+    <text x="20" y="180" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">than..." spoken aloud.</text>
+    <text x="20" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7D829E">TAG SANITIZE FIX READY</text>
   </g>
 
-  <!-- Finding 1 -->
-  <g transform="translate(42, 98)">
-    <rect x="0" y="0" width="268" height="186" rx="14" fill="#21181E" stroke="#7D3035" />
-    <text x="18" y="28" fill="#FF8C82" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">FAIL · ADV-TAG-LEAK-HI</text>
-    <text x="18" y="54" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Markup Tag Leakage</text>
-    <text x="18" y="80" fill="#D4C2C7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">&lt;happy&gt; ... [LAUGH]</text>
-    <line x1="18" y1="96" x2="250" y2="96" stroke="#4D292F" />
-    <text x="18" y="120" fill="#FFB3AC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Spoken aloud as:</text>
-    <text x="18" y="140" fill="#FFB3AC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">"Less than happy,</text>
-    <text x="18" y="158" fill="#FFB3AC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">greater than ... LAH"</text>
+  <!-- Specimen 2 -->
+  <g transform="translate(329, 86)">
+    <rect width="260" height="220" rx="18" fill="#1F212E" stroke="#36394D"/>
+    <rect x="20" y="20" width="60" height="22" rx="6" fill="#4A2124"/>
+    <text x="50" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#FF8C82">FAIL</text>
+    <text x="20" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-DATE-SLASH-EN</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#A9ADC4">Numeric slash date</text>
+    <text x="20" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#FF9E96">3/11 -&gt; fraction</text>
+    <line x1="20" y1="138" x2="240" y2="138" stroke="#313447"/>
+    <text x="20" y="162" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">Read aloud as "three by</text>
+    <text x="20" y="180" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">eleven" instead of 3 Nov.</text>
+    <text x="20" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7D829E">EXPAND DATE FIX READY</text>
   </g>
 
-  <!-- Finding 2 -->
-  <g transform="translate(324, 98)">
-    <rect x="0" y="0" width="268" height="186" rx="14" fill="#21181E" stroke="#7D3035" />
-    <text x="18" y="28" fill="#FF8C82" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">FAIL · ADV-DATE-SLASH-EN</text>
-    <text x="18" y="54" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Slash Date as Fraction</text>
-    <text x="18" y="80" fill="#D4C2C7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">appointment on 3/11</text>
-    <line x1="18" y1="96" x2="250" y2="96" stroke="#4D292F" />
-    <text x="18" y="120" fill="#FFB3AC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Spoken aloud as:</text>
-    <text x="18" y="140" fill="#FFB3AC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">"three by eleven"</text>
-    <text x="18" y="158" fill="#C9A8AE" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">instead of 3 November</text>
+  <!-- Specimen 3 -->
+  <g transform="translate(610, 86)">
+    <rect width="260" height="220" rx="18" fill="#1F212E" stroke="#36394D"/>
+    <rect x="20" y="20" width="76" height="22" rx="6" fill="#463519"/>
+    <text x="58" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#F6C16C">REVIEW</text>
+    <text x="20" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-IFSC-EN</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#A9ADC4">Dual STT disagreement</text>
+    <text x="20" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#F6C16C">SBIN0001234 vs 0000</text>
+    <line x1="20" y1="138" x2="240" y2="138" stroke="#313447"/>
+    <text x="20" y="162" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">Verbatim heard 3 zeros;</text>
+    <text x="20" y="180" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">codemix inserted a 4th.</text>
+    <text x="20" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7D829E">HUMAN STT VERDICT</text>
   </g>
 
-  <!-- Finding 3 -->
-  <g transform="translate(606, 98)">
-    <rect x="0" y="0" width="268" height="186" rx="14" fill="#221D15" stroke="#7D5A20" />
-    <text x="18" y="28" fill="#FFD17A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">REVIEW · ADV-IFSC-EN</text>
-    <text x="18" y="54" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">IFSC Extra-Zero STT Slip</text>
-    <text x="18" y="80" fill="#D9CCB4" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Expected: SBIN0001234</text>
-    <line x1="18" y1="96" x2="250" y2="96" stroke="#4D3A1C" />
-    <text x="18" y="120" fill="#FFE0A3" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Codemix STT returned:</text>
-    <text x="18" y="140" fill="#FFE0A3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">SBIN00001234 (4 zeros!)</text>
-    <text x="18" y="158" fill="#CBB896" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Verbatim heard 3 zeros</text>
-  </g>
-
-  <!-- Finding 4 -->
-  <g transform="translate(888, 98)">
-    <rect x="0" y="0" width="270" height="186" rx="14" fill="#221D15" stroke="#7D5A20" />
-    <text x="18" y="28" fill="#FFD17A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">REVIEW · ADV-ABBR-EN</text>
-    <text x="18" y="54" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">₹50K &amp; Account 0042</text>
-    <text x="18" y="80" fill="#D9CCB4" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Model: bulbul:v3</text>
-    <line x1="18" y1="96" x2="252" y2="96" stroke="#4D3A1C" />
-    <text x="18" y="120" fill="#FFE0A3" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Codemix formatting slip:</text>
-    <text x="18" y="140" fill="#FFE0A3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">"fifty THOUSAND ... To</text>
-    <text x="18" y="158" fill="#FFE0A3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">AccountEnding Zero Zero"</text>
+  <!-- Specimen 4 -->
+  <g transform="translate(891, 86)">
+    <rect width="260" height="220" rx="18" fill="#1F212E" stroke="#36394D"/>
+    <rect x="20" y="20" width="76" height="22" rx="6" fill="#463519"/>
+    <text x="58" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#F6C16C">REVIEW</text>
+    <text x="20" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-ABBR-EN</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#A9ADC4">Codemix casing/spacing</text>
+    <text x="20" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#F6C16C">AccountEnding 0042</text>
+    <line x1="20" y1="138" x2="240" y2="138" stroke="#313447"/>
+    <text x="20" y="162" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">"fifty THOUSAND Rupees</text>
+    <text x="20" y="180" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">To AccountEnding..."</text>
+    <text x="20" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7D829E">BULBUL V3 ARTIFACT</text>
   </g>
 </svg>

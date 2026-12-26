@@ -193,16 +193,35 @@ export async function triggerFixRetest(
   evalId: string,
   useSampleOnly = true,
   runId?: string,
+  item?: CaseEvaluation,
 ): Promise<ApiResult<CaseEvaluation["fixAttempt"]>> {
-  if (useSampleOnly || !runId) {
-    const fallback = SAMPLE_RUNS[0].items[0].fixAttempt;
-    return { data: structuredClone(fallback), isSampleData: true };
+  if (!useSampleOnly && runId && !runId.startsWith("run-sample-")) {
+    const updated = await fetchJson<CaseEvaluation>(
+      `/runs/${encodeURIComponent(runId)}/cases/${encodeURIComponent(evalId)}/retest`,
+      { method: "POST" },
+    );
+    return { data: updated.fixAttempt, isSampleData: false };
   }
-  const updated = await fetchJson<CaseEvaluation>(
-    `/runs/${encodeURIComponent(runId)}/cases/${encodeURIComponent(evalId)}/retest`,
-    { method: "POST" },
-  );
-  return { data: updated.fixAttempt, isSampleData: false };
+  if (item) {
+    const fix = await fetchJson<NonNullable<CaseEvaluation["fixAttempt"]>>("/retest-adhoc", {
+      method: "POST",
+      body: JSON.stringify({
+        caseId: item.caseId,
+        inputText: item.inputText,
+        verbatimTranscript: item.verbatimTranscript,
+        codemixTranscript: item.codemixTranscript,
+        failedReason: item.failedFields[0]?.reason ?? "Pronunciation mismatch.",
+        language: item.language,
+        pack: item.pack,
+        model: item.model,
+        speaker: item.speaker,
+        wer: item.wer,
+        beforeAudioUrl: item.audioUrl,
+      }),
+    });
+    return { data: fix, isSampleData: false };
+  }
+  return { data: null, isSampleData: true };
 }
 
 export async function getScorecard(useSampleOnly = true): Promise<ApiResult<ScorecardSummary>> {
