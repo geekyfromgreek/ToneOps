@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import ParticleRays from "@/components/ParticleRays";
+import PillNav, { type PillNavItem } from "@/components/PillNav";
 import type { ViewState } from "@/lib/types";
 
 interface UiContextValue {
@@ -33,6 +34,45 @@ const NAV_ITEMS = [
   { href: "/#Work", label: "Work" },
   { href: "/runs/run-sample-001", label: "Diagnostics" },
   { href: "/scorecard", label: "Scorecard" },
+];
+
+const PILL_NAV_ITEMS: PillNavItem[] = [
+  ...NAV_ITEMS,
+  { label: "A/B Arena", href: "/#run-launcher" },
+  { label: "Translate + Audit", href: "/#workflows" },
+  { label: "Doc to Tests", href: "/#workflows" },
+  { label: "Dictate to Test", href: "/#workflows" },
+  { label: "Ecosystem", href: "/#ecosystem" },
+  {
+    label: "Doc AI Parse",
+    href: "https://toneops.onrender.com/docs#/tools/tool_doc_ai_parse_v1_tools_doc_ai_parse_post",
+    external: true,
+  },
+  {
+    label: "Doc Translate",
+    href: "https://toneops.onrender.com/docs#/tools/tool_doc_translate_create_v1_tools_doc_translate_jobs_post",
+    external: true,
+  },
+  {
+    label: "Dubbing QA",
+    href: "https://toneops.onrender.com/docs#/tools/tool_dubbing_create_v1_tools_dubbing_jobs_post",
+    external: true,
+  },
+  {
+    label: "Voice Watermark",
+    href: "https://toneops.onrender.com/docs#/tools/tool_voice_cloning_watermark_v1_tools_voice_cloning_watermark_post",
+    external: true,
+  },
+  {
+    label: "Cloned Voices",
+    href: "https://toneops.onrender.com/docs#/tools/tool_voice_cloning_voices_v1_tools_voice_cloning_voices_get",
+    external: true,
+  },
+  {
+    label: "Decisions Audit",
+    href: "https://toneops.onrender.com/docs#/tools/tool_decisions_evaluate_v1_tools_decisions_evaluate_post",
+    external: true,
+  },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -118,89 +158,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
 
           <header className="relative z-40 mx-auto w-full max-w-[1320px] px-4 sm:px-6 pt-3 sm:pt-4 pb-2">
-            {/* Desktop Pixgro 3-part header */}
-            <div className="hidden md:flex items-center justify-between gap-3">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2.5 text-xl font-bold font-display text-[#6750B9] whitespace-nowrap"
-              >
-                <img
-                  src="/images/toneops-logo.svg"
-                  alt="ToneOps logo"
-                  width={34}
-                  height={34}
-                  className="w-8.5 h-8.5 rounded-full shrink-0 shadow-sm"
-                />
-                <span>ToneOps</span>
-              </Link>
-
-              <nav
-                aria-label="Primary navigation"
-                className="flex items-center gap-1 rounded-full bg-[#14141A] px-2.5 py-2 shadow-sm"
-              >
-                {NAV_ITEMS.map((item) => {
-                  const active =
-                    item.href === "/"
-                      ? pathname === "/"
-                      : !item.href.startsWith("/#") &&
-                        pathname.startsWith(item.href.split("/").slice(0, 2).join("/"));
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`relative px-3.5 py-1.5 text-sm rounded-full transition-colors duration-150 whitespace-nowrap ${
-                        active ? "text-white font-medium" : "text-white/80 hover:text-white"
-                      }`}
+            {/* Desktop glass PillNav containing all routes, workflows, and SDK tools */}
+            <div className="hidden md:block">
+              <PillNav
+                logo="/images/toneops-logo.svg"
+                logoAlt="ToneOps"
+                items={PILL_NAV_ITEMS}
+                activeHref={pathname}
+                itemStyle="pill"
+                hoverEffect="fill"
+                indicator="dot"
+                layout="split"
+                surface="glass"
+                size="md"
+                bounce={0.3}
+                stretch={0.5}
+                collapse="auto"
+                intro
+                rightSlot={
+                  <>
+                    <button
+                      type="button"
+                      onClick={toggleDark}
+                      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full border border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors whitespace-nowrap"
                     >
-                      {active ? (
-                        <motion.span
-                          layoutId="pixgro-nav-pill"
-                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                          className="absolute inset-0 rounded-full bg-[#6750B9]"
-                        />
-                      ) : null}
-                      <span className="relative z-10">{item.label}</span>
+                      {isDark ? "Light" : "Dark"}
+                    </button>
+                    <Link
+                      href="/runs/run-sample-001"
+                      className="pixgro-cta inline-flex items-center justify-center px-5 py-2 text-xs font-semibold rounded-full text-white whitespace-nowrap"
+                    >
+                      Open Diagnostics
                     </Link>
-                  );
-                })}
-                <span aria-hidden="true" className="mx-1 h-4 w-px bg-white/15" />
-                <button
-                  type="button"
-                  aria-label="Toggle tools and workflows menu"
-                  aria-expanded={mobileMenuOpen}
-                  onClick={() => setMobileMenuOpen((v) => !v)}
-                  className={`inline-flex items-center justify-center w-8 h-8 rounded-full transition-colors ${
-                    mobileMenuOpen
-                      ? "bg-[#6750B9] text-white"
-                      : "text-white/85 hover:text-white hover:bg-white/10"
-                  }`}
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                    {mobileMenuOpen ? (
-                      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-                    ) : (
-                      <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-                    )}
-                  </svg>
-                </button>
-              </nav>
-
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={toggleDark}
-                  aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors whitespace-nowrap"
-                >
-                  {isDark ? "Light" : "Dark"}
-                </button>
-                <Link
-                  href="/runs/run-sample-001"
-                  className="pixgro-cta inline-flex items-center justify-center px-6 py-3 text-sm font-medium rounded-full text-white whitespace-nowrap"
-                >
-                  Open Diagnostics
-                </Link>
-              </div>
+                  </>
+                }
+              />
             </div>
 
             {/* Mobile single-row header */}
@@ -246,7 +239,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            {/* Collapsible nav drawer (mobile + desktop 3-line menu) */}
+            {/* Collapsible mobile nav drawer */}
             <AnimatePresence initial={false}>
               {mobileMenuOpen ? (
                 <motion.div
@@ -254,9 +247,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="overflow-hidden mt-3 md:flex md:justify-center"
+                  className="md:hidden overflow-hidden mt-3"
                 >
-                  <div className="w-full md:w-[540px] rounded-3xl bg-[#14141A] border border-white/10 text-white p-4 space-y-4 shadow-2xl">
+                  <div className="rounded-3xl bg-[#14141A] text-white p-4 space-y-4 shadow-xl">
                     <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-1.5">
                       {NAV_ITEMS.map((item) => {
                         const active =
