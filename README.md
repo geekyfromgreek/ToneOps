@@ -105,7 +105,7 @@ The homepage also embeds an **18.6-second catch-and-repair demo video** ([watch 
 
 ---
 
-## Platform Coverage (11 Sarvam Products)
+## Platform Coverage (10 Live SDK Integrations + 5 Platform Surfaces)
 
 | Product | Status | Role in ToneOps |
 | --- | --- | --- |
