@@ -303,6 +303,68 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </div>
                     </div>
 
+                    <div className="pt-3 border-t border-white/10 space-y-2">
+                      <div className="text-[11px] font-medium text-white/50 px-1">
+                        Extended SDK tools
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 text-xs">
+                        <a
+                          href="https://toneops.onrender.com/docs#/tools/tool_doc_ai_parse_v1_tools_doc_ai_parse_post"
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Doc AI Parse
+                        </a>
+                        <a
+                          href="https://toneops.onrender.com/docs#/tools/tool_doc_translate_create_v1_tools_doc_translate_jobs_post"
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Doc Translate
+                        </a>
+                        <a
+                          href="https://toneops.onrender.com/docs#/tools/tool_dubbing_create_v1_tools_dubbing_jobs_post"
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Dubbing QA
+                        </a>
+                        <a
+                          href="https://toneops.onrender.com/docs#/tools/tool_voice_cloning_watermark_v1_tools_voice_cloning_watermark_post"
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Voice Watermark
+                        </a>
+                        <a
+                          href="https://toneops.onrender.com/docs#/tools/tool_voice_cloning_voices_v1_tools_voice_cloning_voices_get"
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Cloned Voices
+                        </a>
+                        <a
+                          href="https://toneops.onrender.com/docs#/tools/tool_decisions_evaluate_v1_tools_decisions_evaluate_post"
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                        >
+                          Decisions Audit
+                        </a>
+                      </div>
+                    </div>
+
                     <Link
                       href="/runs/run-sample-001"
                       onClick={() => setMobileMenuOpen(false)}
