@@ -149,7 +149,13 @@ function IntroStatement() {
           spoken mistakes and proving every fix in one retry.
         </motion.p>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8"
+        >
           <div>
             <div className="font-display text-2xl sm:text-3xl lg:text-[36px] font-semibold text-[#3d4048] dark:text-white tabular-nums tracking-tight">
               0.27→0.08
@@ -182,9 +188,181 @@ function IntroStatement() {
               Banking, Rail, Clinical
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
+  );
+}
+
+function StickyWorkCard({
+  card,
+  index,
+}: {
+  card: (typeof WORK_CARDS)[number];
+  index: number;
+}) {
+  const ref = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const scale = useTransform(scrollYProgress, [0, 0.45, 1], [0.95, 1, 0.96]);
+  const rotate = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    [index % 2 === 0 ? -1.2 : 1.2, 0, index % 2 === 0 ? 1 : -1],
+  );
+  const imgScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.08, 1, 1.04]);
+
+  return (
+    <motion.article
+      ref={ref}
+      style={{ scale, rotate }}
+      className="lg:sticky lg:top-8 rounded-[36px] sm:rounded-[48px] bg-[#1c1b22] text-white p-6 sm:p-10 md:p-12 relative overflow-hidden shadow-2xl border border-white/[0.06]"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -bottom-24 w-80 h-80 rounded-full bg-[#6958cc]/25 blur-3xl"
+      />
+
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-4 flex flex-col justify-between space-y-6 lg:min-h-[340px]">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-white/75">
+              <span
+                className="w-2.5 h-2.5 rounded-full"
+                style={{ background: "linear-gradient(135deg, #9ec3f6, #6958cc)" }}
+              />
+              <span>{card.index}</span>
+            </div>
+            <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white">
+              {card.title}
+            </h3>
+          </div>
+
+          <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-xs">
+            {card.summary}
+          </p>
+        </div>
+
+        <div className="lg:col-span-4 flex justify-center">
+          <div className="w-full max-w-[340px] aspect-square rounded-[24px] overflow-hidden border border-white/10">
+            <motion.img
+              style={{ scale: imgScale }}
+              src={card.image}
+              alt={card.alt}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+
+        <div className="lg:col-span-4 flex flex-col justify-between space-y-8 lg:min-h-[340px]">
+          <div className="space-y-3">
+            <div className="text-xs font-medium text-white/60">Guardrails Applied</div>
+            <div className="flex flex-wrap gap-2">
+              {card.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-3.5 py-1.5 text-xs sm:text-sm rounded-full bg-white/[0.08] border border-white/25 text-white"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-white/10">
+            <div>
+              <div className="text-xs text-white/60">{card.metricALabel}</div>
+              <div className="font-display text-xl sm:text-3xl font-semibold text-white tabular-nums mt-1 break-all">
+                {card.metricAValue}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-white/60">{card.metricBLabel}</div>
+              <div className="font-display text-xl sm:text-3xl font-semibold text-[#9B8AFB] tabular-nums mt-1">
+                {card.metricBValue}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+function CrossedMarquee() {
+  const ref = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const shiftRight = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  const shiftLeft = useTransform(scrollYProgress, [0, 1], ["6%", "-6%"]);
+
+  return (
+    <section
+      ref={ref}
+      aria-label="Guardrail capabilities marquee"
+      className="relative py-14 sm:py-20 overflow-x-clip"
+    >
+      <div className="relative -mx-6 sm:-mx-16">
+        <div className="rotate-[2deg] sm:rotate-[3deg] bg-[#1c1b22] text-white py-4 sm:py-5 border-y border-white/10 overflow-hidden">
+          <motion.div
+            style={{ x: shiftRight }}
+            className="flex items-center gap-6 sm:gap-8 text-lg sm:text-2xl font-display font-semibold whitespace-nowrap w-max"
+          >
+            {[
+              "Dual STT Audit",
+              "Real Word Timestamps",
+              "One-Retry Fix",
+              "Credit Breaker",
+              "Human Sign-Off",
+              "Dual STT Audit",
+              "Real Word Timestamps",
+              "One-Retry Fix",
+              "Credit Breaker",
+              "Human Sign-Off",
+            ].map((item, i) => (
+              <span key={`dark-${item}-${i}`} className="inline-flex items-center gap-6 sm:gap-8">
+                <span>{item}</span>
+                <span className="text-[#8C7AE6]" aria-hidden="true">
+                  ✦
+                </span>
+              </span>
+            ))}
+          </motion.div>
+        </div>
+
+        <div
+          className="-mt-4 sm:-mt-6 -rotate-[2deg] sm:-rotate-[3deg] text-white py-4 sm:py-5 shadow-lg overflow-hidden"
+          style={{ background: "linear-gradient(299deg, #7d64c5 10%, #5a4b99 86%)" }}
+        >
+          <motion.div
+            style={{ x: shiftLeft }}
+            className="flex items-center gap-6 sm:gap-8 text-lg sm:text-2xl font-display font-semibold whitespace-nowrap w-max"
+          >
+            {[
+              "AI Voice Harness",
+              "Multilingual Guardrail",
+              "Sarvam 105B Repair",
+              "Release Gate",
+              "AI Voice Harness",
+              "Multilingual Guardrail",
+              "Sarvam 105B Repair",
+              "Release Gate",
+            ].map((item, i) => (
+              <span key={`purple-${item}-${i}`} className="inline-flex items-center gap-6 sm:gap-8">
+                <span>{item}</span>
+                <span className="text-white/75" aria-hidden="true">
+                  ✦
+                </span>
+              </span>
+            ))}
+          </motion.div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -196,7 +374,9 @@ export function StorySection() {
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const watermarkY = useTransform(heroScroll, [0, 1], ["0%", "-18%"]);
+  const watermarkY = useTransform(heroScroll, [0, 1], ["0%", "-24%"]);
+  const badgeRotate = useTransform(heroScroll, [0, 1], [0, 180]);
+  const heroImgScale = useTransform(heroScroll, [0, 1], [1, 1.08]);
 
   return (
     <div className="space-y-24 pb-8">
@@ -291,9 +471,10 @@ export function StorySection() {
               aria-label="Inspect flagged BANK-HI-01 failure"
               className="hidden sm:flex absolute left-1/2 -top-[58px] -translate-x-1/2 z-30 w-[124px] h-[124px] rounded-full bg-[#1b1a21] border-4 border-[var(--bg)] items-center justify-center shadow-lg group"
             >
-              <svg
+              <motion.svg
+                style={{ rotate: badgeRotate }}
                 viewBox="0 0 120 120"
-                className="w-[106px] h-[106px] spin-slow text-white/90"
+                className="w-[106px] h-[106px] text-white/90"
                 aria-hidden="true"
               >
                 <defs>
@@ -307,7 +488,7 @@ export function StorySection() {
                     AI VOICE GUARDRAIL • VERIFY BEFORE RELEASE •
                   </textPath>
                 </text>
-              </svg>
+              </motion.svg>
               <span className="absolute w-10 h-10 rounded-full border border-white/25 flex items-center justify-center text-white group-hover:bg-[#6958cc] transition-colors">
                 <svg className="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M8 5v14l11-7z" />
@@ -317,7 +498,8 @@ export function StorySection() {
 
             {/* Hero Media Card */}
             <div className="relative rounded-t-[36px] sm:rounded-t-[52px] overflow-hidden h-[300px] sm:h-[440px]">
-              <img
+              <motion.img
+                style={{ scale: heroImgScale }}
                 src="/images/art-hero-prism.jpg"
                 alt="Translucent architectural glass prism refracting warm light"
                 className="w-full h-full object-cover"
@@ -408,146 +590,28 @@ export function StorySection() {
       </section>
 
       {/* 3. CROSSED DIAGONAL MARQUEE BANDS */}
-      <section aria-label="Guardrail capabilities marquee" className="relative py-14 sm:py-20 overflow-x-clip">
-        <div className="relative -mx-6 sm:-mx-16">
-          <div className="rotate-[2deg] sm:rotate-[3deg] bg-[#1c1b22] text-white py-4 sm:py-5 border-y border-white/10">
-            <div className="marquee-track items-center gap-6 sm:gap-8 text-lg sm:text-2xl font-display font-semibold whitespace-nowrap">
-              {[
-                "Dual STT Audit",
-                "Real Word Timestamps",
-                "One-Retry Fix",
-                "Credit Breaker",
-                "Human Sign-Off",
-                "Dual STT Audit",
-                "Real Word Timestamps",
-                "One-Retry Fix",
-                "Credit Breaker",
-                "Human Sign-Off",
-              ].map((item, i) => (
-                <span key={`dark-${item}-${i}`} className="inline-flex items-center gap-6 sm:gap-8">
-                  <span>{item}</span>
-                  <span className="text-[#8C7AE6]" aria-hidden="true">
-                    ✦
-                  </span>
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div
-            className="-mt-4 sm:-mt-6 -rotate-[2deg] sm:-rotate-[3deg] text-white py-4 sm:py-5 shadow-lg"
-            style={{ background: "linear-gradient(299deg, #7d64c5 10%, #5a4b99 86%)" }}
-          >
-            <div className="marquee-track-reverse items-center gap-6 sm:gap-8 text-lg sm:text-2xl font-display font-semibold whitespace-nowrap">
-              {[
-                "AI Voice Harness",
-                "Multilingual Guardrail",
-                "Sarvam 105B Repair",
-                "Release Gate",
-                "AI Voice Harness",
-                "Multilingual Guardrail",
-                "Sarvam 105B Repair",
-                "Release Gate",
-              ].map((item, i) => (
-                <span key={`purple-${item}-${i}`} className="inline-flex items-center gap-6 sm:gap-8">
-                  <span>{item}</span>
-                  <span className="text-white/75" aria-hidden="true">
-                    ✦
-                  </span>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <CrossedMarquee />
 
       {/* 4. #Work - RECENT AUDITS (3-COLUMN DARK #1c1b22 CARDS WITH 1:1 SQUARES) */}
       <section id="Work" className="space-y-10">
-        <div className="text-center space-y-3">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="text-center space-y-3"
+        >
           <h2 className="font-display text-4xl sm:text-6xl lg:text-[72px] font-semibold text-[#3d4048] dark:text-white tracking-[-0.04em]">
             Recent Audits
           </h2>
           <p className="text-sm sm:text-base text-[#57576b] dark:text-white/70">
             Three hard multilingual speech failure modes caught and guarded by ToneOps.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="space-y-6">
-          {WORK_CARDS.map((card) => (
-            <article
-              key={card.index}
-              className="rounded-[36px] sm:rounded-[48px] bg-[#1c1b22] text-white p-6 sm:p-10 md:p-12 relative overflow-hidden"
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-24 -bottom-24 w-80 h-80 rounded-full bg-[#6958cc]/25 blur-3xl"
-              />
-
-              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                {/* Left column: dot + index, title, description */}
-                <div className="lg:col-span-4 flex flex-col justify-between space-y-6 lg:min-h-[340px]">
-                  <div className="space-y-3">
-                    <div className="inline-flex items-center gap-2 text-xs font-semibold text-white/75">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full"
-                        style={{ background: "linear-gradient(135deg, #9ec3f6, #6958cc)" }}
-                      />
-                      <span>{card.index}</span>
-                    </div>
-                    <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white">
-                      {card.title}
-                    </h3>
-                  </div>
-
-                  <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-xs">
-                    {card.summary}
-                  </p>
-                </div>
-
-                {/* Center column: 1:1 square artistic image */}
-                <div className="lg:col-span-4 flex justify-center">
-                  <div className="w-full max-w-[340px] aspect-square rounded-[24px] overflow-hidden border border-white/10">
-                    <img
-                      src={card.image}
-                      alt={card.alt}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                </div>
-
-                {/* Right column: tags + metrics */}
-                <div className="lg:col-span-4 flex flex-col justify-between space-y-8 lg:min-h-[340px]">
-                  <div className="space-y-3">
-                    <div className="text-xs font-medium text-white/60">Guardrails Applied</div>
-                    <div className="flex flex-wrap gap-2">
-                      {card.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-3.5 py-1.5 text-xs sm:text-sm rounded-full bg-white/[0.08] border border-white/25 text-white"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-white/10">
-                    <div>
-                      <div className="text-xs text-white/60">{card.metricALabel}</div>
-                      <div className="font-display text-xl sm:text-3xl font-semibold text-white tabular-nums mt-1 break-all">
-                        {card.metricAValue}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-white/60">{card.metricBLabel}</div>
-                      <div className="font-display text-xl sm:text-3xl font-semibold text-[#9B8AFB] tabular-nums mt-1">
-                        {card.metricBValue}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>
+        <div className="space-y-8">
+          {WORK_CARDS.map((card, idx) => (
+            <StickyWorkCard key={card.index} card={card} index={idx} />
           ))}
         </div>
       </section>
