@@ -1,88 +1,135 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="ToneOps: Evaluation harness and guardrails for Indian voice agents">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="ToneOps storytelling hero banner showing an Indian voice error caught and fixed before release">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1b1a21" />
-      <stop offset="68%" stop-color="#1b1a21" />
-      <stop offset="100%" stop-color="#5a4b99" />
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111118" />
+      <stop offset="55%" stop-color="#181724" />
+      <stop offset="100%" stop-color="#1f1a33" />
     </linearGradient>
-    <linearGradient id="pill" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#7d64c5" />
-      <stop offset="100%" stop-color="#5a4b99" />
-    </linearGradient>
-    <radialGradient id="glow" cx="82%" cy="50%" r="42%">
-      <stop offset="0%" stop-color="#7d64c5" stop-opacity="0.38" />
-      <stop offset="100%" stop-color="#1b1a21" stop-opacity="0" />
+    <radialGradient id="glow1" cx="78%" cy="40%" r="42%">
+      <stop offset="0%" stop-color="#6750B9" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#6750B9" stop-opacity="0" />
     </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8C78E6" />
+      <stop offset="100%" stop-color="#5B8DEF" />
+    </linearGradient>
+    <linearGradient id="passGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1F7A55" />
+      <stop offset="100%" stop-color="#2BB079" />
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#05050A" flood-opacity="0.55" />
+    </filter>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1" />
+    </pattern>
   </defs>
 
-  <rect width="1200" height="320" rx="28" fill="url(#bg)" />
-  <rect width="1200" height="320" rx="28" fill="url(#glow)" />
+  <rect width="1200" height="420" rx="20" fill="url(#bg)" />
+  <rect width="1200" height="420" rx="20" fill="url(#grid)" />
+  <rect width="1200" height="420" rx="20" fill="url(#glow1)" />
 
-  <!-- Subtle vertical grid hairlines -->
-  <line x1="80" y1="0" x2="80" y2="320" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
-  <line x1="1120" y1="0" x2="1120" y2="320" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
+  <!-- Top brand strip -->
+  <g transform="translate(56, 46)">
+    <circle cx="14" cy="14" r="14" fill="#6750B9" />
+    <path d="M8 14 L12 9 L16 19 L20 14" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="38" y="20" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" letter-spacing="-0.3">ToneOps</text>
+    <rect x="130" y="2" width="166" height="24" rx="12" fill="#232234" stroke="#393654" />
+    <circle cx="144" cy="14" r="4" fill="#2BB079">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite" />
+    </circle>
+    <text x="155" y="18" fill="#D7D5E8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">LIVE GUARDRAIL API</text>
+  </g>
 
-  <!-- Brand badge -->
-  <circle cx="104" cy="76" r="20" fill="url(#pill)" />
-  <rect x="93" y="71" width="3.5" height="10" rx="1.7" fill="#ffffff" />
-  <rect x="99" y="65" width="3.5" height="22" rx="1.7" fill="#ffffff" />
-  <rect x="105" y="69" width="3.5" height="14" rx="1.7" fill="#ffffff" />
-  <rect x="111" y="67" width="3.5" height="18" rx="1.7" fill="#ffffff" />
-  <text x="136" y="83" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">ToneOps</text>
+  <!-- Left editorial headline -->
+  <g transform="translate(56, 128)">
+    <text x="0" y="0" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2">
+      Catch the spoken error
+    </text>
+    <text x="0" y="54" fill="url(#accent)" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2">
+      before your caller hears it.
+    </text>
+    <text x="0" y="98" fill="#B4B2C7" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="400">
+      Evaluation harness and release guardrail for Indian multilingual voice agents.
+    </text>
+    <text x="0" y="122" fill="#B4B2C7" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="400">
+      Detects currency, PNR, dosage, and code-mix slips, then verifies a one-retry fix.
+    </text>
 
-  <!-- Main copy -->
-  <text x="84" y="156" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.2">Is your voice agent</text>
-  <text x="84" y="208" fill="#a897ff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.2">India-ready?</text>
-  <text x="84" y="252" fill="#d0cfe0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="400">Evaluation harness, repair loop, and release guardrail across 11 Indian locales.</text>
+    <!-- Stat pills -->
+    <g transform="translate(0, 158)">
+      <rect x="0" y="0" width="128" height="32" rx="16" fill="#212030" stroke="#36334D" />
+      <text x="64" y="20" text-anchor="middle" fill="#EAE8F8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600">11 Indian Locales</text>
 
-  <!-- Animated waveform bars on right -->
-  <g transform="translate(800, 160)">
-    <rect x="0" y="-22" width="8" height="44" rx="4" fill="#8C7AE6">
-      <animate attributeName="height" values="44;96;44" dur="1.8s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-22;-48;-22" dur="1.8s" repeatCount="indefinite" />
-    </rect>
-    <rect x="22" y="-42" width="8" height="84" rx="4" fill="#a897ff">
-      <animate attributeName="height" values="84;34;84" dur="1.6s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-42;-17;-42" dur="1.6s" repeatCount="indefinite" />
-    </rect>
-    <rect x="44" y="-58" width="8" height="116" rx="4" fill="#ffffff" fill-opacity="0.9">
-      <animate attributeName="height" values="116;52;116" dur="2.1s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-58;-26;-58" dur="2.1s" repeatCount="indefinite" />
-    </rect>
-    <rect x="66" y="-30" width="8" height="60" rx="4" fill="#C2362B">
-      <animate attributeName="height" values="60;108;60" dur="1.5s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-30;-54;-30" dur="1.5s" repeatCount="indefinite" />
-    </rect>
-    <rect x="88" y="-46" width="8" height="92" rx="4" fill="#C2362B">
-      <animate attributeName="height" values="92;42;92" dur="1.9s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-46;-21;-46" dur="1.9s" repeatCount="indefinite" />
-    </rect>
-    <rect x="110" y="-26" width="8" height="52" rx="4" fill="#34D399">
-      <animate attributeName="height" values="52;104;52" dur="1.7s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-26;-52;-26" dur="1.7s" repeatCount="indefinite" />
-    </rect>
-    <rect x="132" y="-50" width="8" height="100" rx="4" fill="#34D399">
-      <animate attributeName="height" values="100;48;100" dur="2.2s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-50;-24;-50" dur="2.2s" repeatCount="indefinite" />
-    </rect>
-    <rect x="154" y="-34" width="8" height="68" rx="4" fill="#8C7AE6">
-      <animate attributeName="height" values="68;112;68" dur="1.8s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-34;-56;-34" dur="1.8s" repeatCount="indefinite" />
-    </rect>
-    <rect x="176" y="-20" width="8" height="40" rx="4" fill="#a897ff">
-      <animate attributeName="height" values="40;88;40" dur="2.0s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-20;-44;-20" dur="2.0s" repeatCount="indefinite" />
-    </rect>
-    <rect x="198" y="-38" width="8" height="76" rx="4" fill="#ffffff" fill-opacity="0.75">
-      <animate attributeName="height" values="76;30;76" dur="1.6s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-38;-15;-38" dur="1.6s" repeatCount="indefinite" />
-    </rect>
-    <rect x="220" y="-24" width="8" height="48" rx="4" fill="#8C7AE6">
-      <animate attributeName="height" values="48;94;48" dur="1.9s" repeatCount="indefinite" />
-      <animate attributeName="y" values="-24;-47;-24" dur="1.9s" repeatCount="indefinite" />
-    </rect>
+      <rect x="138" y="0" width="98" height="32" rx="16" fill="#212030" stroke="#36334D" />
+      <text x="187" y="20" text-anchor="middle" fill="#EAE8F8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600">5 Risk Packs</text>
 
-    <!-- Status caption below waveform -->
-    <text x="114" y="88" text-anchor="middle" fill="#a897ff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600">DETECT  ·  REPAIR  ·  RE-VERIFY</text>
+      <rect x="246" y="0" width="136" height="32" rx="16" fill="#212030" stroke="#36334D" />
+      <text x="314" y="20" text-anchor="middle" fill="#EAE8F8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600">9 Indic Digit Scripts</text>
+
+      <rect x="392" y="0" width="122" height="32" rx="16" fill="#182C25" stroke="#255A44" />
+      <text x="453" y="20" text-anchor="middle" fill="#5EE0A8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600">24/24 Tests Pass</text>
+    </g>
+  </g>
+
+  <!-- Right storytelling card: Live Catch -> Repair -> Pass -->
+  <g transform="translate(658, 66)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="486" height="292" rx="18" fill="#1B1A26" stroke="#312E48" stroke-width="1.2" />
+
+    <!-- Window chrome -->
+    <rect x="0" y="0" width="486" height="40" rx="18" fill="#222030" />
+    <rect x="0" y="22" width="486" height="18" fill="#222030" />
+    <circle cx="20" cy="20" r="5" fill="#E05246" opacity="0.85" />
+    <circle cx="36" cy="20" r="5" fill="#D48A18" opacity="0.85" />
+    <circle cx="52" cy="20" r="5" fill="#2BB079" opacity="0.85" />
+    <text x="72" y="24" fill="#9E9BB5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">diagnostics / BANK-HI-01 (hi-IN)</text>
+
+    <!-- Step 1: Suspected failure -->
+    <g transform="translate(20, 56)">
+      <rect x="0" y="0" width="446" height="66" rx="10" fill="#241B23" stroke="#7A2E30" />
+      <rect x="12" y="12" width="66" height="20" rx="10" fill="#E05246" />
+      <text x="45" y="26" text-anchor="middle" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">1. CAUGHT</text>
+      <text x="90" y="26" fill="#F2EBF0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600">Expected: ₹1,840 EMI due</text>
+      <text x="12" y="51" fill="#F5A39C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">Heard: "एक सौ चौरासी रुपये" (₹184) · 10x amount error</text>
+      <rect x="0" y="0" width="446" height="66" rx="10" fill="none" stroke="#FF7A70" stroke-width="1.5" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0;0;0" keyTimes="0;0.15;0.33;0.66;1" dur="6s" repeatCount="indefinite" />
+      </rect>
+    </g>
+
+    <!-- Connector arrow 1 -> 2 -->
+    <path d="M243 122 L243 140" stroke="#6F689C" stroke-width="1.8" stroke-dasharray="3 3" />
+    <circle cx="243" cy="131" r="3" fill="#8C78E6">
+      <animate attributeName="cy" values="122;140" dur="1.5s" repeatCount="indefinite" />
+    </circle>
+
+    <!-- Step 2: Controlled Repair -->
+    <g transform="translate(20, 140)">
+      <rect x="0" y="0" width="446" height="58" rx="10" fill="#1F1D32" stroke="#5E4DB2" />
+      <rect x="12" y="12" width="66" height="20" rx="10" fill="#6750B9" />
+      <text x="45" y="26" text-anchor="middle" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">2. REPAIR</text>
+      <text x="90" y="26" fill="#E8E4FF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600">One-retry rewrite + dict_id override</text>
+      <text x="12" y="47" fill="#B9AEF2" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">rewrite -> "एक हज़ार आठ सौ चालीस रुपये" (cap: 1 retry)</text>
+      <rect x="0" y="0" width="446" height="58" rx="10" fill="none" stroke="#9F8DF5" stroke-width="1.5" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.3;0.48;0.68;1" dur="6s" repeatCount="indefinite" />
+      </rect>
+    </g>
+
+    <!-- Connector arrow 2 -> 3 -->
+    <path d="M243 198 L243 216" stroke="#4D8A70" stroke-width="1.8" stroke-dasharray="3 3" />
+    <circle cx="243" cy="207" r="3" fill="#2BB079">
+      <animate attributeName="cy" values="198;216" dur="1.5s" repeatCount="indefinite" />
+    </circle>
+
+    <!-- Step 3: Re-verified pass -->
+    <g transform="translate(20, 216)">
+      <rect x="0" y="0" width="446" height="58" rx="10" fill="#152620" stroke="#256E50" />
+      <rect x="12" y="12" width="76" height="20" rx="10" fill="url(#passGrad)" />
+      <text x="50" y="26" text-anchor="middle" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">3. VERIFIED</text>
+      <text x="98" y="26" fill="#D9F9EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600">Heard: "₹1840" · Entity match confirmed</text>
+      <text x="12" y="47" fill="#7CE0B6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">WER 0.27 -> 0.08 · Ready for human sign-off &amp; export</text>
+      <rect x="0" y="0" width="446" height="58" rx="10" fill="none" stroke="#5EE0A8" stroke-width="1.5" opacity="0">
+        <animate attributeName="opacity" values="0;0;0;0.95;0" keyTimes="0;0.6;0.7;0.84;1" dur="6s" repeatCount="indefinite" />
+      </rect>
+    </g>
   </g>
 </svg>

@@ -1,19 +1,24 @@
 <p align="center">
-  <img src="assets/toneops-hero.svg" alt="ToneOps animated hero banner" width="100%" />
+  <img src="assets/toneops-hero.svg" alt="ToneOps storytelling hero banner showing a Hindi banking voice error caught, repaired, and verified" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Live_UI-toneops.vercel.app-6750B9?style=flat-square" alt="Live UI" /></a>
-  <img src="https://img.shields.io/badge/Python-3.12-1b1a21?style=flat-square" alt="Python 3.12" />
-  <img src="https://img.shields.io/badge/Tests-20%2F20_passing-1F7A55?style=flat-square" alt="20/20 tests passing" />
+  <a href="https://toneops.onrender.com/health"><img src="https://img.shields.io/badge/Live_API-toneops.onrender.com-1F7A55?style=flat-square" alt="Live API" /></a>
+  <img src="https://img.shields.io/badge/Tests-24%2F24_passing-1F7A55?style=flat-square" alt="24/24 tests passing" />
   <img src="https://img.shields.io/badge/Locales-11_Indian_languages-5a4b99?style=flat-square" alt="11 Indian locales" />
+  <img src="https://img.shields.io/badge/Python-3.12-1b1a21?style=flat-square" alt="Python 3.12" />
 </p>
 
-**ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It audits high-risk spoken outputs (`₹` amounts, 10-digit PNRs, OTPs, clinical dosages, and code-mixed prompts) before callers hear them, and quietly closes the loop with a controlled one-retry repair and re-verification cycle.
+**ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It catches high-risk spoken failures (`₹` amounts, 10-digit PNRs, OTPs, clinical dosages, and code-mixed prompts) before callers hear them, then closes the loop with a controlled one-retry repair and human-verified sign-off.
 
 ---
 
 ## Why This Problem Is Real
+
+<p align="center">
+  <img src="assets/toneops-story.svg" alt="Three high-stakes Indian voice failure scenarios: Banking amount drop, Railways PNR digit drop, and Health dosage decimal drop" width="100%" />
+</p>
 
 Voice models routinely sound natural while failing silently on **non-standard words** (currency, numbers, identifiers, units, and abbreviations). In banking, travel, and healthcare, aggregate Word Error Rate (WER) hides the exact mistakes that break user trust: dropping a zero in `₹1,840`, truncating a digit in a 10-digit PNR, or reading `2.5 mg` as `25 mg`.
 
@@ -24,18 +29,30 @@ Research and production engineering teams document the same pattern:
 
 ---
 
-## How ToneOps Works
+## How ToneOps Closes the Loop
 
 <p align="center">
-  <img src="assets/toneops-loop.svg" alt="ToneOps closed evaluation and repair loop" width="100%" />
+  <img src="assets/toneops-loop.svg" alt="ToneOps closed evaluation and one-retry repair loop" width="100%" />
 </p>
 
 ToneOps treats every transcript mismatch as a **suspected failure** because speech-to-text makes errors too:
-1. **Synthesize (`Bulbul`):** Generates speech across high-risk packs (`banking`, `railways`, `health`, `code_switching`, `expressive`) with strict `(model, speaker)` validation.
+1. **Synthesize (`Bulbul`):** Generates speech across 5 high-risk packs (`banking`, `railways`, `health`, `code_switching`, `expressive`) with strict `(model, speaker)` validation.
 2. **Transcribe (`Saaras` dual STT):** Runs both `verbatim` (with verified word-level timestamps) and `codemix` (normalizing spoken Indian amounts straight back to digits).
 3. **Deterministic Audit first (`src/toneops/checkers.py`):** Translates digits across 9 Indic Unicode blocks (`०-९`, `০-৯`, `૦-૯`, `੦-੯`, `୦-୯`, `௦-௯`, `౦-౯`, `೦-೯`, `൦-൯`) and checks exact currency, sequence, and dosage accuracy in under 1 ms before touching an LLM.
 4. **Controlled Repair Loop (`Sarvam 105B` + `dict_id`):** When an entity fails, ToneOps proposes a spoken rewrite or pronunciation dictionary override, retests once inside a hard credit cap, and compares before/after audio and WER.
 5. **Human-Calibrated Guardrail:** Reviewers confirm bugs, mark valid spoken variants, or flag STT slips in **Audio Diagnostics**, tracking judge precision and recall so confirmed fixes feed back into regression checks.
+
+---
+
+## Live Architecture (Zero-Secret Frontend)
+
+<p align="center">
+  <img src="assets/toneops-deploy.svg" alt="Zero-secret production deployment architecture connecting Vercel, Render Docker FastAPI, and Sarvam AI" width="100%" />
+</p>
+
+- **Live UI:** [toneops.vercel.app](https://toneops.vercel.app) (Next.js App Router with automatic **Live API / Sample data** toggle)
+- **Live API:** [toneops.onrender.com/health](https://toneops.onrender.com/health) (FastAPI in Docker with thread-safe `CreditBreaker`)
+- **API Docs:** [toneops.onrender.com/docs](https://toneops.onrender.com/docs)
 
 ---
 
@@ -54,20 +71,11 @@ ToneOps treats every transcript mismatch as a **suspected failure** because spee
 
 ## Engineering Highlights
 
-- **Deterministic-First Architecture:** Real Day 1 API testing showed `sarvam-105b` rejects `reasoning_effort="none"` (HTTP `400`) and spends over 2,000 reasoning tokens on `low` effort. Running regex/Indic-digit checkers first keeps checks fast and cheap while reserving reasoning tokens for hard repair proposals.
+- **Deterministic-First Architecture:** Live API testing showed `sarvam-105b` rejects `reasoning_effort="none"` (HTTP `400`) and burns reasoning tokens on `low` effort. Running regex and Indic-digit checkers first keeps checks fast and cheap, with a deterministic rewrite fallback if the LLM returns empty content.
 - **Thread-Safe `CreditBreaker`:** Reserves conservative cost estimates under a lock before every paid call and returns HTTP `402` if a session or per-run cap would be exceeded.
-- **Zero-Secret Client:** `SARVAM_API_KEY` stays server-side in `SecretStr`; the Next.js frontend talks to FastAPI through `/api/v1/*` rewrites.
-- **Verified `dict_id` Overrides:** Tested live with `client.pronunciation_dictionary.create`, confirming measurable audio and transcript changes when overriding brand/entity pronunciations.
-- **Audio Diagnostics UI:** Interactive `wavesurfer.js` WebAudio waveform with real-timestamp-only red markers, word-by-word Expected vs Heard diff, keyboard navigation (`Space`, `J`, `K`), dark mode, and mobile-responsive drawer/card layouts.
-
----
-
-## Repository Status
-
-- **Frontend UI (`https://toneops.vercel.app`):** Mobile-responsive Next.js App Router UI (`Home`, `Test Your Agent`, `Audio Diagnostics`, `Scorecard`) currently running on clearly labelled sample data.
-- **Backend & Checkers (`src/toneops/`):** FastAPI skeleton, Pydantic v2 schemas, `CreditBreaker`, `checkers.py` (11 Indian locales + 9 Indic digit blocks), `20/20` offline pytest checks passing in `0.23s`.
-- **Live SDK Smoke Script (`scripts/smoke_day1.py`):** Verified end-to-end against `sarvamai==0.1.54a1` (`Bulbul`, `Saaras` `verbatim` + `codemix` with 17 word timestamps, `Sarvam 105B`, and `dict_id`).
-- **Next up:** Connecting live benchmark packs and the one-retry repair loop directly into the hosted FastAPI backend so `toneops.vercel.app` runs live end-to-end evaluations.
+- **Zero-Secret Client:** `SARVAM_API_KEY` stays server-side in `SecretStr`; Vercel proxies `/api/health` and `/api/v1/*` straight to Render.
+- **Verified `dict_id` Overrides:** Tested live with `client.pronunciation_dictionary.create`, confirming measurable audio and transcript changes when overriding brand and entity pronunciations.
+- **Audio Diagnostics UI:** Interactive `wavesurfer.js` WebAudio waveform with real-timestamp-only red markers, word-by-word Expected vs Heard diff, JSON/Markdown report export, keyboard navigation (`Space`, `J`, `K`), dark mode, and mobile-responsive drawer/card layouts.
 
 ---
 
@@ -103,11 +111,13 @@ Detailed module walkthroughs live in [`docs/explained/`](docs/explained/):
 - [`02-backend-skeleton-credit-breaker.md`](docs/explained/02-backend-skeleton-credit-breaker.md)
 - [`03-day1-smoke-script.md`](docs/explained/03-day1-smoke-script.md)
 - [`04-deterministic-entity-checkers.md`](docs/explained/04-deterministic-entity-checkers.md)
+- [`05-live-pipeline-and-packs.md`](docs/explained/05-live-pipeline-and-packs.md)
+- [`06-live-api-and-deployment.md`](docs/explained/06-live-api-and-deployment.md)
 
 ---
 
 ## Stack
 
-- **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`
-- **Backend:** Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer`
+- **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js
+- **Backend:** Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer`, Docker (Render)
 - **Testing & Linting:** `pytest`, `ruff`, `tsc --noEmit`

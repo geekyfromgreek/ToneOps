@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-label="ToneOps live zero-secret production deployment architecture">
+  <defs>
+    <linearGradient id="depBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#13131A" />
+      <stop offset="100%" stop-color="#1A1926" />
+    </linearGradient>
+    <marker id="depArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6F689C" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="220" rx="18" fill="url(#depBg)" stroke="#2C2940" />
+  <text x="36" y="34" fill="#9D90EC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="600">ZERO-SECRET PRODUCTION ARCHITECTURE</text>
+
+  <!-- Browser -->
+  <g transform="translate(36, 62)">
+    <rect x="0" y="0" width="210" height="122" rx="12" fill="#1E1D2B" stroke="#3B3755" />
+    <text x="16" y="28" fill="#EAE8F8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Browser / Reviewer</text>
+    <text x="16" y="52" fill="#A5A2BA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Audio Diagnostics UI</text>
+    <text x="16" y="72" fill="#A5A2BA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Live API / Sample toggle</text>
+    <rect x="16" y="88" width="126" height="22" rx="11" fill="#29263D" />
+    <text x="79" y="103" text-anchor="middle" fill="#C4B8FF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10">NO API KEYS</text>
+  </g>
+
+  <path d="M246 123 L296 123" stroke="#6F689C" stroke-width="2" marker-end="url(#depArrow)" />
+  <text x="271" y="112" text-anchor="middle" fill="#8C89A6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9">HTTPS</text>
+
+  <!-- Vercel -->
+  <g transform="translate(302, 62)">
+    <rect x="0" y="0" width="256" height="122" rx="12" fill="#1E1D2B" stroke="#5E4DB2" />
+    <text x="16" y="28" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Vercel (Next.js)</text>
+    <text x="16" y="50" fill="#B9AEF2" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">toneops.vercel.app</text>
+    <text x="16" y="74" fill="#A5A2BA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Proxies /api/health &amp; /api/v1/*</text>
+    <text x="16" y="96" fill="#A5A2BA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">wavesurfer.js + Motion + Three.js</text>
+  </g>
+
+  <path d="M558 123 L608 123" stroke="#6F689C" stroke-width="2" marker-end="url(#depArrow)" />
+  <text x="583" y="112" text-anchor="middle" fill="#8C89A6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9">PROXY</text>
+
+  <!-- Render -->
+  <g transform="translate(614, 62)">
+    <rect x="0" y="0" width="276" height="122" rx="12" fill="#182620" stroke="#2D6E53" />
+    <text x="16" y="28" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Render (FastAPI Docker)</text>
+    <text x="16" y="50" fill="#7CE0B6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">toneops.onrender.com</text>
+    <text x="16" y="74" fill="#BCE8D5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">CreditBreaker lock (HTTP 402 cap)</text>
+    <rect x="16" y="88" width="174" height="22" rx="11" fill="#143326" stroke="#2B6B4F" />
+    <text x="103" y="103" text-anchor="middle" fill="#5EE0A8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10">SARVAM_API_KEY (Secret)</text>
+  </g>
+
+  <path d="M890 123 L940 123" stroke="#2BB079" stroke-width="2" marker-end="url(#depArrow)" />
+  <text x="915" y="112" text-anchor="middle" fill="#7ACBA7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9">SDK</text>
+
+  <!-- Sarvam AI -->
+  <g transform="translate(946, 62)">
+    <rect x="0" y="0" width="218" height="122" rx="12" fill="#231D36" stroke="#6750B9" />
+    <text x="16" y="28" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Sarvam AI API</text>
+    <text x="16" y="52" fill="#CFC4FF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Bulbul TTS + dict_id</text>
+    <text x="16" y="74" fill="#CFC4FF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Saaras STT (verbatim/codemix)</text>
+    <text x="16" y="96" fill="#CFC4FF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Sarvam 105B repair</text>
+  </g>
+</svg>
