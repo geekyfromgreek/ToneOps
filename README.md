@@ -119,11 +119,11 @@ The homepage also embeds an **18.6-second catch-and-repair demo video** ([watch 
 | **Dubbing** | `Integrated` | Creates multilingual dubbing QA jobs for entity-drift auditing (`POST /v1/tools/dubbing/jobs`). |
 | **Voice Cloning** | `Integrated` | Lists cloned voices and runs synthetic audio watermark detection (`GET /v1/tools/voice-cloning/voices`, `POST /v1/tools/voice-cloning/watermark`). |
 | **Decisions** | `Integrated` | Structured guardrail decision scoring via `client.decisions.create` (`POST /v1/tools/decisions/evaluate`). |
-| **Voice Agents** | `Target Audited` | Primary production system verified before release. |
-| **Token Factory** | `Telemetry Endpoint` | Token budget and batch throughput telemetry (`GET /v1/platform/token-telemetry`). |
-| **Sarvam Prism** | `Telemetry Endpoint` | Structured trace export with human verdicts (`GET /v1/platform/traces`). |
-| **Content Studio** | `Telemetry Endpoint` | QA catalog of generated multilingual WAV assets (`GET /v1/platform/assets`). |
-| **Cowork** | `Telemetry Endpoint` | Human triage queue for flagged and unreviewed cases (`GET /v1/platform/triage-queue`). |
+| **Voice Agents** | `Audited Target` | Primary production system verified before release. |
+| **Token Factory** | `Active (Built-in)` | Token budget and batch throughput telemetry backed by ToneOps store (`GET /v1/platform/token-telemetry`). |
+| **Sarvam Prism** | `Active (Built-in)` | Structured trace export with human verdicts backed by ToneOps store (`GET /v1/platform/traces`). |
+| **Content Studio** | `Active (Built-in)` | QA catalog of generated multilingual WAV assets backed by ToneOps store (`GET /v1/platform/assets`). |
+| **Cowork** | `Active (Built-in)` | Human triage queue for flagged and unreviewed cases backed by ToneOps store (`GET /v1/platform/triage-queue`). |
 
 ---
 
