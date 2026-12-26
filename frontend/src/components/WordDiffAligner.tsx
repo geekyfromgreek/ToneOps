@@ -29,7 +29,7 @@ export function WordDiffAligner({
   const selectedField = isAfterFix ? null : (failedFields.find((f) => f.id === selectedFieldId) ?? null);
 
   return (
-    <div className="border border-[var(--border)] bg-[var(--surface)] rounded p-4 space-y-3">
+    <div className="border border-[var(--border)] bg-[var(--surface)] rounded-[26px] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-sm font-semibold text-[var(--text)]">Expected vs Heard word alignment</h2>

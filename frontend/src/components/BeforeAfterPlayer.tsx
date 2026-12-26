@@ -22,7 +22,7 @@ export function BeforeAfterPlayer({
   const badge = fixOutcomeBadge(fixAttempt.outcome);
 
   return (
-    <div className="border border-[var(--border)] bg-[var(--surface)] rounded-md p-4 space-y-3">
+    <div className="border border-[var(--border)] bg-[var(--surface)] rounded-[26px] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display text-base font-semibold text-[var(--text)]">

@@ -170,7 +170,7 @@ export function WaveformInspector({
   const isPlaceholderSample = audioUrl.startsWith("/samples/");
 
   return (
-    <div className="border border-[var(--border)] bg-[var(--surface)] rounded p-4 space-y-3">
+    <div className="bg-[var(--surface)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <button
@@ -178,7 +178,7 @@ export function WaveformInspector({
             onClick={() => void handlePlayPause()}
             disabled={!isReady}
             aria-label={isPlaying ? "Pause audio" : "Play audio"}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded bg-[var(--action)] text-white hover:bg-[var(--action-hover)] disabled:opacity-50 transition-colors duration-150"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-full bg-[var(--action)] text-white hover:bg-[var(--action-hover)] disabled:opacity-50 transition-colors duration-150"
           >
             {isPlaying ? (
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
