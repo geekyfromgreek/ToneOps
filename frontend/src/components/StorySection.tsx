@@ -183,10 +183,10 @@ function IntroStatement() {
           </div>
           <div>
             <div className="font-display text-2xl sm:text-3xl lg:text-[36px] font-semibold text-[#3d4048] dark:text-white tabular-nums tracking-tight">
-              3 Packs
+              5 Packs
             </div>
             <div className="mt-2 text-xs sm:text-sm text-[#57576b] dark:text-white/65">
-              Banking, Rail, Clinical
+              11 Indian Locales
             </div>
           </div>
         </motion.div>
@@ -426,7 +426,7 @@ export function StorySection() {
         <div className="relative z-10 max-w-5xl mx-auto text-center space-y-6">
           {/* Top trust / status row */}
           <div className="inline-flex flex-wrap items-center justify-center gap-2.5 text-sm">
-            <span className="font-semibold text-[#3d4048] dark:text-white tabular-nums">3 Packs</span>
+            <span className="font-semibold text-[#3d4048] dark:text-white tabular-nums">5 Packs</span>
             <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#E5A93B]" aria-hidden="true" />
             <span className="inline-flex items-center -space-x-2">
               <span className="w-7 h-7 rounded-full bg-[#1b1a21] text-white text-[10px] font-semibold flex items-center justify-center border-2 border-[#EFEFF6]">
@@ -436,11 +436,11 @@ export function StorySection() {
                 MR
               </span>
               <span className="w-7 h-7 rounded-full bg-[#3d4048] text-white text-[10px] font-semibold flex items-center justify-center border-2 border-[#EFEFF6]">
-                EN
+                TA
               </span>
             </span>
-            <span className="font-semibold text-[#6958cc]">30+</span>
-            <span className="text-[#57576b] dark:text-white/70">Hard Multilingual Cases</span>
+            <span className="font-semibold text-[#6958cc]">11</span>
+            <span className="text-[#57576b] dark:text-white/70">Indian Locales Guarded</span>
           </div>
 
           {/* 2-line Display H1 */}
