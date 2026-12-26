@@ -5,9 +5,9 @@
 <p align="center">
   <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Live_UI-toneops.vercel.app-6750B9?style=flat-square" alt="Live UI" /></a>
   <a href="https://toneops.onrender.com/health"><img src="https://img.shields.io/badge/Live_API-toneops.onrender.com-1F7A55?style=flat-square" alt="Live API" /></a>
-  <img src="https://img.shields.io/badge/Tests-26%2F26_passing-1F7A55?style=flat-square" alt="26/26 tests passing" />
+  <img src="https://img.shields.io/badge/Tests-33%2F33_passing-1F7A55?style=flat-square" alt="33/33 tests passing" />
+  <img src="https://img.shields.io/badge/Showcase-18_real_audio_clips-6750B9?style=flat-square" alt="18 real audio clips" />
   <img src="https://img.shields.io/badge/Locales-11_Indian_languages-5a4b99?style=flat-square" alt="11 Indian locales" />
-  <img src="https://img.shields.io/badge/Python-3.12-1b1a21?style=flat-square" alt="Python 3.12" />
 </p>
 
 **ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It catches high-risk spoken failures (`₹` amounts, 10-digit PNRs, OTPs, clinical dosages, and code-mixed prompts) before callers hear them, then closes the loop with a controlled one-retry repair and human-verified sign-off.
@@ -41,6 +41,31 @@ ToneOps treats every transcript mismatch as a **suspected failure** because spee
 3. **Deterministic Audit first (`src/toneops/checkers.py`):** Translates digits across 9 Indic Unicode blocks (`०-९`, `০-৯`, `૦-૯`, `੦-੯`, `୦-୯`, `௦-௯`, `౦-౯`, `೦-೯`, `൦-൯`) and checks exact currency, sequence, and dosage accuracy in under 1 ms before touching an LLM.
 4. **Controlled Repair Loop (`Sarvam 105B` + `dict_id`):** When an entity fails, ToneOps proposes a spoken rewrite or pronunciation dictionary override, retests once inside a hard credit cap, and compares before/after audio and WER.
 5. **Human-Calibrated Guardrail:** Reviewers confirm bugs, mark valid spoken variants, or flag STT slips in **Audio Diagnostics**, tracking judge precision and recall so confirmed fixes feed back into regression checks.
+
+---
+
+## Multi-Product Sarvam Studio
+
+<p align="center">
+  <img src="assets/toneops-studio.svg" alt="ToneOps Multi-Product Sarvam Studio combining Translate + Audit, Doc to Tests, Dictate to Test, and Cross-Model A/B Voice Arena" width="100%" />
+</p>
+
+- **Translate + Audit (`POST /v1/workflows/translate-and-audit`):** Translates English scripts via `Mayura` into code-mixed spoken form, synthesizes audio, and runs dual `Saaras` STT + entity checks in one click.
+- **Doc to Tests (`POST /v1/workflows/doc-to-tests`):** Extracts `₹` amounts, booking codes, and clinical dosages from invoice, ticket, or prescription text into runnable audit cases.
+- **Dictate to Test (`POST /v1/workflows/dictate-to-test`):** Live browser mic recording (`MediaRecorder`) and WAV/WebM upload through `Dictate` + `Language ID` with auto-entity detection.
+- **Cross-Model A/B Voice Arena:** Run any custom sentence or pack across multiple models (`beta-voice`, `bulbul:v4-flash`, `bulbul:v3`) side by side with distinct WAV recordings, WER, Entity F1, latency, and cost. Set `TONEOPS_BETA_TTS_MODEL` server-side to unlock **Beta Voice (Early Access)** without exposing internal model names.
+
+## Real Adversarial Findings (18 Live Audio Clips)
+
+<p align="center">
+  <img src="assets/toneops-findings.svg" alt="Real adversarial voice findings: markup tag leakage, slash date spoken as fraction, IFSC extra-zero STT slip, and v3 codemix formatting" width="100%" />
+</p>
+
+All **18 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/sample-audio/) are real synthesized Sarvam WAV files across **11 Indian locales** (`2 fail | 2 review | 14 pass`):
+- **`ADV-TAG-LEAK-HI` (`FAIL`):** `<happy>` and `[LAUGH]` spoken aloud as `"Less than happy, greater than ... LAH"`.
+- **`ADV-DATE-SLASH-EN` (`FAIL`):** `3/11` spoken aloud as `"three by eleven"` instead of `3 November`.
+- **`ADV-IFSC-EN` (`REVIEW`):** Verbatim STT heard 3 zeros (`S B I N zero zero zero one two three four`), while codemix STT inserted a 4th zero (`SBIN00001234`).
+- **`ADV-ABBR-EN` (`REVIEW`):** Codemix STT returned `"Transfer fifty THOUSAND Rupees To AccountEnding Zero Zero Four Two"` on `bulbul:v3`.
 
 ---
 
@@ -143,6 +168,7 @@ Detailed module walkthroughs live in [`docs/explained/`](docs/explained/):
 - [`04-deterministic-entity-checkers.md`](docs/explained/04-deterministic-entity-checkers.md)
 - [`05-live-pipeline-and-packs.md`](docs/explained/05-live-pipeline-and-packs.md)
 - [`06-live-api-and-deployment.md`](docs/explained/06-live-api-and-deployment.md)
+- [`07-ecosystem-workflows-and-beta-alias.md`](docs/explained/07-ecosystem-workflows-and-beta-alias.md)
 
 ---
 

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Real adversarial findings discovered across 18 live multilingual audio clips">
+  <defs>
+    <linearGradient id="fnBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12121A" />
+      <stop offset="100%" stop-color="#1B1926" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="320" rx="20" fill="url(#fnBg)" stroke="#2F2B44" />
+
+  <text x="42" y="40" fill="#F5A39C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">REAL ADVERSARIAL FINDINGS · 18 LIVE AUDIO CLIPS</text>
+  <text x="42" y="70" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.4">
+    Evidence-backed voice bugs caught before release.
+  </text>
+
+  <!-- Summary pill right -->
+  <g transform="translate(866, 36)">
+    <rect x="0" y="0" width="90" height="30" rx="15" fill="#3B1D22" stroke="#853538" />
+    <text x="45" y="19" text-anchor="middle" fill="#FF9E94" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">2 FAIL</text>
+    <rect x="98" y="0" width="100" height="30" rx="15" fill="#352814" stroke="#855D1E" />
+    <text x="148" y="19" text-anchor="middle" fill="#FFD17A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">2 REVIEW</text>
+    <rect x="206" y="0" width="88" height="30" rx="15" fill="#163026" stroke="#286E52" />
+    <text x="250" y="19" text-anchor="middle" fill="#6EE6B3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700">14 PASS</text>
+  </g>
+
+  <!-- Finding 1 -->
+  <g transform="translate(42, 98)">
+    <rect x="0" y="0" width="268" height="186" rx="14" fill="#21181E" stroke="#7D3035" />
+    <text x="18" y="28" fill="#FF8C82" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">FAIL · ADV-TAG-LEAK-HI</text>
+    <text x="18" y="54" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Markup Tag Leakage</text>
+    <text x="18" y="80" fill="#D4C2C7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">&lt;happy&gt; ... [LAUGH]</text>
+    <line x1="18" y1="96" x2="250" y2="96" stroke="#4D292F" />
+    <text x="18" y="120" fill="#FFB3AC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Spoken aloud as:</text>
+    <text x="18" y="140" fill="#FFB3AC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">"Less than happy,</text>
+    <text x="18" y="158" fill="#FFB3AC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">greater than ... LAH"</text>
+  </g>
+
+  <!-- Finding 2 -->
+  <g transform="translate(324, 98)">
+    <rect x="0" y="0" width="268" height="186" rx="14" fill="#21181E" stroke="#7D3035" />
+    <text x="18" y="28" fill="#FF8C82" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">FAIL · ADV-DATE-SLASH-EN</text>
+    <text x="18" y="54" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Slash Date as Fraction</text>
+    <text x="18" y="80" fill="#D4C2C7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">appointment on 3/11</text>
+    <line x1="18" y1="96" x2="250" y2="96" stroke="#4D292F" />
+    <text x="18" y="120" fill="#FFB3AC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Spoken aloud as:</text>
+    <text x="18" y="140" fill="#FFB3AC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">"three by eleven"</text>
+    <text x="18" y="158" fill="#C9A8AE" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">instead of 3 November</text>
+  </g>
+
+  <!-- Finding 3 -->
+  <g transform="translate(606, 98)">
+    <rect x="0" y="0" width="268" height="186" rx="14" fill="#221D15" stroke="#7D5A20" />
+    <text x="18" y="28" fill="#FFD17A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">REVIEW · ADV-IFSC-EN</text>
+    <text x="18" y="54" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">IFSC Extra-Zero STT Slip</text>
+    <text x="18" y="80" fill="#D9CCB4" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Expected: SBIN0001234</text>
+    <line x1="18" y1="96" x2="250" y2="96" stroke="#4D3A1C" />
+    <text x="18" y="120" fill="#FFE0A3" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Codemix STT returned:</text>
+    <text x="18" y="140" fill="#FFE0A3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">SBIN00001234 (4 zeros!)</text>
+    <text x="18" y="158" fill="#CBB896" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Verbatim heard 3 zeros</text>
+  </g>
+
+  <!-- Finding 4 -->
+  <g transform="translate(888, 98)">
+    <rect x="0" y="0" width="270" height="186" rx="14" fill="#221D15" stroke="#7D5A20" />
+    <text x="18" y="28" fill="#FFD17A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" font-weight="700">REVIEW · ADV-ABBR-EN</text>
+    <text x="18" y="54" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">₹50K &amp; Account 0042</text>
+    <text x="18" y="80" fill="#D9CCB4" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Model: bulbul:v3</text>
+    <line x1="18" y1="96" x2="252" y2="96" stroke="#4D3A1C" />
+    <text x="18" y="120" fill="#FFE0A3" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Codemix formatting slip:</text>
+    <text x="18" y="140" fill="#FFE0A3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">"fifty THOUSAND ... To</text>
+    <text x="18" y="158" fill="#FFE0A3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">AccountEnding Zero Zero"</text>
+  </g>
+</svg>
