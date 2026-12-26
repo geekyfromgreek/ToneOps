@@ -234,23 +234,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 stretch={0.5}
                 collapse="auto"
                 intro
+                navEndSlot={
+                  <SourceStack
+                    sources={SOURCE_STACK_TOOLS}
+                    label="Our Services"
+                    defaultOpen={false}
+                    defaultIndex={0}
+                    iconSize={24}
+                    overlap={8}
+                    showExcerpt
+                    newTab
+                    surfaceColor="#19191b"
+                    color="#fafafa"
+                    duration={340}
+                    width={332}
+                    radius={22}
+                  />
+                }
                 rightSlot={
                   <>
-                    <SourceStack
-                      sources={SOURCE_STACK_TOOLS}
-                      label="Sarvam Stack"
-                      defaultOpen={false}
-                      defaultIndex={0}
-                      iconSize={26}
-                      overlap={9}
-                      showExcerpt
-                      newTab
-                      surfaceColor="#19191b"
-                      color="#fafafa"
-                      duration={340}
-                      width={332}
-                      radius={22}
-                    />
                     <button
                       type="button"
                       onClick={toggleDark}

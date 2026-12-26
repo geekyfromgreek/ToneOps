@@ -25,6 +25,7 @@ export interface PillNavProps {
   stretch?: number;
   collapse?: "auto" | "never";
   intro?: boolean;
+  navEndSlot?: React.ReactNode;
   rightSlot?: React.ReactNode;
 }
 
@@ -43,6 +44,7 @@ export default function PillNav({
   stretch = 0.5,
   collapse = "auto",
   intro = true,
+  navEndSlot,
   rightSlot,
 }: PillNavProps) {
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
@@ -98,7 +100,7 @@ export default function PillNav({
         onMouseLeave={() => setHoveredHref(null)}
         className={`flex-1 min-w-0 rounded-full p-1.5 ${surfaceClass} ${
           collapse === "auto"
-            ? "flex items-center gap-0.5 overflow-x-auto no-scrollbar md:flex-wrap md:justify-center md:rounded-[28px]"
+            ? "flex items-center gap-0.5 overflow-x-auto md:overflow-visible no-scrollbar md:flex-wrap md:justify-center md:rounded-[28px]"
             : "flex items-center gap-0.5 flex-wrap justify-center rounded-[28px]"
         }`}
       >
@@ -173,6 +175,12 @@ export default function PillNav({
             </Link>
           );
         })}
+        {navEndSlot ? (
+          <>
+            <span aria-hidden="true" className="mx-1 h-4 w-px bg-white/15 shrink-0" />
+            <div className="shrink-0">{navEndSlot}</div>
+          </>
+        ) : null}
       </nav>
 
       {/* Right actions slot */}
