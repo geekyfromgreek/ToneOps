@@ -382,10 +382,39 @@ export function StorySection() {
     <div className="space-y-24 pb-8">
       {/* 1. PIXGRO HERO + INTEGRATED DARK HARNESS BLOCK */}
       <section ref={heroRef} className="relative pt-8 sm:pt-12">
+        {/* Full-bleed subtle kinetic frosted-glass video behind the big light hero background */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[100vw] h-[720px] sm:h-[780px] overflow-hidden z-0"
+        >
+          <video
+            src="/videos/toneops-hero-bg.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover opacity-40 dark:opacity-15 motion-reduce:hidden"
+          />
+          <div
+            className="absolute inset-0 dark:hidden"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(239,239,246,0.55) 0%, rgba(239,239,246,0.18) 38%, rgba(239,239,246,0.28) 72%, var(--bg) 100%)",
+            }}
+          />
+          <div
+            className="hidden dark:block absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(16,16,21,0.75) 0%, rgba(16,16,21,0.45) 45%, var(--bg) 100%)",
+            }}
+          />
+        </div>
+
         {/* Subtle vertical guide lines matching Pixgro */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[760px] flex justify-center overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[760px] flex justify-center overflow-hidden z-[1]"
         >
           <div className="w-full max-w-[950px] flex justify-between px-4 sm:px-24">
             <div className="w-px h-full bg-[#d1d1e3] dark:bg-white/10" />
@@ -427,7 +456,7 @@ export function StorySection() {
           </p>
 
           {/* Center glowing CTA pill with cute 3D peeking mascot */}
-          <div className="pt-14 sm:pt-16 relative flex justify-center">
+          <div className="pt-4 sm:pt-6 relative flex justify-center">
             <motion.div
               className="relative inline-flex flex-col items-center group"
               initial="rest"
@@ -435,18 +464,18 @@ export function StorySection() {
               whileFocus="hover"
             >
               <motion.img
-                src="/images/toneops-mascot.jpg"
-                alt="Friendly 3D voice agent mascot inviting you to test your agent"
+                src="/images/toneops-mascot-crop.jpg"
+                alt="Friendly 3D voice agent mascot waving and inviting you to test your agent"
                 variants={{
-                  rest: { y: 12, rotate: -2 },
-                  hover: { y: -12, rotate: 4, scale: 1.05 },
+                  rest: { y: 4, rotate: -2 },
+                  hover: { y: -8, rotate: 4, scale: 1.06 },
                 }}
-                animate={{ y: [12, 4, 12], rotate: [-2.5, 2.5, -2.5] }}
+                animate={{ y: [4, -4, 4], rotate: [-2.5, 2.5, -2.5] }}
                 transition={{
-                  y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
-                  rotate: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+                  y: { duration: 2.8, repeat: Infinity, ease: "easeInOut" },
+                  rotate: { duration: 2.8, repeat: Infinity, ease: "easeInOut" },
                 }}
-                className="pointer-events-none select-none w-24 h-24 sm:w-28 sm:h-28 object-cover object-bottom rounded-full -mb-7 relative z-0 drop-shadow-md dark:ring-2 dark:ring-white/20"
+                className="pointer-events-none select-none w-36 sm:w-44 h-auto -mb-3 relative z-0 mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
               />
               <Link
                 href="/#run-launcher"
@@ -517,24 +546,13 @@ export function StorySection() {
               </span>
             </Link>
 
-            {/* Hero Media Card with seamless looping artistic voice video */}
+            {/* Hero Media Card */}
             <div className="relative rounded-t-[36px] sm:rounded-t-[52px] overflow-hidden h-[300px] sm:h-[440px] bg-[#14141A]">
-              <motion.video
-                style={{ scale: heroImgScale }}
-                src="/videos/toneops-hero-bg.mp4"
-                poster="/images/art-hero-prism.jpg"
-                autoPlay
-                loop
-                muted
-                playsInline
-                aria-hidden="true"
-                className="w-full h-full object-cover motion-reduce:hidden"
-              />
               <motion.img
                 style={{ scale: heroImgScale }}
                 src="/images/art-hero-prism.jpg"
                 alt="Translucent architectural glass prism refracting warm light"
-                className="hidden motion-reduce:block w-full h-full object-cover"
+                className="w-full h-full object-cover"
               />
               <div
                 aria-hidden="true"
