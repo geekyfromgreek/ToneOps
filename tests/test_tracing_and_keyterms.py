@@ -32,3 +32,10 @@ def test_sanitize_keyterms_limits_and_deduplicates() -> None:
     assert cleaned[0] == "IFSC"
     assert cleaned[1] == "SBIN0001234"
     assert len(cleaned[2]) == 64
+
+
+def test_live_sarvam_voice_client_methods_intact() -> None:
+    from toneops.pipeline import LiveSarvamVoiceClient
+
+    for method in ("synthesize", "transcribe_dual", "propose_repair", "judge_semantic"):
+        assert callable(getattr(LiveSarvamVoiceClient, method, None)), f"Missing {method}"

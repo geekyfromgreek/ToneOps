@@ -92,6 +92,28 @@ def _extract_word_timestamps(stt_resp: object) -> list[WordTimestamp] | None:
     return parsed or None
 
 
+def sanitize_keyterms(
+    raw_terms: list[str] | None, *, max_terms: int = 50, max_len: int = 64
+) -> list[str]:
+    """Normalize domain hotword keyterms for Saaras STT (up to 50 terms, <=64 chars each)."""
+    if not raw_terms:
+        return []
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for term in raw_terms:
+        val = " ".join(str(term).split()).strip()[:max_len]
+        if not val:
+            continue
+        low = val.lower()
+        if low in seen:
+            continue
+        seen.add(low)
+        cleaned.append(val)
+        if len(cleaned) >= max_terms:
+            break
+    return cleaned
+
+
 class LiveSarvamVoiceClient:
     """Adapter around the pinned sarvamai==0.1.54a1 SDK."""
 
@@ -176,26 +198,6 @@ class LiveSarvamVoiceClient:
             codemix=mix_resp.transcript or "",
             word_timestamps=_extract_word_timestamps(verb_resp),
         )
-
-
-def sanitize_keyterms(raw_terms: list[str] | None, *, max_terms: int = 50, max_len: int = 64) -> list[str]:
-    """Normalize domain hotword keyterms for Saaras STT (up to 50 terms, <=64 chars each)."""
-    if not raw_terms:
-        return []
-    seen: set[str] = set()
-    cleaned: list[str] = []
-    for term in raw_terms:
-        val = " ".join(str(term).split()).strip()[:max_len]
-        if not val:
-            continue
-        low = val.lower()
-        if low in seen:
-            continue
-        seen.add(low)
-        cleaned.append(val)
-        if len(cleaned) >= max_terms:
-            break
-    return cleaned
 
     def propose_repair(
         self,
