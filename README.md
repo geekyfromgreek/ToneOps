@@ -26,18 +26,18 @@
 
 ---
 
-## Demo Video (Full 1:46 Walkthrough)
+## Demo Video (v2.0 Animated Story · 1:34)
 
 <p align="center">
-  <a href="https://toneops.vercel.app/videos/toneops-release-demo.mp4">
-    <img src="frontend/public/images/showcase-hero-poster.jpg" alt="Watch ToneOps 1:46 full release demo video" width="88%" />
+  <a href="https://toneops.vercel.app/videos/toneops-v2-story-demo.mp4">
+    <img src="frontend/public/images/showcase-hero-poster.jpg" alt="Watch ToneOps v2.0 animated storytelling demo video" width="88%" />
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://toneops.vercel.app/videos/toneops-release-demo.mp4">Watch the full 1:46 Release Demo (MP4)</a></strong>
+  <strong><a href="https://toneops.vercel.app/videos/toneops-v2-story-demo.mp4">Watch the ToneOps v2.0 Animated Story Demo (1:34 MP4)</a></strong>
   &nbsp;·&nbsp;
-  Walks through the real problem, live Audio Diagnostics, real Sarvam audio clips, multi-product workflows, and closed-loop repair.
+  Also see the <a href="https://toneops.vercel.app/videos/toneops-release-demo.mp4">UI Walkthrough (1:46 MP4)</a>.
 </p>
 
 ---
