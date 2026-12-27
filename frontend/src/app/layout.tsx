@@ -23,7 +23,7 @@ const anekDevanagari = Anek_Devanagari({
 
 export const metadata: Metadata = {
   title: "ToneOps",
-  description: "AI voice evaluation harness and guardrail for Indian multilingual speech",
+  description: "5-layer voice safety harness for Indian multilingual voice agents, powered by Sarvam",
 };
 
 export default function RootLayout({

@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Langfuse-Tracing_Ready-1E293B?style=flat-square" alt="Langfuse tracing" />
 </p>
 
-**ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It detects high-risk spoken failures (`₹` amounts, 10-digit PNRs, IFSC codes, clinical dosages, slash dates, and markup leakage) before callers hear them, then closes the loop with a controlled one-retry repair and human-verified sign-off.
+**ToneOps** is a 5-layer voice safety harness for Indian multilingual voice agents, powered by Sarvam. Stress-test voice models (or audit spoken outputs) with **`PRAMA-5L`** to catch high-risk errors (`3/11` slash dates, `<hapyp>` tag leaks, `₹` amounts, PNRs, IFSC codes, and clinical dosages) before callers hear them, then close the loop with a controlled one-retry repair and human-verified sign-off.
 
 ---
 
