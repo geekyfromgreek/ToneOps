@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/LangGraph-StateGraph_Live-4B3B96?style=flat-square" alt="LangGraph" />
   <img src="https://img.shields.io/badge/LangChain-Typed_Parsers_Live-1C3C3C?style=flat-square" alt="LangChain" />
   <img src="https://img.shields.io/badge/Redis-Cache_Proxy_Live-DC382D?style=flat-square" alt="Redis" />
-  <img src="https://img.shields.io/badge/PRAMA--5L-31_Paper_Eval-6750B9?style=flat-square" alt="PRAMA-5L" />
+  <img src="https://img.shields.io/badge/PRAMA--5L-Original_Safety_Stack-6750B9?style=flat-square" alt="PRAMA-5L" />
   <img src="https://img.shields.io/badge/Langfuse-Day_4_Target-1E293B?style=flat-square" alt="Langfuse Day 4 target" />
 </p>
 
@@ -45,10 +45,10 @@
 ## PRAMA-5L: Our Original 5-Layer Evaluation Protocol
 
 <p align="center">
-  <img src="assets/toneops-prama5l.svg" alt="PRAMA-5L: ToneOps original five-layer voice verification protocol synthesized from 31 speech-AI papers" width="100%" />
+  <img src="assets/toneops-prama5l.svg" alt="PRAMA-5L: ToneOps original five-layer voice safety infrastructure" width="100%" />
 </p>
 
-After synthesizing **31 peer-reviewed and preprint speech-AI papers** ([read the full research report](docs/research/eval-gap-and-5-layer-protocol.md)), we identified three core gaps in how voice agents are normally tested:
+Built from the ground up as **original, self-derived voice safety infrastructure** ([technical specification &amp; literature notes](docs/research/eval-gap-and-5-layer-protocol.md)), **`PRAMA-5L`** addresses three core gaps in how voice agents are normally tested:
 1. **Single-score blindness:** Average WER hides a single dropped zero in `₹1,840` or a wrong decimal in `2.5 mg`.
 2. **Single-ear blame:** Using only one STT transcript falsely blames the voice model when the listener (STT) misheard a code.
 3. **Uncalibrated judges:** Asking an LLM for a pass/fail verdict without deterministic rules produces inconsistent or hallucinated grades.

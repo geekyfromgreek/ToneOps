@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="PRAMA-5L: ToneOps original five-layer voice verification protocol synthesized from 31 speech-AI papers">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="PRAMA-5L: ToneOps original five-layer voice safety infrastructure">
   <defs>
     <linearGradient id="pramaBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#11191D"/>
@@ -16,7 +16,7 @@
   <rect x="18" y="18" width="1164" height="324" rx="20" fill="none" stroke="#2B3D45" stroke-width="1"/>
 
   <!-- Eyebrow & Title -->
-  <text x="54" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#58D6A4">INVENTED IN TONEOPS  ·  31-PAPER SYNTHESIS</text>
+  <text x="54" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#58D6A4">INVENTED IN TONEOPS  ·  ORIGINAL SAFETY INFRASTRUCTURE</text>
   <text x="1146" y="56" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#9BB2BC">TRUST SCORE 0-100  ·  SHIP / REVIEW / BLOCK</text>
   <text x="54" y="96" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#FFFFFF">PRAMA-5L</text>
   <text x="242" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" fill="#B6C8D1">Probabilistic and Rule-Anchored Multimodal Audit</text>

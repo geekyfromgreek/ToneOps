@@ -206,7 +206,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
               PRAMA-5L · Built in ToneOps
             </span>
             <span className="text-xs text-[var(--text-muted)]">
-              Based on 31 speech-AI research papers
+              Original Safety Infrastructure
             </span>
           </div>
           <h3 className="font-display text-xl font-semibold text-[var(--text)]">

@@ -115,7 +115,7 @@ export default function RunsPage() {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6750B9]/15 border border-[#6750B9]/35 text-[11px] font-bold tracking-wide text-[#B9A8FF]">
               <span>INVENTED IN TONEOPS</span>
               <span>·</span>
-              <span>31-PAPER SYNTHESIS</span>
+              <span>ORIGINAL SAFETY INFRASTRUCTURE</span>
             </div>
             <h2 className="font-display text-2xl md:text-3xl font-semibold text-[var(--text)]">
               PRAMA-5L: Our 5-Step Voice Safety Check
@@ -139,7 +139,7 @@ export default function RunsPage() {
               rel="noreferrer"
               className="inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] hover:border-[#6750B9]/50 text-[var(--text)] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
             >
-              Read 31-Paper Report
+              Read Technical Spec
             </a>
           </div>
         </div>
