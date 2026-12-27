@@ -426,7 +426,10 @@ export default function InspectorPage() {
                 </div>
               </div>
 
-              {/* Waveform Stage */}
+              {/* 1. Progressive 5-Step Safety Check first */}
+              <Prama5LCard item={selectedItem} />
+
+              {/* 2. Waveform Stage */}
               <div className="rounded-[26px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-sm">
                 <WaveformInspector
                   audioUrl={activeAudioUrl}
@@ -535,8 +538,6 @@ export default function InspectorPage() {
                   {retestingId === selectedItem.id ? "Retesting..." : "Retest with fix"}
                 </button>
               </div>
-
-              <Prama5LCard item={selectedItem} />
             </section>
           </div>
         ) : null}

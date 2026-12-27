@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { CaseEvaluation } from "@/lib/types";
 
@@ -128,6 +128,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
   const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expandedLayer, setExpandedLayer] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -270,14 +271,15 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
             </div>
           </div>
 
-          {/* Spacious 5-step horizontal rows */}
-          <div className="space-y-2.5">
+          {/* Expandable 5-step progressive rows */}
+          <div className="space-y-2">
             {report.layers.map((layer) => {
               const guide = LAYER_GUIDE[layer.layer] ?? {
                 title: layer.name,
                 subtitle: "",
                 weight: "",
               };
+              const isOpen = expandedLayer === layer.layer;
               const isPass = layer.status === "pass";
               const isReview = layer.status === "review";
               const barColor = isPass
@@ -295,59 +297,87 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
               return (
                 <div
                   key={layer.layer}
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3.5 grid grid-cols-1 md:grid-cols-12 gap-3 md:items-center"
+                  className={`rounded-2xl border transition-colors bg-[var(--bg)] ${
+                    isOpen ? "border-[#6750B9]/50" : "border-[var(--border)] hover:border-[var(--border-strong)]"
+                  }`}
                 >
-                  {/* Step number + friendly title */}
-                  <div className="md:col-span-5 flex items-start gap-3 min-w-0">
-                    <span className="shrink-0 w-7 h-7 rounded-full bg-[#6750B9]/20 border border-[#6750B9]/40 text-[#B9A8FF] text-xs font-bold inline-flex items-center justify-center mt-0.5">
-                      {layer.layer}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-[var(--text)]">
-                          {guide.title}
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedLayer(isOpen ? null : layer.layer)}
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="shrink-0 w-7 h-7 rounded-full bg-[#6750B9]/20 border border-[#6750B9]/40 text-[#B9A8FF] text-xs font-bold inline-flex items-center justify-center">
+                        {layer.layer}
+                      </span>
+                      <span className="text-sm font-semibold text-[var(--text)] truncate">
+                        {guide.title}
+                      </span>
+                      {guide.weight ? (
+                        <span className="hidden sm:inline text-[11px] text-[var(--text-muted)] shrink-0">
+                          {guide.weight}
                         </span>
-                        {guide.weight ? (
-                          <span className="text-[10.5px] text-[var(--text-muted)]">
-                            {guide.weight} weight
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="text-xs text-[var(--text-muted)] leading-snug mt-0.5">
-                        {guide.subtitle}
-                      </p>
+                      ) : null}
                     </div>
-                  </div>
 
-                  {/* Plain-English result */}
-                  <div className="md:col-span-5 text-xs text-[var(--text-muted)] space-y-1 min-w-0">
-                    {layer.findings.length > 0 ? (
-                      layer.findings.slice(0, 2).map((f, idx) => (
-                        <div key={idx} className="leading-snug break-words">
-                          · {humanizeFinding(f)}
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="hidden sm:block h-1.5 w-20 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                        <div
+                          style={{ width: `${Math.max(5, layer.score)}%` }}
+                          className={`h-full rounded-full ${barColor}`}
+                        />
+                      </div>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${badgeClass}`}
+                      >
+                        {layer.score.toFixed(0)} · {statusText}
+                      </span>
+                      <svg
+                        className={`w-4 h-4 text-[var(--text-muted)] transition-transform duration-150 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen ? (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-4 pb-3.5 pt-2 border-t border-[var(--border)] space-y-2 text-xs">
+                          <p className="text-[var(--text-muted)] leading-relaxed">
+                            <strong className="text-[var(--text)]">What this checks: </strong>
+                            {guide.subtitle}
+                          </p>
+                          {layer.findings.length > 0 ? (
+                            <ul className="space-y-1 text-[var(--text-muted)]">
+                              {layer.findings.map((f, idx) => (
+                                <li key={idx} className="leading-snug break-words">
+                                  · {humanizeFinding(f)}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <div className="text-[var(--pass)] font-medium">
+                              Everything looks good in this step.
+                            </div>
+                          )}
                         </div>
-                      ))
-                    ) : (
-                      <div className="text-[var(--pass)] font-medium">
-                        Everything looks good in this step.
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Score bar + status badge */}
-                  <div className="md:col-span-2 flex md:flex-col items-center md:items-end justify-between gap-1.5">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${badgeClass}`}
-                    >
-                      {layer.score.toFixed(0)} · {statusText}
-                    </span>
-                    <div className="h-1.5 w-24 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
-                      <div
-                        style={{ width: `${Math.max(5, layer.score)}%` }}
-                        className={`h-full rounded-full ${barColor}`}
-                      />
-                    </div>
-                  </div>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </div>
               );
             })}

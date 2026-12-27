@@ -108,6 +108,51 @@ export default function RunsPage() {
     <div className="space-y-12">
       <StorySection />
 
+      {/* Calm editorial showcase of our original PRAMA-5L method */}
+      <section className="pt-8 border-t border-[var(--border)] space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="text-xs font-semibold tracking-wide text-[#B9A8FF] uppercase">
+              Invented in ToneOps · 31-Paper Synthesis
+            </div>
+            <h2 className="font-display text-2xl md:text-3xl font-semibold text-[var(--text)]">
+              PRAMA-5L: A 5-Step Safety Check for Voice AI
+            </h2>
+            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+              Normal voice tests only check one word score and miss silent mistakes in money, codes, and dates.
+              We invented a 5-step check that tests every clip from script to sound before callers ever hear it.
+            </p>
+          </div>
+          <Link
+            href="/runs/run-sample-001"
+            className="shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#6750B9] hover:bg-[#7761c9] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+          >
+            See It in Diagnostics
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          {[
+            { n: "1", title: "Script Check", note: "Tag typos & slash dates" },
+            { n: "2", title: "Money & Codes", note: "₹, PNR, IFSC & doses" },
+            { n: "3", title: "Two-Ear STT", note: "Voice bug vs listener slip" },
+            { n: "4", title: "Speed & Pauses", note: "Latency & cut-off audio" },
+            { n: "5", title: "Stress Test", note: "Meaning stays intact" },
+          ].map((step) => (
+            <div
+              key={step.n}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-1"
+            >
+              <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-[#6750B9]/20 text-[#B9A8FF] text-xs font-bold">
+                {step.n}
+              </span>
+              <div className="text-sm font-semibold text-[var(--text)] pt-1">{step.title}</div>
+              <div className="text-xs text-[var(--text-muted)] leading-snug">{step.note}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section id="run-launcher" className="pt-8 border-t border-[var(--border)] space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
