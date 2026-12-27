@@ -39,13 +39,17 @@ def make_cache_key(
     model: str = "",
     dict_id: str = "",
     mode: str | None = None,
+    speech_sample_rate: int | None = None,
+    output_audio_codec: str | None = None,
     *,
     prefix: str = DEFAULT_KEY_PREFIX,
 ) -> str:
     """Build a canonical SHA-256 cache key for voice evaluation operations.
 
     Uses length-unambiguous JSON serialization so delimiter characters inside
-    any field cannot collide with another field combination.
+    any field cannot collide with another field combination. Includes optional
+    `speech_sample_rate` and `output_audio_codec` so cached studio WAV bytes
+    are never served for telephony (e.g. 8 kHz / mulaw) requests.
     """
     kind_norm = str(kind or "generic").strip().lower() or "generic"
     payload = {
@@ -56,6 +60,10 @@ def make_cache_key(
         "model": str(model or "").strip(),
         "dict_id": str(dict_id or "").strip(),
         "mode": "" if mode is None else str(mode).strip(),
+        "speech_sample_rate": "" if speech_sample_rate is None else str(int(speech_sample_rate)),
+        "output_audio_codec": (
+            "" if output_audio_codec is None else str(output_audio_codec).strip().lower()
+        ),
     }
     canonical = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()

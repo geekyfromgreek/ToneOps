@@ -26,16 +26,20 @@ from toneops.ecosystem import (
     run_translate,
 )
 from toneops.multilayer_eval import (
+    LintReport,
+    LintRequest,
     MultiLayerReport,
     MultiLayerRequest,
     evaluate_multilayer,
     get_methodology_summary,
+    lint_input,
 )
 from toneops.packs import DEFAULT_PACK_CASES, EvalCaseSpec, list_packs_summary, select_cases
 from toneops.pipeline import (
     AUDIO_ROOT,
     LiveSarvamVoiceClient,
     SarvamVoiceClient,
+    deterministic_rewrite_fallback,
     evaluate_case,
     repair_case_once,
 )
@@ -237,6 +241,16 @@ def create_app(
             language=payload.language,
             pack=payload.pack,
             word_timestamps=payload.word_timestamps,
+        )
+
+    @app.post("/v1/eval/lint", response_model=LintReport, tags=["eval"])
+    async def run_preflight_lint(payload: LintRequest) -> LintReport:
+        """Run zero-credit Layer 1 pre-flight linting (<1 ms, zero API dependency)."""
+        cleaned = deterministic_rewrite_fallback(payload.input_text)
+        return lint_input(
+            payload.input_text,
+            language=payload.language,
+            cleaned_suggestion=cleaned,
         )
 
     @app.get("/v1/eval/methodology", tags=["eval"])

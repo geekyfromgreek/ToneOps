@@ -247,8 +247,8 @@ Detailed architecture notes live in [`docs/explained/`](docs/explained/):
 | Layer | Live Now | Days 3-4 Target (Final Submission) |
 | --- | --- | --- |
 | **Frontend** | Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js, WebGL2 GLSL | In-app panels for Document Translation, Dubbing QA, Voice Watermark, and Decisions |
-| **Backend & API** | Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer` | LangChain typed prompt/parser helpers + LangGraph `StateGraph` one-retry repair loop |
-| **Caching & Storage** | SQLite (`src/toneops/store.py`) for runs and WAV blobs | Redis cache proxy (Upstash `REDIS_URL`, keyed by text, language, speaker, model, `dict_id`) + persistent Postgres/object storage |
+| **Backend & API** | Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer`, LangChain typed prompt/parser helpers, LangGraph `StateGraph` one-retry repair loop | Expanded domain packs and automated drift sweeps |
+| **Caching & Storage** | SQLite (`src/toneops/store.py`) for runs and WAV blobs, Redis cache proxy (Upstash `REDIS_URL`, keyed by text, language, speaker, model, `dict_id`, sample rate, codec) | Persistent Postgres/object storage |
 | **Observability** | Structured trace endpoint (`GET /v1/platform/traces`), token telemetry (`GET /v1/platform/token-telemetry`), dynamic Scorecard (`GET /v1/scorecard`) | Langfuse Cloud tracing over LangGraph spans, latency, credit cost, and human verdicts |
 | **Sarvam AI Stack** | Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix`), Sarvam 105B, Mayura/Translate, Dictate, Document AI | Full 18-clip human calibration + regional adversarial sweep (`mr-IN`, `ta-IN`, `te-IN`, `bn-IN`, `gu-IN`) |
 | **Delivery & CI** | Docker (Render), Vercel Next.js proxy, GitHub Actions (`pytest`, `ruff`, `tsc --noEmit`) | Threshold-based CI regression gate (`scripts/ci_gate.py`) failing on deliberate entity drift |

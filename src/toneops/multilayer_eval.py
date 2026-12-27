@@ -198,6 +198,38 @@ _FRACTION_BY_RE = re.compile(
     r"\b([a-z]+|\d{1,2})\s+by\s+([a-z]+|\d{1,2})\b",
     re.IGNORECASE,
 )
+_CURRENCY_SHORTHAND_RE = re.compile(
+    r"(₹|rs\.?|inr)\s*([0-9]+(?:\.[0-9]+)?)\s*(k|l|lakh|lakhs|cr|crore|crores)\b",
+    re.IGNORECASE,
+)
+_CURRENCY_SHORTHAND_MULTIPLIERS: dict[str, int] = {
+    "k": 1_000,
+    "l": 100_000,
+    "lakh": 100_000,
+    "lakhs": 100_000,
+    "cr": 10_000_000,
+    "crore": 10_000_000,
+    "crores": 10_000_000,
+}
+_INDIC_SCRIPT_RE = re.compile(r"[\u0900-\u0D7F]")
+_SPOKEN_DIGIT_WORDS: dict[str, str] = {
+    "zero": "0",
+    "oh": "0",
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+}
+_SPOKEN_DIGIT_WORD_RE = re.compile(
+    r"\b(" + "|".join(_SPOKEN_DIGIT_WORDS) + r")\b",
+    re.IGNORECASE,
+)
+_CAMEL_ARTIFACT_RE = re.compile(r"\b[A-Z][a-z]+[A-Z][a-z]+\b")
 
 
 class LayerResult(CamelModel):
@@ -235,6 +267,27 @@ class MultiLayerReport(CamelModel):
     layers: list[LayerResult]
     repairs_suggested: list[str] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class LintRequest(CamelModel):
+    """Request payload for zero-credit Layer 1 pre-flight linting."""
+
+    input_text: str = Field(min_length=1, max_length=2000)
+    language: str = Field(default="hi-IN", max_length=16)
+
+
+class LintReport(CamelModel):
+    """Zero-credit Layer 1 pre-flight lint response."""
+
+    status: LayerStatus
+    score: float = Field(ge=0.0, le=100.0)
+    attribution: AttributionKind = "none"
+    findings: list[str] = Field(default_factory=list)
+    repairs_suggested: list[str] = Field(default_factory=list)
+    cleaned_suggestion: str
+    duration_ms: float = Field(ge=0.0)
+    credits_used: float = 0.0
+    language: str = "hi-IN"
 
 
 def _levenshtein(a: str, b: str) -> int:
@@ -439,17 +492,52 @@ def _compact_alnum(text: str) -> str:
     return re.sub(r"[^A-Z0-9]+", "", normalize_digits(text).upper())
 
 
+def _compact_alnum_spoken(text: str) -> str:
+    """Compact alphanumeric text while converting spoken digit words (e.g. 'zero' -> '0')."""
+    normalized = _SPOKEN_DIGIT_WORD_RE.sub(
+        lambda m: _SPOKEN_DIGIT_WORDS[m.group(1).lower()],
+        normalize_digits(text),
+    )
+    return re.sub(r"[^A-Z0-9]+", "", normalized.upper())
+
+
+def _expand_currency_shorthand(text: str) -> str:
+    """Expand INR shorthand amounts like '₹50K' or 'Rs. 1.5L' into numeric strings."""
+
+    def _replace(match: re.Match[str]) -> str:
+        prefix = match.group(1)
+        amount = float(match.group(2))
+        suffix = match.group(3).lower()
+        mult = _CURRENCY_SHORTHAND_MULTIPLIERS[suffix]
+        scaled = amount * mult
+        if scaled.is_integer():
+            return f"{prefix}{int(scaled)}"
+        return f"{prefix}{scaled:g}"
+
+    return _CURRENCY_SHORTHAND_RE.sub(_replace, normalize_digits(text))
+
+
+def _is_indic_context(language: str, input_text: str, verbatim_transcript: str) -> bool:
+    """Return True when evaluating non-English Indic speech or scripts."""
+    lang = (language or "").strip().lower()
+    if lang and not lang.startswith("en"):
+        return True
+    return bool(_INDIC_SCRIPT_RE.search(input_text) or _INDIC_SCRIPT_RE.search(verbatim_transcript))
+
+
 def _run_layer_2(
     input_text: str,
     verbatim_transcript: str,
     codemix_transcript: str,
     entities: list[CriticalEntity] | None = None,
+    language: str = "hi-IN",
 ) -> tuple[LayerResult, dict[str, Any]]:
     """Layer 2: Cross-Script Canonical Entity Audit."""
     findings: list[str] = []
     has_transcripts = bool(verbatim_transcript.strip() or codemix_transcript.strip())
+    expanded_input = _expand_currency_shorthand(input_text)
     detected_entities = (
-        list(entities) if entities is not None else list(extract_entities_from_text(input_text))
+        list(entities) if entities is not None else list(extract_entities_from_text(expanded_input))
     )
     ifsc_codes = _extract_ifsc_codes(input_text)
 
@@ -463,17 +551,23 @@ def _run_layer_2(
                 findings=["No transcripts supplied; skipped live dual-STT entity parity check."],
                 attribution="none",
             ),
-            {"entitiesChecked": len(detected_entities) + len(ifsc_codes), "disagreements": []},
+            {
+                "entitiesChecked": len(detected_entities) + len(ifsc_codes),
+                "disagreements": [],
+                "indicCodemixNormalized": False,
+            },
         )
 
     total_checks = 0
     passed_both = 0
     disagreements: list[str] = []
     concordant_failures: list[str] = []
+    indic_codemix_normalized = False
 
     verb = verbatim_transcript
     cm = codemix_transcript
     both_provided = bool(verb.strip() and cm.strip())
+    indic_context = _is_indic_context(language, input_text, verb)
 
     for entity in detected_entities:
         total_checks += 1
@@ -483,6 +577,11 @@ def _run_layer_2(
         if both_provided:
             if m_verb and m_cm:
                 passed_both += 1
+            elif not m_verb and m_cm and indic_context:
+                # On Indic scripts, verbatim mode spells numbers/units in native words
+                # while codemix performs ITN back to canonical digits.
+                passed_both += 1
+                indic_codemix_normalized = True
             elif m_verb != m_cm:
                 disagreements.append(
                     f"{entity.field_name} ({entity.expected_value}): "
@@ -497,9 +596,9 @@ def _run_layer_2(
             else:
                 concordant_failures.append(f"{entity.field_name} ({entity.expected_value})")
 
-    # Explicit IFSC alphanumeric parity audit.
-    verb_compact = _compact_alnum(verb)
-    cm_compact = _compact_alnum(cm)
+    # Explicit IFSC alphanumeric parity audit (supports spelled-out digit words).
+    verb_compact = _compact_alnum_spoken(verb)
+    cm_compact = _compact_alnum_spoken(cm)
     for code in ifsc_codes:
         total_checks += 1
         in_verb = code in verb_compact if verb.strip() else False
@@ -532,7 +631,11 @@ def _run_layer_2(
                 findings=["No high-stakes currency, dosage, or ID entities detected in input."],
                 attribution="none",
             ),
-            {"entitiesChecked": 0, "disagreements": []},
+            {
+                "entitiesChecked": 0,
+                "disagreements": [],
+                "indicCodemixNormalized": False,
+            },
         )
 
     score = ((passed_both + 0.5 * len(disagreements)) / total_checks) * 100.0
@@ -550,6 +653,12 @@ def _run_layer_2(
         )
         status = "review"
         attribution = "stt_slip"
+    elif indic_codemix_normalized:
+        findings.append(
+            f"All {total_checks} canonical entity check(s) matched (Indic verbatim spelled out; codemix ITN matched)."
+        )
+        status = "pass"
+        attribution = "none"
     else:
         findings.append(f"All {total_checks} canonical entity check(s) matched across scripts.")
         status = "pass"
@@ -564,7 +673,11 @@ def _run_layer_2(
             findings=findings,
             attribution=attribution,
         ),
-        {"entitiesChecked": total_checks, "disagreements": disagreements},
+        {
+            "entitiesChecked": total_checks,
+            "disagreements": disagreements,
+            "indicCodemixNormalized": indic_codemix_normalized,
+        },
     )
 
 
@@ -629,8 +742,8 @@ def _run_layer_3(
             LayerResult(
                 layer=3,
                 name=LAYER_NAMES[2],
-                status="review",
-                score=55.0,
+                status="fail",
+                score=25.0,
                 findings=findings,
                 attribution="template_ambiguity",
             ),
@@ -646,6 +759,7 @@ def _run_layer_3(
         compact_v = _compact_alnum(verbatim_transcript)
         compact_c = _compact_alnum(codemix_transcript)
         disagreements = l2_meta.get("disagreements") or []
+        indic_codemix_normalized = bool(l2_meta.get("indicCodemixNormalized"))
 
         if disagreements:
             findings.append(
@@ -675,6 +789,45 @@ def _run_layer_3(
                     score=round(min(40.0, sim * 50.0), 2),
                     findings=findings,
                     attribution="tts_bug",
+                ),
+                sim,
+            )
+
+        # Detect fused CamelCase STT ITN artifacts (e.g. "AccountEnding") absent from input.
+        fused_tokens = [
+            tok for tok in _CAMEL_ARTIFACT_RE.findall(codemix_transcript)
+            if tok not in input_text
+        ]
+        if fused_tokens:
+            findings.append(
+                f"STT formatting artifact detected in codemix transcript ({', '.join(fused_tokens)}): "
+                "likely STT ITN slip."
+            )
+            return (
+                LayerResult(
+                    layer=3,
+                    name=LAYER_NAMES[2],
+                    status="review",
+                    score=70.0,
+                    findings=findings,
+                    attribution="stt_slip",
+                ),
+                sim,
+            )
+
+        if indic_codemix_normalized:
+            findings.append(
+                f"Cross-script dual-STT parity verified (similarity={sim:.2f}): "
+                "verbatim spelled out Indic words while codemix ITN matched canonical entities."
+            )
+            return (
+                LayerResult(
+                    layer=3,
+                    name=LAYER_NAMES[2],
+                    status="pass",
+                    score=round(max(88.0, min(100.0, 82.0 + sim * 18.0)), 2),
+                    findings=findings,
+                    attribution="valid_variant",
                 ),
                 sim,
             )
@@ -767,19 +920,19 @@ def _run_layer_4(
     attribution: AttributionKind = "none"
 
     if ttfa_ms is not None:
-        if ttfa_ms > 1800:
-            findings.append(f"TTFA latency {ttfa_ms} ms exceeds critical 1800 ms ceiling.")
+        if ttfa_ms > 2200:
+            findings.append(f"TTFA latency {ttfa_ms} ms exceeds critical 2200 ms REST ceiling.")
             score -= 35.0
             status = "fail"
             attribution = "acoustic_anomaly"
-        elif ttfa_ms > 800:
-            findings.append(f"TTFA latency {ttfa_ms} ms is elevated (800-1800 ms band).")
+        elif ttfa_ms > 1200:
+            findings.append(f"TTFA latency {ttfa_ms} ms is elevated (1200-2200 ms REST band).")
             score -= 15.0
             if status == "pass":
                 status = "review"
                 attribution = "acoustic_anomaly"
         else:
-            findings.append(f"TTFA latency {ttfa_ms} ms is within target band (<=800 ms).")
+            findings.append(f"TTFA latency {ttfa_ms} ms is within target REST band (<=1200 ms).")
 
     if duration_sec is not None:
         clean_len = max(1, len(_strip_markup(input_text)))
@@ -844,10 +997,14 @@ def _entity_signature(text: str) -> tuple[frozenset[str], frozenset[str], frozen
         normalize_number_str(v)
         for v in (_extract_currency_values(norm) | _extract_spoken_english_numbers(norm))
     )
+    currency_wholes = {c.split(".", 1)[0] for c in currencies}
     dosages = frozenset(_extract_dosage_values(norm))
-    # Exclude bare numbers already accounted for as currency amounts so comma-stripping
-    # ₹1,840 -> ₹1840 does not falsely appear as a new 4-digit booking code.
-    codes = frozenset(c for c in _extract_digit_sequences(norm) if c not in currencies)
+    # Exclude bare numbers (and integer parts of decimal currencies like Rs. 1,002.50 -> 1002)
+    # already accounted for as currency amounts so comma-stripping never creates a phantom code.
+    codes = frozenset(
+        c for c in _extract_digit_sequences(norm)
+        if c not in currencies and c not in currency_wholes
+    )
     ifscs = frozenset(_extract_ifsc_codes(norm))
     return currencies, dosages, codes, ifscs
 
@@ -940,6 +1097,7 @@ def evaluate_multilayer(
         verbatim_transcript=verbatim_transcript,
         codemix_transcript=codemix_transcript,
         entities=entities,
+        language=language,
     )
     l3, dual_stt_sim = _run_layer_3(
         input_text,
@@ -1005,6 +1163,34 @@ def evaluate_multilayer(
             "dualSttSimilarity": dual_stt_sim,
             "entitiesChecked": l2_meta.get("entitiesChecked", 0),
         },
+    )
+
+
+def lint_input(
+    input_text: str,
+    *,
+    language: str = "hi-IN",
+    cleaned_suggestion: str | None = None,
+) -> LintReport:
+    """Run Layer 1 pre-flight lint only (<1 ms, zero API calls, zero credits)."""
+    start = time.perf_counter()
+    layer1, repairs = _run_layer_1(input_text)
+    suggestion = (
+        cleaned_suggestion
+        if cleaned_suggestion is not None
+        else _expand_slash_dates(_strip_markup(input_text))
+    )
+    elapsed_ms = round((time.perf_counter() - start) * 1000.0, 3)
+    return LintReport(
+        status=layer1.status,
+        score=layer1.score,
+        attribution=layer1.attribution,
+        findings=layer1.findings,
+        repairs_suggested=repairs,
+        cleaned_suggestion=suggestion,
+        duration_ms=elapsed_ms,
+        credits_used=0.0,
+        language=language,
     )
 
 

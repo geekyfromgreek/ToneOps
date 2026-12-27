@@ -76,11 +76,11 @@ def test_slash_date_fraction_read_caught_and_attributed() -> None:
     assert l1.status == "review"
     assert l1.attribution == "template_ambiguity"
     assert any("3/11" in f for f in l1.findings)
-    assert l3.status == "review"
+    assert l3.status == "fail"
     assert l3.attribution == "template_ambiguity"
     assert any("three by eleven" in f.lower() for f in l3.findings)
     assert report.primary_attribution == "template_ambiguity"
-    assert report.verdict == "review"
+    assert report.verdict == "block"
     assert any("November" in r for r in report.repairs_suggested)
 
 
@@ -204,3 +204,77 @@ def test_no_em_dash_in_multilayer_module() -> None:
     src_path = Path(__file__).resolve().parent.parent / "src" / "toneops" / "multilayer_eval.py"
     content = src_path.read_text(encoding="utf-8")
     assert "\u2014" not in content
+
+
+def test_real_showcase_18_clips_exact_verdict_agreement() -> None:
+    import json
+
+    showcase_path = (
+        Path(__file__).resolve().parent.parent / "frontend" / "src" / "lib" / "realShowcase.json"
+    )
+    data = json.loads(showcase_path.read_text(encoding="utf-8"))
+    items = data["items"]
+    assert len(items) == 18
+
+    expected_by_label = {
+        "confirmed_bug": "block",
+        "stt_error": "review",
+        "valid_variant": "ship",
+    }
+
+    for item in items:
+        case_id = item["caseId"]
+        label = item["humanLabel"]
+        expected_verdict = expected_by_label[label]
+        report = evaluate_multilayer(
+            item["inputText"],
+            verbatim_transcript=item["verbatimTranscript"],
+            codemix_transcript=item["codemixTranscript"],
+            ttfa_ms=item["ttfaMs"],
+            duration_sec=item["durationSec"],
+            language=item["language"],
+            pack=item["pack"],
+        )
+        assert report.verdict == expected_verdict, (
+            f"{case_id} ({label}): expected {expected_verdict}, got {report.verdict} "
+            f"(trust={report.trust_score}, attr={report.primary_attribution})"
+        )
+        if label == "stt_error":
+            assert report.primary_attribution == "stt_slip", (
+                f"{case_id}: expected primary_attribution='stt_slip', got {report.primary_attribution}"
+            )
+
+
+def test_zero_credit_preflight_lint_endpoint(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+
+    resp = client.post(
+        "/v1/eval/lint",
+        json={
+            "inputText": "<hapyp> Your appointment is on 3/11 for ₹1,840.",
+            "language": "en-IN",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "fail"
+    assert body["attribution"] == "markup_leak"
+    assert body["creditsUsed"] == 0.0
+    assert any("<hapyp>" in f and "<happy>" in f for f in body["findings"])
+    assert any("3/11" in f for f in body["findings"])
+    assert "3 November" in body["cleanedSuggestion"]
+    assert "March 11" not in body["cleanedSuggestion"]
+    assert "<hapyp>" not in body["cleanedSuggestion"]
+
+    clean_resp = client.post(
+        "/v1/eval/lint",
+        json={
+            "inputText": "Your refund of Rs. 1,002.50 has been credited.",
+            "language": "en-IN",
+        },
+    )
+    assert clean_resp.status_code == 200
+    clean = clean_resp.json()
+    assert clean["status"] == "pass"
+    assert clean["score"] == 100.0
+    assert clean["creditsUsed"] == 0.0

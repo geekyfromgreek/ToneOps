@@ -65,6 +65,54 @@ def test_make_cache_key_stability_and_separation() -> None:
     assert len({base, diff_dict, diff_model, diff_speaker, diff_language}) == 5
 
 
+def test_make_cache_key_telephony_sample_rate_and_codec_separation() -> None:
+    studio = make_cache_key(
+        kind="tts",
+        text="Your OTP is 482190.",
+        language="en-IN",
+        speaker="meera",
+        model="bulbul:v4-flash",
+        speech_sample_rate=22050,
+        output_audio_codec="wav",
+    )
+    telephony_8k = make_cache_key(
+        kind="tts",
+        text="Your OTP is 482190.",
+        language="en-IN",
+        speaker="meera",
+        model="bulbul:v4-flash",
+        speech_sample_rate=8000,
+        output_audio_codec="wav",
+    )
+    telephony_mulaw = make_cache_key(
+        kind="tts",
+        text="Your OTP is 482190.",
+        language="en-IN",
+        speaker="meera",
+        model="bulbul:v4-flash",
+        speech_sample_rate=8000,
+        output_audio_codec="mulaw",
+    )
+    case_insensitive_codec = make_cache_key(
+        kind="tts",
+        text="Your OTP is 482190.",
+        language="en-IN",
+        speaker="meera",
+        model="bulbul:v4-flash",
+        speech_sample_rate=8000,
+        output_audio_codec=" MULAW ",
+    )
+    default_key = make_cache_key(
+        kind="tts",
+        text="Your OTP is 482190.",
+        language="en-IN",
+        speaker="meera",
+        model="bulbul:v4-flash",
+    )
+    assert len({studio, telephony_8k, telephony_mulaw, default_key}) == 4
+    assert telephony_mulaw == case_insensitive_codec
+
+
 def test_make_cache_key_stt_mode_and_collision_resistance() -> None:
     verbatim = make_cache_key(
         kind="stt",

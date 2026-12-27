@@ -1,0 +1,68 @@
+"""Unit tests for scripts/ci_gate.py PRAMA-5L CI regression gate."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SHOWCASE_PATH = REPO_ROOT / "frontend" / "src" / "lib" / "realShowcase.json"
+CI_GATE_PATH = REPO_ROOT / "scripts" / "ci_gate.py"
+
+_spec = importlib.util.spec_from_file_location("ci_gate", CI_GATE_PATH)
+assert _spec is not None and _spec.loader is not None
+ci_gate = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ci_gate)
+
+
+def test_ci_gate_blocks_known_failures_and_writes_summary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    summary_file = tmp_path / "step_summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_file))
+
+    exit_code = ci_gate.main([str(SHOWCASE_PATH)])
+    assert exit_code == 1
+    assert summary_file.is_file()
+    summary = summary_file.read_text(encoding="utf-8")
+    assert "FAILED" in summary
+    assert "`ADV-DATE-SLASH-EN`" in summary
+    assert "`ADV-TAG-LEAK-HI`" in summary
+    assert "BLOCKED" in summary
+
+
+def test_ci_gate_passes_when_known_bugs_allowlisted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    summary_file = tmp_path / "step_summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_file))
+
+    exit_code = ci_gate.main(
+        [
+            str(SHOWCASE_PATH),
+            "--allow-ids",
+            "ADV-DATE-SLASH-EN,ADV-TAG-LEAK-HI",
+            "--min-trust",
+            "70",
+        ]
+    )
+    assert exit_code == 0
+    summary = summary_file.read_text(encoding="utf-8")
+    assert "PASSED" in summary
+    assert "ALLOWED" in summary
+
+
+def test_ci_gate_passes_on_clean_subset_and_enforces_min_trust(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    data = json.loads(SHOWCASE_PATH.read_text(encoding="utf-8"))
+    clean_items = [item for item in data["items"] if item["humanLabel"] == "valid_variant"]
+    clean_file = tmp_path / "clean.json"
+    clean_file.write_text(json.dumps({"items": clean_items}), encoding="utf-8")
+
+    assert ci_gate.main([str(clean_file), "--min-trust", "90"]) == 0
+    assert ci_gate.main([str(clean_file), "--min-trust", "99.9"]) == 1
