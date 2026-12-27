@@ -474,8 +474,9 @@ export function StorySection() {
           </h1>
 
           {/* Subtitle */}
-          <p className="mx-auto max-w-[640px] text-sm sm:text-[17px] font-medium text-[#57576b] dark:text-white/75 leading-[1.5]">
-            Test Indian voice agents across 5 safety layers, fix mistakes before launch, and ship with confidence.
+          <p className="mx-auto max-w-[680px] text-sm sm:text-[17px] font-medium text-[#57576b] dark:text-white/75 leading-[1.5]">
+            5-layer evaluation harness and release guardrail for Indian multilingual voice agents.
+            Audit currency, codes, and doses, repair spoken mistakes, and ship with confidence.
           </p>
 
           {/* Center glowing CTA pill ALWAYS in front (z-30) with robot layer strictly behind (z-12) */}
