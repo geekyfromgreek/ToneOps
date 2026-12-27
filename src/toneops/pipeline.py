@@ -148,6 +148,7 @@ class LiveSarvamVoiceClient:
         *,
         audio_path: Path,
         language_code: str,
+        keyterms: list[str] | None = None,
     ) -> TranscriptionResult:
         with audio_path.open("rb") as f_verb:
             verb_resp = self._client.speech_to_text.transcribe(
@@ -158,18 +159,43 @@ class LiveSarvamVoiceClient:
                 with_timestamps=True,
                 timestamp_granularity="word",
             )
+        mix_kwargs: dict[str, object] = {
+            "file": None,
+            "model": self._stt_model,
+            "mode": "codemix",
+            "language_code": language_code,
+        }
+        clean_terms = sanitize_keyterms(keyterms)
+        if clean_terms:
+            mix_kwargs["keyterms"] = clean_terms
         with audio_path.open("rb") as f_mix:
-            mix_resp = self._client.speech_to_text.transcribe(
-                file=f_mix,
-                model=self._stt_model,
-                mode="codemix",
-                language_code=language_code,
-            )
+            mix_kwargs["file"] = f_mix
+            mix_resp = self._client.speech_to_text.transcribe(**mix_kwargs)  # type: ignore[arg-type]
         return TranscriptionResult(
             verbatim=verb_resp.transcript or "",
             codemix=mix_resp.transcript or "",
             word_timestamps=_extract_word_timestamps(verb_resp),
         )
+
+
+def sanitize_keyterms(raw_terms: list[str] | None, *, max_terms: int = 50, max_len: int = 64) -> list[str]:
+    """Normalize domain hotword keyterms for Saaras STT (up to 50 terms, <=64 chars each)."""
+    if not raw_terms:
+        return []
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for term in raw_terms:
+        val = " ".join(str(term).split()).strip()[:max_len]
+        if not val:
+            continue
+        low = val.lower()
+        if low in seen:
+            continue
+        seen.add(low)
+        cleaned.append(val)
+        if len(cleaned) >= max_terms:
+            break
+    return cleaned
 
     def propose_repair(
         self,

@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/LangChain-Typed_Parsers_Live-1C3C3C?style=flat-square" alt="LangChain" />
   <img src="https://img.shields.io/badge/Redis-Cache_Proxy_Live-DC382D?style=flat-square" alt="Redis" />
   <img src="https://img.shields.io/badge/PRAMA--5L-Original_Safety_Stack-6750B9?style=flat-square" alt="PRAMA-5L" />
-  <img src="https://img.shields.io/badge/Langfuse-Day_4_Target-1E293B?style=flat-square" alt="Langfuse Day 4 target" />
+  <img src="https://img.shields.io/badge/Langfuse-Tracing_Ready-1E293B?style=flat-square" alt="Langfuse tracing" />
 </p>
 
 **ToneOps** is evaluation harness and guardrails infrastructure for Indian multilingual voice agents. It detects high-risk spoken failures (`₹` amounts, 10-digit PNRs, IFSC codes, clinical dosages, slash dates, and markup leakage) before callers hear them, then closes the loop with a controlled one-retry repair and human-verified sign-off.
