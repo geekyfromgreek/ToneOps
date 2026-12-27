@@ -66,3 +66,24 @@ def test_ci_gate_passes_on_clean_subset_and_enforces_min_trust(
 
     assert ci_gate.main([str(clean_file), "--min-trust", "90"]) == 0
     assert ci_gate.main([str(clean_file), "--min-trust", "99.9"]) == 1
+
+
+def test_ci_gate_no_fail_on_block_updates_summary_gate_column(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    summary_file = tmp_path / "step_summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_file))
+
+    exit_code = ci_gate.main([str(SHOWCASE_PATH), "--no-fail-on-block", "--min-trust", "70"])
+    assert exit_code == 1
+    summary = summary_file.read_text(encoding="utf-8")
+    assert "`ADV-DATE-SLASH-EN` | `en-IN` | `block` | 78.5 | `template_ambiguity` | PASS |" in summary
+    assert (
+        "`ADV-TAG-LEAK-HI` | `hi-IN` | `block` | 51.8 | `markup_leak` | BELOW_THRESHOLD |" in summary
+    )
+    assert "BLOCKED" not in summary
+
+    summary_pass = tmp_path / "step_summary_pass.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_pass))
+    assert ci_gate.main([str(SHOWCASE_PATH), "--no-fail-on-block", "--min-trust", "50"]) == 0
+    assert "PASSED" in summary_pass.read_text(encoding="utf-8")

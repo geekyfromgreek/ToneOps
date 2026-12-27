@@ -48,7 +48,7 @@ def _evaluate_item(item: dict[str, Any]) -> tuple[str, MultiLayerReport]:
 
 
 def _render_markdown(
-    results: list[tuple[str, dict[str, Any], MultiLayerReport, bool]],
+    results: list[tuple[str, dict[str, Any], MultiLayerReport, str]],
     *,
     min_trust: float,
     failed_count: int,
@@ -64,11 +64,8 @@ def _render_markdown(
         "| Case ID | Locale | Verdict | Trust Score | Attribution | Gate |",
         "| --- | --- | --- | ---: | --- | --- |",
     ]
-    for case_id, item, report, allowed in results:
+    for case_id, item, report, gate_cell in results:
         locale = str(item.get("language") or "")
-        gate_cell = "ALLOWED" if allowed else ("BLOCKED" if report.verdict == "block" else "PASS")
-        if not allowed and report.trust_score < min_trust and gate_cell == "PASS":
-            gate_cell = "BELOW_THRESHOLD"
         lines.append(
             f"| `{case_id}` | `{locale}` | `{report.verdict}` | {report.trust_score:.1f} "
             f"| `{report.primary_attribution}` | {gate_cell} |"
@@ -126,21 +123,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     allow_ids = {tok.strip() for tok in str(args.allow_ids).split(",") if tok.strip()}
-    results: list[tuple[str, dict[str, Any], MultiLayerReport, bool]] = []
+    results: list[tuple[str, dict[str, Any], MultiLayerReport, str]] = []
     violations: list[str] = []
 
     for item in items:
         case_id, report = _evaluate_item(item)
         allowed = case_id in allow_ids
-        results.append((case_id, item, report, allowed))
         if allowed:
-            continue
-        if args.fail_on_block and report.verdict == "block":
+            gate_cell = "ALLOWED"
+        elif args.fail_on_block and report.verdict == "block":
+            gate_cell = "BLOCKED"
             violations.append(f"{case_id}: verdict=block (trust={report.trust_score:.1f})")
         elif report.trust_score < args.min_trust:
+            gate_cell = "BELOW_THRESHOLD"
             violations.append(
                 f"{case_id}: trust={report.trust_score:.1f} < min_trust={args.min_trust:.1f}"
             )
+        else:
+            gate_cell = "PASS"
+        results.append((case_id, item, report, gate_cell))
 
     markdown = _render_markdown(results, min_trust=args.min_trust, failed_count=len(violations))
     print(markdown)

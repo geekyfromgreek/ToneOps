@@ -278,3 +278,17 @@ def test_zero_credit_preflight_lint_endpoint(tmp_path: Path) -> None:
     assert clean["status"] == "pass"
     assert clean["score"] == 100.0
     assert clean["creditsUsed"] == 0.0
+
+
+def test_camelcase_brand_name_not_flagged_as_stt_artifact() -> None:
+    report = evaluate_multilayer(
+        "Pay via phonepe now.",
+        verbatim_transcript="Pay via phone pe now.",
+        codemix_transcript="Pay via PhonePe now.",
+        ttfa_ms=500,
+        duration_sec=2.0,
+        language="en-IN",
+        pack="banking",
+    )
+    assert report.verdict == "ship"
+    assert report.primary_attribution != "stt_slip"

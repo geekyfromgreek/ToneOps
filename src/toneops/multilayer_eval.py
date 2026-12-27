@@ -793,10 +793,14 @@ def _run_layer_3(
                 sim,
             )
 
-        # Detect fused CamelCase STT ITN artifacts (e.g. "AccountEnding") absent from input.
+        # Detect fused CamelCase STT ITN artifacts (e.g. "AccountEnding") where the
+        # split words appear space-separated in input_text.
+        input_lower = input_text.lower()
         fused_tokens = [
-            tok for tok in _CAMEL_ARTIFACT_RE.findall(codemix_transcript)
+            tok
+            for tok in _CAMEL_ARTIFACT_RE.findall(codemix_transcript)
             if tok not in input_text
+            and re.sub(r"(?<=[a-z])(?=[A-Z])", " ", tok).lower() in input_lower
         ]
         if fused_tokens:
             findings.append(
