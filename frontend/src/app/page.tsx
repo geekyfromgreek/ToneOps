@@ -108,46 +108,89 @@ export default function RunsPage() {
     <div className="space-y-12">
       <StorySection />
 
-      {/* Calm editorial showcase of our original PRAMA-5L method */}
-      <section className="pt-8 border-t border-[var(--border)] space-y-5">
+      {/* Dedicated calm editorial highlight for our original PRAMA-5L method */}
+      <section id="prama-5l" className="pt-8 border-t border-[var(--border)] space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="text-xs font-semibold tracking-wide text-[#B9A8FF] uppercase">
-              Invented in ToneOps · 31-Paper Synthesis
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6750B9]/15 border border-[#6750B9]/35 text-[11px] font-bold tracking-wide text-[#B9A8FF]">
+              <span>INVENTED IN TONEOPS</span>
+              <span>·</span>
+              <span>31-PAPER SYNTHESIS</span>
             </div>
             <h2 className="font-display text-2xl md:text-3xl font-semibold text-[var(--text)]">
-              PRAMA-5L: A 5-Step Safety Check for Voice AI
+              PRAMA-5L: Our 5-Step Voice Safety Check
             </h2>
             <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-              Normal voice tests only check one word score and miss silent mistakes in money, codes, and dates.
-              We invented a 5-step check that tests every clip from script to sound before callers ever hear it.
+              <strong className="text-[var(--text)]">Probabilistic &amp; Rule-Anchored Multimodal Audit.</strong>{" "}
+              Standard voice tests rely on a single word score, hide silent errors in money or codes, and blame the voice model when speech-to-text mishears.
+              PRAMA-5L inspects every audio clip across 5 weighted layers and outputs one plain verdict: <strong className="text-[var(--text)]">Safe to Ship</strong>, <strong className="text-[var(--text)]">Review</strong>, or <strong className="text-[var(--text)]">Block</strong>.
             </p>
           </div>
-          <Link
-            href="/runs/run-sample-001"
-            className="shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#6750B9] hover:bg-[#7761c9] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
-          >
-            See It in Diagnostics
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/runs/run-sample-001"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#6750B9] hover:bg-[#7761c9] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              Try in Diagnostics
+            </Link>
+            <a
+              href="https://github.com/geekyfromgreek/ToneOps/blob/main/docs/research/eval-gap-and-5-layer-protocol.md"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] hover:border-[#6750B9]/50 text-[var(--text)] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              Read 31-Paper Report
+            </a>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {[
-            { n: "1", title: "Script Check", note: "Tag typos & slash dates" },
-            { n: "2", title: "Money & Codes", note: "₹, PNR, IFSC & doses" },
-            { n: "3", title: "Two-Ear STT", note: "Voice bug vs listener slip" },
-            { n: "4", title: "Speed & Pauses", note: "Latency & cut-off audio" },
-            { n: "5", title: "Stress Test", note: "Meaning stays intact" },
+            {
+              n: "1",
+              w: "20%",
+              title: "Script Check",
+              note: "Catches hidden tag typos, slash dates like 3/11, and formatting traps before speaking.",
+            },
+            {
+              n: "2",
+              w: "30%",
+              title: "Money & Codes",
+              note: "Verifies exact ₹ amounts, PNR/IFSC/OTP digits, and dosages across 9 Indian scripts.",
+            },
+            {
+              n: "3",
+              w: "20%",
+              title: "Two-Ear STT",
+              note: "Compares two separate transcripts to tell a real voice bug from a listener slip.",
+            },
+            {
+              n: "4",
+              w: "15%",
+              title: "Speed & Pauses",
+              note: "Flags slow responses, rushed delivery, cut-off endings, and awkward silence gaps.",
+            },
+            {
+              n: "5",
+              w: "15%",
+              title: "Stress Test",
+              note: "Checks harmless rewrites (commas, tags, dates) keep meaning intact for the final score.",
+            },
           ].map((step) => (
             <div
               key={step.n}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-1"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-2"
             >
-              <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-[#6750B9]/20 text-[#B9A8FF] text-xs font-bold">
-                {step.n}
-              </span>
-              <div className="text-sm font-semibold text-[var(--text)] pt-1">{step.title}</div>
-              <div className="text-xs text-[var(--text-muted)] leading-snug">{step.note}</div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex w-7 h-7 items-center justify-center rounded-full bg-[#6750B9]/20 border border-[#6750B9]/40 text-[#B9A8FF] text-xs font-bold">
+                  {step.n}
+                </span>
+                <span className="text-[11px] font-mono-tech text-[var(--text-muted)]">
+                  {step.w}
+                </span>
+              </div>
+              <div className="text-sm font-semibold text-[var(--text)]">{step.title}</div>
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">{step.note}</p>
             </div>
           ))}
         </div>

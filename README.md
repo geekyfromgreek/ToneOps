@@ -44,7 +44,16 @@
 
 ## PRAMA-5L: Our Original 5-Layer Evaluation Protocol
 
-Single-pass WER averages away dropped zeros, single-ASR checks confuse STT slips with TTS bugs, and uncalibrated LLM judges hallucinate verdicts. After synthesizing **31 peer-reviewed and preprint papers** ([full research report](docs/research/eval-gap-and-5-layer-protocol.md)), we invented **`PRAMA-5L` (Probabilistic and Rule-Anchored Multimodal Audit)** in [`src/toneops/multilayer_eval.py`](src/toneops/multilayer_eval.py):
+<p align="center">
+  <img src="assets/toneops-prama5l.svg" alt="PRAMA-5L: ToneOps original five-layer voice verification protocol synthesized from 31 speech-AI papers" width="100%" />
+</p>
+
+After synthesizing **31 peer-reviewed and preprint speech-AI papers** ([read the full research report](docs/research/eval-gap-and-5-layer-protocol.md)), we identified three core gaps in how voice agents are normally tested:
+1. **Single-score blindness:** Average WER hides a single dropped zero in `₹1,840` or a wrong decimal in `2.5 mg`.
+2. **Single-ear blame:** Using only one STT transcript falsely blames the voice model when the listener (STT) misheard a code.
+3. **Uncalibrated judges:** Asking an LLM for a pass/fail verdict without deterministic rules produces inconsistent or hallucinated grades.
+
+To solve this, we invented **`PRAMA-5L` (Probabilistic and Rule-Anchored Multimodal Audit)** in [`src/toneops/multilayer_eval.py`](src/toneops/multilayer_eval.py). It checks every clip across **5 plain, weighted steps** and returns a single **Trust Score (0-100)** with an actionable verdict (`Safe to Ship`, `Review`, or `Block`):
 
 | Layer | Weight | What It Verifies |
 | --- | --- | --- |

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="PRAMA-5L: ToneOps original five-layer voice verification protocol synthesized from 31 speech-AI papers">
+  <defs>
+    <linearGradient id="pramaBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#11191D"/>
+      <stop offset="55%" stop-color="#162126"/>
+      <stop offset="100%" stop-color="#1F1B33"/>
+    </linearGradient>
+    <linearGradient id="stepRail" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#58D6A4"/>
+      <stop offset="50%" stop-color="#B9A8FF"/>
+      <stop offset="100%" stop-color="#F6B26B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="360" rx="28" fill="url(#pramaBg)"/>
+  <rect x="18" y="18" width="1164" height="324" rx="20" fill="none" stroke="#2B3D45" stroke-width="1"/>
+
+  <!-- Eyebrow & Title -->
+  <text x="54" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#58D6A4">INVENTED IN TONEOPS  ·  31-PAPER SYNTHESIS</text>
+  <text x="1146" y="56" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#9BB2BC">TRUST SCORE 0-100  ·  SHIP / REVIEW / BLOCK</text>
+  <text x="54" y="96" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#FFFFFF">PRAMA-5L</text>
+  <text x="242" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" fill="#B6C8D1">Probabilistic and Rule-Anchored Multimodal Audit</text>
+
+  <!-- Progressive rail -->
+  <line x1="120" y1="158" x2="1080" y2="158" stroke="url(#stepRail)" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Step 1 -->
+  <g transform="translate(54, 130)">
+    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
+    <circle cx="34" cy="28" r="14" fill="#58D6A4" fill-opacity="0.18" stroke="#58D6A4"/>
+    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#58D6A4">1</text>
+    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">20%</text>
+    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Script Check</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Catches tag typos like</text>
+    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">&lt;hapyp&gt;, slash dates</text>
+    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">3/11, &amp; format traps.</text>
+    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#58D6A4">PRE-SYNTHESIS GATE</text>
+  </g>
+
+  <!-- Step 2 -->
+  <g transform="translate(276, 130)">
+    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
+    <circle cx="34" cy="28" r="14" fill="#B9A8FF" fill-opacity="0.18" stroke="#B9A8FF"/>
+    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#B9A8FF">2</text>
+    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">30%</text>
+    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Money &amp; Codes</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Exact &#8377; amounts, PNR,</text>
+    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">IFSC, OTP &amp; dosages in</text>
+    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">9 Indic digit blocks.</text>
+    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#B9A8FF">HIGHEST WEIGHT</text>
+  </g>
+
+  <!-- Step 3 -->
+  <g transform="translate(498, 130)">
+    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
+    <circle cx="34" cy="28" r="14" fill="#6EC1E4" fill-opacity="0.18" stroke="#6EC1E4"/>
+    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#6EC1E4">3</text>
+    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">20%</text>
+    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Two-Ear STT</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Compares verbatim vs</text>
+    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">codemix to separate</text>
+    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">voice bug vs STT slip.</text>
+    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#6EC1E4">ROOT ATTRIBUTION</text>
+  </g>
+
+  <!-- Step 4 -->
+  <g transform="translate(720, 130)">
+    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
+    <circle cx="34" cy="28" r="14" fill="#F6B26B" fill-opacity="0.18" stroke="#F6B26B"/>
+    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#F6B26B">4</text>
+    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">15%</text>
+    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Speed &amp; Pauses</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Flags slow TTFA, cut-off</text>
+    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">endings, rushed speech,</text>
+    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">and long silence gaps.</text>
+    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#F6B26B">ACOUSTIC PROBE</text>
+  </g>
+
+  <!-- Step 5 -->
+  <g transform="translate(942, 130)">
+    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
+    <circle cx="34" cy="28" r="14" fill="#F59B88" fill-opacity="0.18" stroke="#F59B88"/>
+    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#F59B88">5</text>
+    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">15%</text>
+    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Stress Test</text>
+    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Runs comma, tag, date,</text>
+    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">&amp; digit invariance tests</text>
+    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">for final Trust Score.</text>
+    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#F59B88">RELEASE VERDICT</text>
+  </g>
+</svg>
