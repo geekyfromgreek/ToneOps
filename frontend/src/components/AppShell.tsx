@@ -61,6 +61,12 @@ const NAV_SERVICES: NavServiceItem[] = [
     href: "/#workflows",
   },
   {
+    id: "content-studio",
+    title: "Content Studio",
+    subtitle: "Audio asset QA gate catalog",
+    href: "/#workflows",
+  },
+  {
     id: "prama-5l",
     title: "PRAMA-5L",
     subtitle: "5-layer voice safety check",

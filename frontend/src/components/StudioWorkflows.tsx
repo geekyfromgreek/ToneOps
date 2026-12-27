@@ -1,17 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type DocTestCandidate,
   createRun,
   executeRun,
+  resolveAudioUrl,
   runDictateToTest,
   runDocFileToTests,
   runDocToTests,
   runTranslateAndAudit,
 } from "@/lib/api";
+import { SAMPLE_RUNS } from "@/lib/fixtures";
 import type { ModelId } from "@/lib/types";
+
+interface StudioAsset {
+  assetId: string;
+  runId: string;
+  caseId: string;
+  language: string;
+  pack: string;
+  model: string;
+  durationSec: number;
+  audioUrl: string;
+  qaStatus: "pass" | "review" | "fail";
+  humanLabel: string;
+}
 
 const LOCALES = [
   { code: "hi-IN", label: "Hindi (hi-IN)" },
@@ -36,7 +51,7 @@ export function StudioWorkflows({
   betaVoiceConfigured: boolean;
   onRunCreated?: (runId: string) => void;
 }) {
-  const [tab, setTab] = useState<"translate" | "doc" | "dictate">("translate");
+  const [tab, setTab] = useState<"translate" | "doc" | "dictate" | "studio">("translate");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,6 +69,51 @@ export function StudioWorkflows({
   const [docLang, setDocLang] = useState("en-IN");
   const [docFilename, setDocFilename] = useState<string | null>(null);
   const [docCandidates, setDocCandidates] = useState<DocTestCandidate[]>([]);
+  const [docAiJobResult, setDocAiJobResult] = useState<string | null>(null);
+
+  // Tab 4: Content Studio (QA Asset Catalog)
+  const [assets, setAssets] = useState<StudioAsset[]>([]);
+  const [assetFilter, setAssetFilter] = useState<"all" | "fail" | "review" | "pass">("all");
+  const [assetsSource, setAssetsSource] = useState<"live" | "showcase">("showcase");
+
+  useEffect(() => {
+    if (tab !== "studio") return;
+    let active = true;
+    const showcaseFallback: StudioAsset[] = (SAMPLE_RUNS[0]?.items ?? []).map((item) => ({
+      assetId: item.id,
+      runId: SAMPLE_RUNS[0].id,
+      caseId: item.caseId,
+      language: item.language,
+      pack: item.pack,
+      model: item.model,
+      durationSec: item.durationSec,
+      audioUrl: item.audioUrl,
+      qaStatus: item.status,
+      humanLabel: item.humanLabel,
+    }));
+
+    fetch("/api/v1/platform/assets")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { count?: number; assets?: StudioAsset[] } | null) => {
+        if (!active) return;
+        if (body && Array.isArray(body.assets) && body.assets.length > 0) {
+          setAssets(body.assets);
+          setAssetsSource("live");
+        } else {
+          setAssets(showcaseFallback);
+          setAssetsSource("showcase");
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setAssets(showcaseFallback);
+          setAssetsSource("showcase");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [tab]);
 
   // Tab 3: Dictate -> Test (mic + file)
   const [recording, setRecording] = useState(false);
@@ -154,6 +214,7 @@ export function StudioWorkflows({
 
   const handleDocFileUpload = async (file: File) => {
     setError(null);
+    setDocAiJobResult(null);
     setBusy(true);
     try {
       const res = await runDocFileToTests(file, docLang, "banking");
@@ -162,6 +223,30 @@ export function StudioWorkflows({
       if (res.extractedPreview) setDocText(res.extractedPreview);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Document file upload failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDocAiParse = async (file: File) => {
+    setError(null);
+    setDocAiJobResult(null);
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("language", docLang);
+      fd.append("output_format", "md");
+      const res = await fetch("/api/v1/tools/doc-ai/parse", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.detail || `Document AI parse failed (${res.status})`);
+      }
+      setDocFilename(file.name);
+      const jobId = data?.job_id ?? data?.jobId ?? data?.request_id ?? "started";
+      setDocAiJobResult(`Document AI parse job submitted for ${file.name} (ID: ${String(jobId)}).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Document AI parse failed.");
     } finally {
       setBusy(false);
     }
@@ -215,7 +300,7 @@ export function StudioWorkflows({
             Multi-product Sarvam workflows
           </h3>
           <p className="text-xs text-[var(--text-muted)]">
-            Combine Mayura, Document AI, Dictate, Language ID, Bulbul, and Saaras in one flow.
+            Combine Mayura, Document AI, Dictate, Content Studio, Bulbul, and Saaras in one flow.
           </p>
         </div>
         <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">
@@ -245,6 +330,15 @@ export function StudioWorkflows({
             }`}
           >
             Dictate to Test
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("studio")}
+            className={`px-3 py-1 rounded-full font-medium ${
+              tab === "studio" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
+            }`}
+          >
+            Content Studio
           </button>
         </div>
       </div>
@@ -334,6 +428,18 @@ export function StudioWorkflows({
                 }}
               />
             </label>
+            <label className="px-4 py-2 text-xs font-medium rounded-full border border-[#6750B9]/50 bg-[#6750B9]/10 text-[#B9A8FF] cursor-pointer hover:bg-[#6750B9]/20">
+              Parse with Document AI
+              <input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,.webp"
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleDocAiParse(f);
+                }}
+              />
+            </label>
             {docCandidates.length > 0 ? (
               <button
                 type="button"
@@ -356,6 +462,11 @@ export function StudioWorkflows({
           </div>
           {docFilename ? (
             <div className="text-xs text-[var(--text-muted)]">Loaded file: {docFilename}</div>
+          ) : null}
+          {docAiJobResult ? (
+            <div className="rounded-lg border border-[var(--pass)]/40 bg-[var(--pass-bg)] px-3 py-2 text-xs text-[var(--pass)]">
+              {docAiJobResult}
+            </div>
           ) : null}
           {docCandidates.length > 0 ? (
             <div className="space-y-2">
@@ -469,6 +580,81 @@ export function StudioWorkflows({
               Open audio
             </Link>
           ) : null}
+        </div>
+      ) : null}
+
+      {tab === "studio" ? (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs text-[var(--text-muted)]">
+              QA gate catalog for generated multilingual WAV assets ({assets.length}{" "}
+              {assetsSource === "live" ? "live" : "showcase"} clips).
+            </div>
+            <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]">
+              {(["all", "fail", "review", "pass"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setAssetFilter(status)}
+                  className={`px-2.5 py-1 rounded-full font-medium capitalize ${
+                    assetFilter === status
+                      ? "bg-[var(--accent)] text-white"
+                      : "text-[var(--text-muted)]"
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
+            {assets
+              .filter((a) => (assetFilter === "all" ? true : a.qaStatus === assetFilter))
+              .map((asset) => {
+                const badgeClass =
+                  asset.qaStatus === "pass"
+                    ? "bg-[var(--pass-bg)] text-[var(--pass)]"
+                    : asset.qaStatus === "review"
+                      ? "bg-[var(--review-bg)] text-[var(--review)]"
+                      : "bg-[var(--fail-bg)] text-[var(--fail)]";
+                return (
+                  <div
+                    key={asset.assetId}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[var(--text)] truncate">
+                        {asset.caseId}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}`}>
+                        {asset.qaStatus}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      {asset.model} · {asset.language} · {asset.pack} · {asset.durationSec.toFixed(1)}s
+                    </div>
+                    <audio
+                      controls
+                      preload="none"
+                      src={resolveAudioUrl(asset.audioUrl)}
+                      className="w-full h-8"
+                    />
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[var(--text-muted)]">
+                        Human: {asset.humanLabel.replace("_", " ")}
+                      </span>
+                      <Link
+                        href={`/runs/${asset.runId}`}
+                        className="text-[#B9A8FF] hover:underline font-medium"
+                      >
+                        Inspect
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
         </div>
       ) : null}
 
