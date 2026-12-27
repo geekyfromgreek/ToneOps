@@ -38,8 +38,10 @@ function computeDynamicScorecard(
     const sorted = [...vals].sort((a, b) => a - b);
     return sorted[Math.min(sorted.length - 1, Math.round((sorted.length - 1) * p))];
   };
+  const modelPriority = (m: string) =>
+    m === "beta-voice" ? 0 : m === "bulbul:v4-flash" ? 1 : m === "bulbul:v3" ? 2 : 3;
   const modelRows: ModelScoreRow[] = [...grouped.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => modelPriority(a) - modelPriority(b) || a.localeCompare(b))
     .map(([model, rows]) => ({
       model: model as ModelScoreRow["model"],
       casesRun: rows.length,

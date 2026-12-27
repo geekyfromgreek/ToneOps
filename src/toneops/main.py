@@ -1097,7 +1097,13 @@ def create_app(
                 p95_ttfa_ms=_percentile([i.ttfa_ms for i in items], 0.95),
                 credits_per_case=round(sum(i.cost_credits for i in items) / len(items), 3),
             )
-            for model, items in sorted(by_model.items())
+            for model, items in sorted(
+                by_model.items(),
+                key=lambda kv: (
+                    0 if kv[0] == "beta-voice" else 1 if kv[0] == "bulbul:v4-flash" else 2,
+                    kv[0],
+                ),
+            )
         ]
 
         flagged_items = [i for i in all_items if i.status != "pass"]
