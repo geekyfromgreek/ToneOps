@@ -213,7 +213,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
             5-Step Safety Check
           </h3>
           <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-            Instead of checking one simple score, we inspect this audio clip from five angles before callers hear it.
+            Click any step below to see what was checked and why.
           </p>
         </div>
 

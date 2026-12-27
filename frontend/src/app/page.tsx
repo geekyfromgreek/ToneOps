@@ -121,9 +121,10 @@ export default function RunsPage() {
               PRAMA-5L: Our 5-Step Voice Safety Check
             </h2>
             <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-              <strong className="text-[var(--text)]">Probabilistic &amp; Rule-Anchored Multimodal Audit.</strong>{" "}
-              Standard voice tests rely on a single word score, hide silent errors in money or codes, and blame the voice model when speech-to-text mishears.
-              PRAMA-5L inspects every audio clip across 5 weighted layers and outputs one plain verdict: <strong className="text-[var(--text)]">Safe to Ship</strong>, <strong className="text-[var(--text)]">Review</strong>, or <strong className="text-[var(--text)]">Block</strong>.
+              Every clip is checked across 5 steps and given one verdict:{" "}
+              <strong className="text-[var(--text)]">Ship</strong>,{" "}
+              <strong className="text-[var(--text)]">Review</strong>, or{" "}
+              <strong className="text-[var(--text)]">Block</strong>.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -142,31 +143,31 @@ export default function RunsPage() {
               n: "1",
               w: "20%",
               title: "Script Check",
-              note: "Catches hidden tag typos, slash dates like 3/11, and formatting traps before speaking.",
+              note: "Tag typos & slash dates.",
             },
             {
               n: "2",
               w: "30%",
               title: "Money & Codes",
-              note: "Verifies exact ₹ amounts, PNR/IFSC/OTP digits, and dosages across 9 Indian scripts.",
+              note: "Exact ₹, PNR, IFSC & doses.",
             },
             {
               n: "3",
               w: "20%",
               title: "Two-Ear STT",
-              note: "Compares two separate transcripts to tell a real voice bug from a listener slip.",
+              note: "Voice bug vs listener slip.",
             },
             {
               n: "4",
               w: "15%",
               title: "Speed & Pauses",
-              note: "Flags slow responses, rushed delivery, cut-off endings, and awkward silence gaps.",
+              note: "Delay, speed & cut-offs.",
             },
             {
               n: "5",
               w: "15%",
               title: "Stress Test",
-              note: "Checks harmless rewrites (commas, tags, dates) keep meaning intact for the final score.",
+              note: "Keeps meaning intact.",
             },
           ].map((step) => (
             <div

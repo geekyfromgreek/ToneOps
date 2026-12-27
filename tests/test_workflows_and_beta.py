@@ -223,7 +223,22 @@ def test_dynamic_scorecard_computes_model_rows_and_judge_metrics(tmp_path: Path)
 
 
 def test_retest_adhoc_and_deterministic_rewrite_fallback(tmp_path: Path) -> None:
-    from toneops.pipeline import deterministic_rewrite_fallback
+    from toneops.pipeline import deterministic_rewrite_fallback, enforce_indian_date_order
+
+    assert (
+        enforce_indian_date_order(
+            "Your appointment is on 3/11 at 10 AM.",
+            "Your appointment is on March 11 at 10 AM.",
+        )
+        == "Your appointment is on 3 November at 10 AM."
+    )
+    assert (
+        enforce_indian_date_order(
+            "Due on 5/12.",
+            "Due on 5 December.",
+        )
+        == "Due on 5 December."
+    )
 
     cleaned = deterministic_rewrite_fallback("<hapyp>Due on 3/11 for ₹1,840 [LAUGHH]")
     assert "<hapyp>" not in cleaned

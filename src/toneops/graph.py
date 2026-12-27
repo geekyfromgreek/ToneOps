@@ -103,9 +103,10 @@ REWRITE_PROMPT = ChatPromptTemplate.from_messages(
         (
             "system",
             (
-                "Propose exactly one TTS-safe rewrite of the input sentence so ambiguous numbers, "
-                "currency, dates, dosages, markup tags, or digit codes are spoken clearly. "
-                "Keep the original meaning intact.\n"
+                "Propose exactly one TTS-safe rewrite for Indian voice synthesis. "
+                "Always interpret numeric slash dates in Indian DD/MM order "
+                "(e.g. 3/11 -> '3 November', never 'March 11'), strip stray/misspelled markup tags, "
+                "and keep exact currency, decimal dosages, and digit codes intact.\n"
                 "{format_instructions}"
             ),
         ),

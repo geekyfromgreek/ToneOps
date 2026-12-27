@@ -186,8 +186,12 @@ class LiveSarvamVoiceClient:
                     {
                         "role": "system",
                         "content": (
-                            "Rewrite the input sentence so ambiguous numbers, currency, or codes "
-                            "are written clearly for speech synthesis. Output only the rewritten sentence."
+                            "Rewrite the input sentence for Indian speech synthesis. "
+                            "Rules: (1) Always interpret slash dates in Indian DD/MM order "
+                            "(e.g. 3/11 -> '3 November', NEVER 'March 11'). "
+                            "(2) Strip any misspelled or stray markup tags like <hapyp> or [LAUGHH]. "
+                            "(3) Remove commas in Indian currency and keep exact digits/decimals. "
+                            "Output only the rewritten sentence."
                         ),
                     },
                     {
@@ -209,7 +213,8 @@ class LiveSarvamVoiceClient:
                 else None
             )
             if content and content.strip():
-                return content.strip()[:500]
+                rewritten = content.strip()[:500]
+                return enforce_indian_date_order(expected_text, rewritten)
         except Exception:
             logging.getLogger(__name__).warning(
                 "LLM repair proposal failed; using deterministic rewrite fallback.",
@@ -276,6 +281,36 @@ class LiveSarvamVoiceClient:
         except (ValueError, RuntimeError, TypeError, json.JSONDecodeError) as exc:
             logging.getLogger(__name__).warning("sarvam-105b semantic judge skipped: %s", exc)
             return None
+
+
+def enforce_indian_date_order(original: str, rewritten: str) -> str:
+    """Fix US MM/DD swaps when a numeric slash date appears in the original input.
+
+    Example: original has '3/11' (Indian DD/MM = 3 November), LLM outputs 'March 11' -> '3 November'.
+    """
+    months = (
+        "",
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    )
+    result = rewritten
+    for match in re.finditer(r"\b(\d{1,2})/(\d{1,2})\b", original):
+        day, mon = int(match.group(1)), int(match.group(2))
+        if 1 <= day <= 12 and 1 <= mon <= 12 and day != mon:
+            indian = f"{day} {months[mon]}"
+            us_pattern = re.compile(rf"\b{months[day]}\s+{mon}(?:st|nd|rd|th)?\b", re.IGNORECASE)
+            result = us_pattern.sub(indian, result)
+    return result
 
 
 def deterministic_rewrite_fallback(text: str) -> str:
