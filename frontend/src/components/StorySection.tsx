@@ -455,6 +455,15 @@ export function StorySection() {
             </span>
             <span className="font-semibold text-[#6958cc]">11</span>
             <span className="text-[#57576b] dark:text-white/70">Indian Locales Guarded</span>
+            <span className="hidden sm:inline text-[#d1d1e3] dark:text-white/25" aria-hidden="true">
+              ·
+            </span>
+            <Link
+              href="/#prama-5l"
+              className="px-3 py-1 rounded-full bg-[#6750B9]/15 border border-[#6750B9]/40 text-xs font-semibold text-[#6750B9] dark:text-[#D5CAFF] hover:bg-[#6750B9]/25 transition-colors"
+            >
+              PRAMA-5L · 5-Layer Safety Infra
+            </Link>
           </div>
 
           {/* 2-line Display H1 */}
