@@ -133,14 +133,6 @@ export default function RunsPage() {
             >
               Try in Diagnostics
             </Link>
-            <a
-              href="https://github.com/geekyfromgreek/ToneOps/blob/main/docs/research/eval-gap-and-5-layer-protocol.md"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] hover:border-[#6750B9]/50 text-[var(--text)] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
-            >
-              Read Technical Spec
-            </a>
           </div>
         </div>
 
