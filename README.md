@@ -48,7 +48,7 @@
   <img src="assets/toneops-prama5l.svg" alt="PRAMA-5L: ToneOps original five-layer voice safety infrastructure" width="100%" />
 </p>
 
-Built from the ground up as **original, self-derived voice safety infrastructure** ([technical specification &amp; literature notes](docs/research/eval-gap-and-5-layer-protocol.md)), **`PRAMA-5L`** addresses three core gaps in how voice agents are normally tested:
+Built from the ground up as **original, self-derived voice safety infrastructure** ([Read Technical Spec](docs/research/eval-gap-and-5-layer-protocol.md)), **`PRAMA-5L`** addresses three core gaps in how voice agents are normally tested:
 1. **Single-score blindness:** Average WER hides a single dropped zero in `₹1,840` or a wrong decimal in `2.5 mg`.
 2. **Single-ear blame:** Using only one STT transcript falsely blames the voice model when the listener (STT) misheard a code.
 3. **Uncalibrated judges:** Asking an LLM for a pass/fail verdict without deterministic rules produces inconsistent or hallucinated grades.
