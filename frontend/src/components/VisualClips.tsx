@@ -61,14 +61,14 @@ export function ScrollProductStage() {
             className="space-y-3"
           >
             <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm">
-              Expected: आपका EMI{" "}
+              Expected: Your appointment is scheduled for{" "}
               <span className="px-1.5 py-0.5 rounded bg-[var(--fail-bg)] text-[var(--fail)] font-medium">
-                ₹1,840
+                3/11
               </span>{" "}
-              है, कृपया 5 तारीख तक जमा करें।
+              at 10:05 AM.
             </div>
             <div className="p-3.5 rounded-xl border border-[var(--fail)]/40 bg-[var(--fail-bg)] text-sm font-semibold text-[var(--fail)]">
-              Heard (saaras:v4): आपका ईएमआई एक सौ चौरासी रुपये (184) है
+              Heard (saaras:v4): Your appointment is scheduled for three by eleven at ten o five A.M.
             </div>
           </motion.div>
         ) : (
@@ -81,10 +81,10 @@ export function ScrollProductStage() {
             className="space-y-3"
           >
             <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-sm">
-              Sarvam 105B fix: आपका EMI एक हज़ार आठ सौ चालीस रुपये है
+              ToneOps Indian DD/MM fix: Your appointment is scheduled for 3 November at 10:05 AM.
             </div>
             <div className="p-3.5 rounded-xl border border-[var(--pass)]/40 bg-[var(--pass-bg)] text-sm font-semibold text-[var(--pass)]">
-              Retest heard: आपका ईएमआई एक हज़ार आठ सौ चालीस रुपये है
+              Retest heard: Your appointment is scheduled for 3 November at 10:05 A.M.
             </div>
           </motion.div>
         )}

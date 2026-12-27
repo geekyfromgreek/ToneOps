@@ -37,15 +37,15 @@ const SERVICE_ROWS = [
 const WORK_CARDS = [
   {
     index: "01",
-    title: "Silent Numeric Audit",
-    summary: "Catches trailing-zero currency drops and leaked markup tags hidden inside smooth spoken audio.",
+    title: "Slash Date & Tag Audit",
+    summary: "Catches numeric dates read as fractions and leaked markup tags hidden inside smooth spoken audio.",
     image: "/images/showcase-entity-audit.jpg",
     alt: "ToneOps audio diagnostics catching a real synthesis failure with WER and entity metrics",
-    tags: ["Banking", "hi-IN", "Entity Audit"],
-    metricALabel: "Expected",
-    metricAValue: "₹1,840",
+    tags: ["Banking", "en-IN", "DD/MM Guard"],
+    metricALabel: "Input",
+    metricAValue: "3/11",
     metricBLabel: "Heard",
-    metricBValue: "184",
+    metricBValue: "3 by 11",
   },
   {
     index: "02",
@@ -150,9 +150,9 @@ function IntroStatement() {
           style={{ opacity }}
           className="font-display text-2xl sm:text-3xl md:text-[36px] font-semibold text-[#3d4048] dark:text-white leading-[1.45] tracking-[-0.03em]"
         >
-          A synthetic voice clip can sound smooth while reading ₹1,840 as 184 or skipping a digit in
-          a 10-digit PNR. ToneOps acts as an AI evaluation harness and release guardrail, catching
-          spoken mistakes and proving every fix in one retry.
+          A synthetic voice clip can sound smooth while reading 3/11 as &ldquo;three by eleven,&rdquo;
+          speaking &lt;hapyp&gt; aloud, or adding an extra zero to SBIN0001234. ToneOps catches
+          spoken mistakes across 5 safety layers and proves every fix in one retry.
         </motion.p>
 
         <motion.div
