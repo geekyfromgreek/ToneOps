@@ -13,6 +13,11 @@ const SERVICE_ROWS = [
     image: "/images/showcase-hero-poster.jpg",
   },
   {
+    title: "PRAMA-5L Safety Check",
+    summary: "Original 5-layer voice audit scoring script hygiene, money/codes, two-ear STT, timing, and stress tests.",
+    image: "/images/showcase-entity-audit.jpg",
+  },
+  {
     title: "Dual-Transcript Audit",
     summary: "Captures saaras:v4 verbatim and codemix outputs with real word-level timestamps.",
     image: "/images/showcase-dual-stt.jpg",
