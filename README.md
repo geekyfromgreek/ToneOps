@@ -48,7 +48,7 @@
   <img src="assets/toneops-prama5l.svg" alt="PRAMA-5L: ToneOps original five-layer voice safety infrastructure" width="100%" />
 </p>
 
-Built from the ground up as **original, self-derived voice safety infrastructure** ([Read Technical Spec](docs/research/eval-gap-and-5-layer-protocol.md)), **`PRAMA-5L`** addresses three core gaps in how voice agents are normally tested:
+Built from the ground up as **original, self-derived voice safety infrastructure**, **`PRAMA-5L`** addresses three core gaps in how voice agents are normally tested:
 1. **Single-score blindness:** Average WER hides `3/11` spoken as `"three by eleven"`, leaked `<hapyp>` markup tags, or a wrong decimal in `2.5 mg`.
 2. **Single-ear blame:** Using only one STT transcript falsely blames the voice model when the listener (STT) misheard a code.
 3. **Uncalibrated judges:** Asking an LLM for a pass/fail verdict without deterministic rules produces inconsistent or hallucinated grades.
@@ -62,6 +62,12 @@ To solve this, we invented **`PRAMA-5L` (Probabilistic and Rule-Anchored Multimo
 | **L3: Segment-Aligned Semantic & Word Error Decomposition** | `0.20` | Dual-STT `SequenceMatcher` similarity, literal markup leaks, fraction-date reads (`"three by eleven"`), and root-cause attribution (`tts_bug`, `stt_slip`, `valid_variant`, `markup_leak`, `template_ambiguity`). |
 | **L4: Acoustic, Prosodic & Metamorphic Invariance Probe** | `0.15` | TTFA latency bands, duration-per-char speaking-rate anomalies (truncation/speedup/trailing audio), and inter-word timestamp silence gaps. |
 | **L5: Calibrated Judge Adjudication & Human-Anchor Loop** | `0.15` | Deterministic metamorphic invariants (`MR-1` comma stripping, `MR-2` tag sanitization, `MR-3` slash-date expansion, `MR-4` Indic digit idempotency), weighted **Trust Score (0-100)**, and release verdict (`ship` / `review` / `block`). |
+
+**How Decisions Are Made:**
+- **Trust Score:** Weighted sum of all 5 layer scores (0-100), evaluated deterministically in under 5 ms offline.
+- **Root-Cause Attribution:** Each flagged clip is tagged with *why* it failed (`tts_bug`, `stt_slip`, `markup_leak`, `template_ambiguity`, `acoustic_anomaly`, or `valid_variant`) instead of throwing a generic error.
+- **Hard Verdict Gate:** Critical entity drops or literal markup leaks trigger `block`; dual-STT disagreements or ambiguous templates trigger `review`; clean clips receive `ship`.
+- **Indian Date Localization:** Repair rewrites strictly enforce Indian `DD/MM` order (`3/11` -> `3 November`, never US `March 11`) via both prompt rules and a deterministic guard.
 
 Explore it live via `POST /v1/eval/multilayer`, `GET /v1/eval/methodology`, and directly inside every clip in **Audio Diagnostics**.
 
