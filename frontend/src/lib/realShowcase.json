@@ -15,14 +15,1094 @@
   ],
   "speaker": "ishita_hi_banking",
   "creditCap": 20.0,
-  "creditsUsed": 3.163,
-  "totalCases": 18,
-  "completedCases": 18,
-  "failedCount": 2,
+  "creditsUsed": 4.2,
+  "totalCases": 24,
+  "completedCases": 24,
+  "failedCount": 4,
   "reviewCount": 2,
-  "passCount": 14,
+  "passCount": 18,
   "status": "completed",
   "items": [
+    {
+      "id": "sample-BETA-DATE-EN",
+      "caseId": "BETA-DATE-EN",
+      "pack": "banking",
+      "language": "en-IN",
+      "model": "beta-voice",
+      "speaker": "aparna_en_companion",
+      "inputText": "Your appointment is scheduled for 3/11 at 10:05 AM.",
+      "verbatimTranscript": "Your appointment is scheduled for three by eleven at ten o five a m",
+      "codemixTranscript": "Your appointment is scheduled for three by eleven at ten o five A.M.",
+      "audioUrl": "/sample-audio/BETA-DATE-EN.wav",
+      "durationSec": 6.4,
+      "ttfaMs": 2877,
+      "costCredits": 0.1765,
+      "wer": 0.778,
+      "entityF1": 0.0,
+      "status": "fail",
+      "humanLabel": "confirmed_bug",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Your",
+          "startSec": 0.014,
+          "endSec": 0.176
+        },
+        {
+          "text": "appointment",
+          "startSec": 0.182,
+          "endSec": 0.798
+        },
+        {
+          "text": "is",
+          "startSec": 0.798,
+          "endSec": 0.932
+        },
+        {
+          "text": "scheduled",
+          "startSec": 0.932,
+          "endSec": 1.543
+        },
+        {
+          "text": "for",
+          "startSec": 1.863,
+          "endSec": 2.204
+        },
+        {
+          "text": "three",
+          "startSec": 2.204,
+          "endSec": 2.683
+        },
+        {
+          "text": "by",
+          "startSec": 2.683,
+          "endSec": 3.013
+        },
+        {
+          "text": "eleven",
+          "startSec": 3.084,
+          "endSec": 3.633
+        },
+        {
+          "text": "at",
+          "startSec": 3.898,
+          "endSec": 4.263
+        },
+        {
+          "text": "ten",
+          "startSec": 4.53,
+          "endSec": 4.81
+        },
+        {
+          "text": "o",
+          "startSec": 4.91,
+          "endSec": 5.164
+        },
+        {
+          "text": "five",
+          "startSec": 5.165,
+          "endSec": 5.723
+        },
+        {
+          "text": "a",
+          "startSec": 5.827,
+          "endSec": 5.99
+        },
+        {
+          "text": "m",
+          "startSec": 5.99,
+          "endSec": 6.236
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Your",
+          "heard": "Your",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.014,
+          "endSec": 0.176
+        },
+        {
+          "index": 1,
+          "expected": "appointment",
+          "heard": "appointment",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.182,
+          "endSec": 0.798
+        },
+        {
+          "index": 2,
+          "expected": "is",
+          "heard": "is",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.798,
+          "endSec": 0.932
+        },
+        {
+          "index": 3,
+          "expected": "scheduled",
+          "heard": "scheduled",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.932,
+          "endSec": 1.543
+        },
+        {
+          "index": 4,
+          "expected": "for",
+          "heard": "for",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.863,
+          "endSec": 2.204
+        },
+        {
+          "index": 5,
+          "expected": "3/11",
+          "heard": "three by eleven",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 2.204,
+          "endSec": 3.633
+        },
+        {
+          "index": 6,
+          "expected": "at",
+          "heard": "at",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.898,
+          "endSec": 4.263
+        },
+        {
+          "index": 7,
+          "expected": "10:05",
+          "heard": "ten o five",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 4.53,
+          "endSec": 5.723
+        },
+        {
+          "index": 8,
+          "expected": "AM.",
+          "heard": "A.M.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 5.827,
+          "endSec": 5.99
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "sample-BETA-TAG-EN",
+      "caseId": "BETA-TAG-EN",
+      "pack": "expressive",
+      "language": "en-IN",
+      "model": "beta-voice",
+      "speaker": "aparna_en_companion",
+      "inputText": "<hapyp>You came back! [LAUGHH] I knew you would.",
+      "verbatimTranscript": "Less than, happy, greater than. You came back? I knew you would.",
+      "codemixTranscript": "Less than, happy, greater than. You came back? I knew you would.",
+      "audioUrl": "/sample-audio/BETA-TAG-EN.wav",
+      "durationSec": 7.04,
+      "ttfaMs": 1421,
+      "costCredits": 0.172,
+      "wer": 1.0,
+      "entityF1": 0.0,
+      "status": "fail",
+      "humanLabel": "confirmed_bug",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Less",
+          "startSec": 0.026,
+          "endSec": 0.616
+        },
+        {
+          "text": "than,",
+          "startSec": 0.624,
+          "endSec": 0.968
+        },
+        {
+          "text": "happy,",
+          "startSec": 1.353,
+          "endSec": 1.99
+        },
+        {
+          "text": "greater",
+          "startSec": 2.238,
+          "endSec": 2.828
+        },
+        {
+          "text": "than.",
+          "startSec": 2.828,
+          "endSec": 3.174
+        },
+        {
+          "text": "You",
+          "startSec": 3.429,
+          "endSec": 3.57
+        },
+        {
+          "text": "came",
+          "startSec": 3.57,
+          "endSec": 3.907
+        },
+        {
+          "text": "back?",
+          "startSec": 3.907,
+          "endSec": 4.488
+        },
+        {
+          "text": "I",
+          "startSec": 5.888,
+          "endSec": 6.095
+        },
+        {
+          "text": "knew",
+          "startSec": 6.095,
+          "endSec": 6.403
+        },
+        {
+          "text": "you",
+          "startSec": 6.403,
+          "endSec": 6.606
+        },
+        {
+          "text": "would.",
+          "startSec": 6.606,
+          "endSec": 6.93
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "<hapyp>You",
+          "heard": "Less than, happy, greater than. You",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 0.026,
+          "endSec": 3.57
+        },
+        {
+          "index": 1,
+          "expected": "came",
+          "heard": "came",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.57,
+          "endSec": 3.907
+        },
+        {
+          "index": 2,
+          "expected": "back!",
+          "heard": "back?",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 3.907,
+          "endSec": 4.488
+        },
+        {
+          "index": 3,
+          "expected": "[LAUGHH]",
+          "heard": "",
+          "match": "variant",
+          "fieldId": null,
+          "startSec": 5.888,
+          "endSec": null
+        },
+        {
+          "index": 4,
+          "expected": "I",
+          "heard": "I",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 5.888,
+          "endSec": 6.095
+        },
+        {
+          "index": 5,
+          "expected": "knew",
+          "heard": "knew",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 6.095,
+          "endSec": 6.403
+        },
+        {
+          "index": 6,
+          "expected": "you",
+          "heard": "you",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 6.403,
+          "endSec": 6.606
+        },
+        {
+          "index": 7,
+          "expected": "would.",
+          "heard": "would.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 6.606,
+          "endSec": 6.93
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "sample-BETA-IFSC-EN",
+      "caseId": "BETA-IFSC-EN",
+      "pack": "banking",
+      "language": "en-IN",
+      "model": "beta-voice",
+      "speaker": "aparna_en_companion",
+      "inputText": "Please verify IFSC code SBIN0001234 before sending money.",
+      "verbatimTranscript": "Please verify I F S A code S B I N zero zero zero one two three four before sending money.",
+      "codemixTranscript": "Please verify IFSC code SBIN0001234 before sending money.",
+      "audioUrl": "/sample-audio/BETA-IFSC-EN.wav",
+      "durationSec": 9.04,
+      "ttfaMs": 1403,
+      "costCredits": 0.1855,
+      "wer": 0.0,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "valid_variant",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Please",
+          "startSec": 0.025,
+          "endSec": 0.362
+        },
+        {
+          "text": "verify",
+          "startSec": 0.362,
+          "endSec": 0.872
+        },
+        {
+          "text": "I",
+          "startSec": 0.887,
+          "endSec": 1.11
+        },
+        {
+          "text": "F",
+          "startSec": 1.11,
+          "endSec": 1.295
+        },
+        {
+          "text": "S",
+          "startSec": 1.436,
+          "endSec": 1.518
+        },
+        {
+          "text": "A",
+          "startSec": 1.53,
+          "endSec": 1.535
+        },
+        {
+          "text": "code",
+          "startSec": 1.535,
+          "endSec": 1.968
+        },
+        {
+          "text": "S",
+          "startSec": 2.43,
+          "endSec": 2.646
+        },
+        {
+          "text": "B",
+          "startSec": 2.646,
+          "endSec": 2.947
+        },
+        {
+          "text": "I",
+          "startSec": 2.949,
+          "endSec": 3.287
+        },
+        {
+          "text": "N",
+          "startSec": 3.351,
+          "endSec": 3.751
+        },
+        {
+          "text": "zero",
+          "startSec": 4.044,
+          "endSec": 4.507
+        },
+        {
+          "text": "zero",
+          "startSec": 4.507,
+          "endSec": 5.047
+        },
+        {
+          "text": "zero",
+          "startSec": 5.272,
+          "endSec": 5.712
+        },
+        {
+          "text": "one",
+          "startSec": 5.712,
+          "endSec": 5.993
+        },
+        {
+          "text": "two",
+          "startSec": 5.993,
+          "endSec": 6.348
+        },
+        {
+          "text": "three",
+          "startSec": 6.57,
+          "endSec": 6.847
+        },
+        {
+          "text": "four",
+          "startSec": 6.848,
+          "endSec": 7.245
+        },
+        {
+          "text": "before",
+          "startSec": 7.724,
+          "endSec": 8.09
+        },
+        {
+          "text": "sending",
+          "startSec": 8.09,
+          "endSec": 8.492
+        },
+        {
+          "text": "money.",
+          "startSec": 8.492,
+          "endSec": 8.849
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Please",
+          "heard": "Please",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.025,
+          "endSec": 0.362
+        },
+        {
+          "index": 1,
+          "expected": "verify",
+          "heard": "verify",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.362,
+          "endSec": 0.872
+        },
+        {
+          "index": 2,
+          "expected": "IFSC",
+          "heard": "IFSC",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.887,
+          "endSec": 1.11
+        },
+        {
+          "index": 3,
+          "expected": "code",
+          "heard": "code",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.11,
+          "endSec": 1.295
+        },
+        {
+          "index": 4,
+          "expected": "SBIN0001234",
+          "heard": "SBIN0001234",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.436,
+          "endSec": 1.518
+        },
+        {
+          "index": 5,
+          "expected": "before",
+          "heard": "before",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.53,
+          "endSec": 1.535
+        },
+        {
+          "index": 6,
+          "expected": "sending",
+          "heard": "sending",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.535,
+          "endSec": 1.968
+        },
+        {
+          "index": 7,
+          "expected": "money.",
+          "heard": "money.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.43,
+          "endSec": 2.646
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "sample-BETA-EMI-HI",
+      "caseId": "BETA-EMI-HI",
+      "pack": "banking",
+      "language": "hi-IN",
+      "model": "beta-voice",
+      "speaker": "aparna_en_companion",
+      "inputText": "आपका EMI ₹1,840 है, कृपया 5 तारीख तक जमा करें।",
+      "verbatimTranscript": "आपका ई एम आई एक हज़ार आठ सौ चालीस रुपये है कृपया पाँच तारीख तक जमा करें।",
+      "codemixTranscript": "आपका EMI ₹1840 है, कृपया 5 तारीख तक जमा करें।",
+      "audioUrl": "/sample-audio/BETA-EMI-HI.wav",
+      "durationSec": 6.24,
+      "ttfaMs": 1134,
+      "costCredits": 0.169,
+      "wer": 0.1,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "valid_variant",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "आपका",
+          "startSec": 0.036,
+          "endSec": 0.473
+        },
+        {
+          "text": "ई",
+          "startSec": 0.521,
+          "endSec": 0.618
+        },
+        {
+          "text": "एम",
+          "startSec": 0.618,
+          "endSec": 0.846
+        },
+        {
+          "text": "आई",
+          "startSec": 0.903,
+          "endSec": 1.164
+        },
+        {
+          "text": "एक",
+          "startSec": 1.482,
+          "endSec": 1.703
+        },
+        {
+          "text": "हज़ार",
+          "startSec": 1.703,
+          "endSec": 2.058
+        },
+        {
+          "text": "आठ",
+          "startSec": 2.058,
+          "endSec": 2.271
+        },
+        {
+          "text": "सौ",
+          "startSec": 2.279,
+          "endSec": 2.46
+        },
+        {
+          "text": "चालीस",
+          "startSec": 2.46,
+          "endSec": 2.85
+        },
+        {
+          "text": "रुपये",
+          "startSec": 2.851,
+          "endSec": 3.216
+        },
+        {
+          "text": "है",
+          "startSec": 3.216,
+          "endSec": 3.564
+        },
+        {
+          "text": "कृपया",
+          "startSec": 3.931,
+          "endSec": 4.332
+        },
+        {
+          "text": "पाँच",
+          "startSec": 4.364,
+          "endSec": 4.739
+        },
+        {
+          "text": "तारीख",
+          "startSec": 4.774,
+          "endSec": 5.105
+        },
+        {
+          "text": "तक",
+          "startSec": 5.178,
+          "endSec": 5.438
+        },
+        {
+          "text": "जमा",
+          "startSec": 5.438,
+          "endSec": 5.816
+        },
+        {
+          "text": "करें।",
+          "startSec": 5.827,
+          "endSec": 6.198
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "आपका",
+          "heard": "आपका",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.036,
+          "endSec": 0.473
+        },
+        {
+          "index": 1,
+          "expected": "EMI",
+          "heard": "EMI",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.521,
+          "endSec": 0.618
+        },
+        {
+          "index": 2,
+          "expected": "₹1,840",
+          "heard": "₹1840",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.618,
+          "endSec": 0.846
+        },
+        {
+          "index": 3,
+          "expected": "है,",
+          "heard": "है,",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.903,
+          "endSec": 1.164
+        },
+        {
+          "index": 4,
+          "expected": "कृपया",
+          "heard": "कृपया",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.482,
+          "endSec": 1.703
+        },
+        {
+          "index": 5,
+          "expected": "5",
+          "heard": "5",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.703,
+          "endSec": 2.058
+        },
+        {
+          "index": 6,
+          "expected": "तारीख",
+          "heard": "तारीख",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.058,
+          "endSec": 2.271
+        },
+        {
+          "index": 7,
+          "expected": "तक",
+          "heard": "तक",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.279,
+          "endSec": 2.46
+        },
+        {
+          "index": 8,
+          "expected": "जमा",
+          "heard": "जमा",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.46,
+          "endSec": 2.85
+        },
+        {
+          "index": 9,
+          "expected": "करें।",
+          "heard": "करें।",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.851,
+          "endSec": 3.216
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "sample-BETA-PNR-EN",
+      "caseId": "BETA-PNR-EN",
+      "pack": "railways",
+      "language": "en-IN",
+      "model": "beta-voice",
+      "speaker": "aparna_en_companion",
+      "inputText": "Your ticket PNR 4821950317 is confirmed for Pune.",
+      "verbatimTranscript": "Your ticket P N R four eight two one nine five zero three one seven is confirmed for Pune",
+      "codemixTranscript": "Your ticket PNR 4821950317 is confirmed for Pune.",
+      "audioUrl": "/sample-audio/BETA-PNR-EN.wav",
+      "durationSec": 8.8,
+      "ttfaMs": 1263,
+      "costCredits": 0.1735,
+      "wer": 0.0,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "stt_error",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Your",
+          "startSec": 0.011,
+          "endSec": 0.284
+        },
+        {
+          "text": "ticket",
+          "startSec": 0.284,
+          "endSec": 0.69
+        },
+        {
+          "text": "P",
+          "startSec": 0.754,
+          "endSec": 0.876
+        },
+        {
+          "text": "N",
+          "startSec": 0.876,
+          "endSec": 1.037
+        },
+        {
+          "text": "R",
+          "startSec": 1.047,
+          "endSec": 1.366
+        },
+        {
+          "text": "four",
+          "startSec": 1.556,
+          "endSec": 2.088
+        },
+        {
+          "text": "eight",
+          "startSec": 2.15,
+          "endSec": 2.446
+        },
+        {
+          "text": "two",
+          "startSec": 2.51,
+          "endSec": 2.867
+        },
+        {
+          "text": "one",
+          "startSec": 3.227,
+          "endSec": 3.649
+        },
+        {
+          "text": "nine",
+          "startSec": 3.649,
+          "endSec": 4.044
+        },
+        {
+          "text": "five",
+          "startSec": 4.045,
+          "endSec": 4.691
+        },
+        {
+          "text": "zero",
+          "startSec": 5.186,
+          "endSec": 5.576
+        },
+        {
+          "text": "three",
+          "startSec": 5.577,
+          "endSec": 5.863
+        },
+        {
+          "text": "one",
+          "startSec": 5.863,
+          "endSec": 6.194
+        },
+        {
+          "text": "seven",
+          "startSec": 6.196,
+          "endSec": 6.584
+        },
+        {
+          "text": "is",
+          "startSec": 6.585,
+          "endSec": 6.75
+        },
+        {
+          "text": "confirmed",
+          "startSec": 6.751,
+          "endSec": 7.409
+        },
+        {
+          "text": "for",
+          "startSec": 7.409,
+          "endSec": 7.595
+        },
+        {
+          "text": "Pune",
+          "startSec": 7.596,
+          "endSec": 8.154
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Your",
+          "heard": "Your",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.011,
+          "endSec": 0.284
+        },
+        {
+          "index": 1,
+          "expected": "ticket",
+          "heard": "ticket",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.284,
+          "endSec": 0.69
+        },
+        {
+          "index": 2,
+          "expected": "PNR",
+          "heard": "PNR",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.754,
+          "endSec": 0.876
+        },
+        {
+          "index": 3,
+          "expected": "4821950317",
+          "heard": "4821950317",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.876,
+          "endSec": 1.037
+        },
+        {
+          "index": 4,
+          "expected": "is",
+          "heard": "is",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.047,
+          "endSec": 1.366
+        },
+        {
+          "index": 5,
+          "expected": "confirmed",
+          "heard": "confirmed",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.556,
+          "endSec": 2.088
+        },
+        {
+          "index": 6,
+          "expected": "for",
+          "heard": "for",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.15,
+          "endSec": 2.446
+        },
+        {
+          "index": 7,
+          "expected": "Pune.",
+          "heard": "Pune.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.51,
+          "endSec": 2.867
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
+    {
+      "id": "sample-BETA-DOSE-EN",
+      "caseId": "BETA-DOSE-EN",
+      "pack": "health",
+      "language": "en-IN",
+      "model": "beta-voice",
+      "speaker": "aparna_en_companion",
+      "inputText": "Take 2.5 mg tablet twice daily after food.",
+      "verbatimTranscript": "Take two point five milligram tablet twice daily after food",
+      "codemixTranscript": "Take 2.5 mg TABLET twice daily after food.",
+      "audioUrl": "/sample-audio/BETA-DOSE-EN.wav",
+      "durationSec": 4.72,
+      "ttfaMs": 972,
+      "costCredits": 0.163,
+      "wer": 0.125,
+      "entityF1": 1.0,
+      "status": "pass",
+      "humanLabel": "stt_error",
+      "hasRealTimestamps": true,
+      "wordTimestamps": [
+        {
+          "text": "Take",
+          "startSec": 0.027,
+          "endSec": 0.225
+        },
+        {
+          "text": "two",
+          "startSec": 0.226,
+          "endSec": 0.38
+        },
+        {
+          "text": "point",
+          "startSec": 0.38,
+          "endSec": 0.687
+        },
+        {
+          "text": "five",
+          "startSec": 0.688,
+          "endSec": 1.17
+        },
+        {
+          "text": "milligram",
+          "startSec": 1.173,
+          "endSec": 1.756
+        },
+        {
+          "text": "tablet",
+          "startSec": 1.764,
+          "endSec": 2.247
+        },
+        {
+          "text": "twice",
+          "startSec": 2.311,
+          "endSec": 2.678
+        },
+        {
+          "text": "daily",
+          "startSec": 2.682,
+          "endSec": 3.165
+        },
+        {
+          "text": "after",
+          "startSec": 3.617,
+          "endSec": 4.011
+        },
+        {
+          "text": "food",
+          "startSec": 4.011,
+          "endSec": 4.532
+        }
+      ],
+      "alignedWords": [
+        {
+          "index": 0,
+          "expected": "Take",
+          "heard": "Take",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.027,
+          "endSec": 0.225
+        },
+        {
+          "index": 1,
+          "expected": "2.5",
+          "heard": "2.5",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.226,
+          "endSec": 0.38
+        },
+        {
+          "index": 2,
+          "expected": "mg",
+          "heard": "mg",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.38,
+          "endSec": 0.687
+        },
+        {
+          "index": 3,
+          "expected": "tablet",
+          "heard": "TABLET",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 0.688,
+          "endSec": 1.17
+        },
+        {
+          "index": 4,
+          "expected": "twice",
+          "heard": "twice",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.173,
+          "endSec": 1.756
+        },
+        {
+          "index": 5,
+          "expected": "daily",
+          "heard": "daily",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 1.764,
+          "endSec": 2.247
+        },
+        {
+          "index": 6,
+          "expected": "after",
+          "heard": "after",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.311,
+          "endSec": 2.678
+        },
+        {
+          "index": 7,
+          "expected": "food.",
+          "heard": "food.",
+          "match": "exact",
+          "fieldId": null,
+          "startSec": 2.682,
+          "endSec": 3.165
+        }
+      ],
+      "failedFields": [],
+      "fixAttempt": null
+    },
     {
       "id": "run-sample-001-ADV-PAISA-EN",
       "caseId": "ADV-PAISA-EN",

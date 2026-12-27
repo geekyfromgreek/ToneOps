@@ -22,7 +22,7 @@ jobs:
       - name: Run tests
         run: uv run pytest -q
       - name: Run PRAMA-5L regression gate
-        run: uv run python scripts/ci_gate.py --allow-ids ADV-DATE-SLASH-EN,ADV-TAG-LEAK-HI --min-trust 70
+        run: uv run python scripts/ci_gate.py --allow-ids ADV-DATE-SLASH-EN,ADV-TAG-LEAK-HI,BETA-DATE-EN,BETA-TAG-EN --min-trust 70
 
   frontend:
     name: Frontend (typecheck)

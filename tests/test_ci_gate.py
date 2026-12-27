@@ -44,7 +44,7 @@ def test_ci_gate_passes_when_known_bugs_allowlisted(
         [
             str(SHOWCASE_PATH),
             "--allow-ids",
-            "ADV-DATE-SLASH-EN,ADV-TAG-LEAK-HI",
+            "ADV-DATE-SLASH-EN,ADV-TAG-LEAK-HI,BETA-DATE-EN,BETA-TAG-EN",
             "--min-trust",
             "70",
         ]
