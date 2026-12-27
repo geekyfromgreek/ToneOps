@@ -210,6 +210,34 @@ export default function RunsPage() {
             {runActionError}
           </div>
         ) : null}
+
+        {/* PRAMA-5L original research protocol callout */}
+        <div className="rounded-[24px] border border-[#6750B9]/35 bg-[#6750B9]/10 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#6750B9] text-white">
+                NEW · INVENTED IN TONEOPS
+              </span>
+              <span className="text-xs font-medium text-[#B9A8FF]">
+                31-paper speech evaluation synthesis
+              </span>
+            </div>
+            <h3 className="font-display text-lg font-semibold text-[var(--text)]">
+              PRAMA-5L: Five-Layer Voice Verification Protocol
+            </h3>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-3xl leading-relaxed">
+              Standard WER and single-ASR checks miss silent entity drops and blame TTS for STT slips.
+              Our original 5-layer stack audits markup hygiene, cross-script entities (9 Indic scripts),
+              dual-STT attribution, acoustic speaking-rate anomalies, and metamorphic invariants before shipping.
+            </p>
+          </div>
+          <Link
+            href="/runs/run-sample-001"
+            className="shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#6750B9] hover:bg-[#7761c9] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+          >
+            Inspect 5-Layer Audit
+          </Link>
+        </div>
         {liveHasZeroRuns && !loading ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
             <span>

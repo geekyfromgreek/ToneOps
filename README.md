@@ -26,19 +26,35 @@
 
 ---
 
-## Demo Video
+## Demo Video (Full 1:46 Walkthrough)
 
 <p align="center">
-  <a href="https://toneops.vercel.app/videos/toneops-catch-repair.mp4">
-    <img src="frontend/public/images/showcase-hero-poster.jpg" alt="Watch ToneOps 18-second catch-and-repair demo video" width="88%" />
+  <a href="https://toneops.vercel.app/videos/toneops-release-demo.mp4">
+    <img src="frontend/public/images/showcase-hero-poster.jpg" alt="Watch ToneOps 1:46 full release demo video" width="88%" />
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://toneops.vercel.app/videos/toneops-catch-repair.mp4">Watch the 18.6s catch-and-repair reel (MP4)</a></strong>
+  <strong><a href="https://toneops.vercel.app/videos/toneops-release-demo.mp4">Watch the full 1:46 Release Demo (MP4)</a></strong>
   &nbsp;·&nbsp;
-  Built from real synthesized showcase clips (<code>ADV-TAG-LEAK-HI</code> &amp; <code>BANK-HI-01</code>) and live Audio Diagnostics UI frames.
+  Walks through the real problem, live Audio Diagnostics, real Sarvam audio clips, multi-product workflows, and closed-loop repair.
 </p>
+
+---
+
+## PRAMA-5L: Our Original 5-Layer Evaluation Protocol
+
+Single-pass WER averages away dropped zeros, single-ASR checks confuse STT slips with TTS bugs, and uncalibrated LLM judges hallucinate verdicts. After synthesizing **31 peer-reviewed and preprint papers** ([full research report](docs/research/eval-gap-and-5-layer-protocol.md)), we invented **`PRAMA-5L` (Probabilistic and Rule-Anchored Multimodal Audit)** in [`src/toneops/multilayer_eval.py`](src/toneops/multilayer_eval.py):
+
+| Layer | Weight | What It Verifies |
+| --- | --- | --- |
+| **L1: Pre-Synthesis Surface & Semiotic Hygiene Gate** | `0.20` | Misspelled `<...>` tags (with Levenshtein suggestions), unclosed brackets, unknown `[TAG]` tokens, ambiguous slash dates (`3/11`), currency grouping, and mixed-script hazards. |
+| **L2: Dual-Mode Cross-Script Entity & Equivalence Verification** | `0.30` | Exact currency, PNR/IFSC/OTP, and decimal dosage parity across 9 Indic Unicode digit blocks and English spoken words/decimals with `delta_stt` concordance. |
+| **L3: Segment-Aligned Semantic & Word Error Decomposition** | `0.20` | Dual-STT `SequenceMatcher` similarity, literal markup leaks, fraction-date reads (`"three by eleven"`), and root-cause attribution (`tts_bug`, `stt_slip`, `valid_variant`, `markup_leak`, `template_ambiguity`). |
+| **L4: Acoustic, Prosodic & Metamorphic Invariance Probe** | `0.15` | TTFA latency bands, duration-per-char speaking-rate anomalies (truncation/speedup/trailing audio), and inter-word timestamp silence gaps. |
+| **L5: Calibrated Judge Adjudication & Human-Anchor Loop** | `0.15` | Deterministic metamorphic invariants (`MR-1` comma stripping, `MR-2` tag sanitization, `MR-3` slash-date expansion, `MR-4` Indic digit idempotency), weighted **Trust Score (0-100)**, and release verdict (`ship` / `review` / `block`). |
+
+Explore it live via `POST /v1/eval/multilayer`, `GET /v1/eval/methodology`, and directly inside every clip in **Audio Diagnostics**.
 
 ---
 
@@ -86,7 +102,7 @@ All **18 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/s
 - **`ADV-IFSC-EN` (`REVIEW`):** `verbatim` STT heard 3 zeros (`S B I N zero zero zero one two three four`), whereas `codemix` STT inserted a 4th zero (`SBIN00001234`).
 - **`ADV-ABBR-EN` (`REVIEW`):** `codemix` STT returned `"fifty THOUSAND Rupees To AccountEnding Zero Zero Four Two"` on `bulbul:v3`.
 
-The homepage also embeds an **18.6-second catch-and-repair demo video** ([watch directly](https://toneops.vercel.app/videos/toneops-catch-repair.mp4) or view [`frontend/public/videos/toneops-catch-repair.mp4`](frontend/public/videos/toneops-catch-repair.mp4)), built from actual showcase audio waveforms and diagnostic frames.
+Watch the **full 1:46 Release Demo** ([watch directly](https://toneops.vercel.app/videos/toneops-release-demo.mp4) or view [`frontend/public/videos/toneops-release-demo.mp4`](frontend/public/videos/toneops-release-demo.mp4)), walking through live waveforms, real Sarvam audio clips, and closed-loop repair.
 
 ---
 

@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useUiState } from "@/components/AppShell";
 import { BeforeAfterPlayer } from "@/components/BeforeAfterPlayer";
+import { Prama5LCard } from "@/components/Prama5LCard";
 import { StatePanel } from "@/components/StatePanel";
 import { StatusPill, evalStatusLabel, humanLabelText } from "@/components/StatusPill";
 import { WaveformInspector } from "@/components/WaveformInspector";
@@ -534,6 +535,8 @@ export default function InspectorPage() {
                   {retestingId === selectedItem.id ? "Retesting..." : "Retest with fix"}
                 </button>
               </div>
+
+              <Prama5LCard item={selectedItem} />
             </section>
           </div>
         ) : null}
