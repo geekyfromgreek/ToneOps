@@ -1,0 +1,206 @@
+"""Tests for the PRAMA-5L 5-layer deterministic evaluation harness and FastAPI routes."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from toneops.config import Settings
+from toneops.main import create_app
+from toneops.multilayer_eval import (
+    LAYER_NAMES,
+    METHOD_NAME,
+    PAPER_COUNT,
+    evaluate_multilayer,
+)
+from toneops.schemas import WordTimestamp
+
+
+def _make_client(tmp_path: Path) -> TestClient:
+    cfg = Settings(
+        app_env="test",
+        redis_url="",
+        cors_origins=["http://localhost:3000"],
+    )
+    app = create_app(settings=cfg, audio_root=tmp_path / "audio")
+    return TestClient(app)
+
+
+def test_tag_leakage_catches_typo_and_blocks() -> None:
+    report = evaluate_multilayer(
+        "<hapyp>Your OTP is 4821",
+        verbatim_transcript="Your OTP is 4821",
+        codemix_transcript="Your OTP is 4821",
+        ttfa_ms=320,
+        duration_sec=1.6,
+        language="en-IN",
+        pack="expressive",
+    )
+    l1 = report.layers[0]
+    assert l1.layer == 1
+    assert l1.status == "fail"
+    assert any("<hapyp>" in f and "<happy>" in f for f in l1.findings)
+    assert l1.attribution == "markup_leak"
+    assert report.verdict in ("block", "review")
+    assert report.verdict == "block"
+
+
+def test_unknown_bracket_tag_flagged() -> None:
+    report = evaluate_multilayer(
+        "[APPLAUSE_LOUD] Welcome to ToneOps.",
+        verbatim_transcript="Welcome to ToneOps.",
+        codemix_transcript="Welcome to ToneOps.",
+        ttfa_ms=250,
+        duration_sec=1.4,
+        language="en-IN",
+        pack="expressive",
+    )
+    assert report.layers[0].status == "fail"
+    assert report.layers[0].attribution == "markup_leak"
+    assert report.verdict == "block"
+
+
+def test_slash_date_fraction_read_caught_and_attributed() -> None:
+    report = evaluate_multilayer(
+        "Your appointment is scheduled for 3/11.",
+        verbatim_transcript="Your appointment is scheduled for three by eleven",
+        codemix_transcript="Your appointment is scheduled for 3/11",
+        ttfa_ms=300,
+        duration_sec=2.4,
+        language="en-IN",
+        pack="health",
+    )
+    l1 = report.layers[0]
+    l3 = report.layers[2]
+    assert l1.status == "review"
+    assert l1.attribution == "template_ambiguity"
+    assert any("3/11" in f for f in l1.findings)
+    assert l3.status == "review"
+    assert l3.attribution == "template_ambiguity"
+    assert any("three by eleven" in f.lower() for f in l3.findings)
+    assert report.primary_attribution == "template_ambiguity"
+    assert report.verdict == "review"
+    assert any("November" in r for r in report.repairs_suggested)
+
+
+def test_ifsc_dual_stt_disagreement_attributed_as_stt_slip() -> None:
+    report = evaluate_multilayer(
+        "Your IFSC code is SBIN0001234.",
+        verbatim_transcript="Your IFSC code is SBIN0001234",
+        codemix_transcript="Your IFSC code is SBI N 00001234",
+        ttfa_ms=410,
+        duration_sec=2.8,
+        language="en-IN",
+        pack="banking",
+    )
+    l2 = report.layers[1]
+    l3 = report.layers[2]
+    assert l2.status == "review"
+    assert l2.attribution == "stt_slip"
+    assert l3.status == "review"
+    assert l3.attribution == "stt_slip"
+    assert report.primary_attribution == "stt_slip"
+    assert report.verdict == "review"
+
+
+def test_truncated_audio_duration_anomaly_flagged() -> None:
+    report = evaluate_multilayer(
+        "Your EMI of Rs. 1,840 is due on the 5th of next month.",
+        verbatim_transcript="Your EMI of Rs. 1,840 is due on the 5th of next month.",
+        codemix_transcript="Your EMI of Rs. 1,840 is due on the 5th of next month.",
+        ttfa_ms=350,
+        duration_sec=0.18,
+        language="en-IN",
+        pack="banking",
+    )
+    l4 = report.layers[3]
+    assert l4.layer == 4
+    assert l4.status == "fail"
+    assert l4.attribution == "acoustic_anomaly"
+    assert any("truncation" in f.lower() for f in l4.findings)
+    assert report.verdict == "block"
+
+
+def test_word_timestamp_gap_flagged_in_layer_4() -> None:
+    report = evaluate_multilayer(
+        "Your OTP is 482190.",
+        verbatim_transcript="Your OTP is 482190.",
+        codemix_transcript="Your OTP is 482190.",
+        ttfa_ms=300,
+        duration_sec=3.0,
+        language="en-IN",
+        pack="banking",
+        word_timestamps=[
+            WordTimestamp(text="Your", start_sec=0.0, end_sec=0.3),
+            WordTimestamp(text="OTP", start_sec=2.2, end_sec=2.6),
+            WordTimestamp(text="482190", start_sec=2.7, end_sec=3.0),
+        ],
+    )
+    l4 = report.layers[3]
+    assert l4.status == "review"
+    assert any("silence gap" in f.lower() for f in l4.findings)
+
+
+def test_clean_banking_hi_01_ships_with_high_trust_score() -> None:
+    # BANK-HI-01 from toneops.packs
+    report = evaluate_multilayer(
+        "आपका EMI ₹1,840 है, कृपया 5 तारीख तक जमा करें।",
+        verbatim_transcript="आपका EMI ₹1,840 है, कृपया 5 तारीख तक जमा करें।",
+        codemix_transcript="आपका EMI ₹1840 है, कृपया 5 तारीख तक जमा करें।",
+        ttfa_ms=420,
+        duration_sec=3.2,
+        language="hi-IN",
+        pack="banking",
+    )
+    assert report.verdict == "ship"
+    assert report.trust_score >= 90.0
+    assert report.primary_attribution == "none"
+    assert all(layer.status == "pass" for layer in report.layers)
+    assert len(report.layers) == 5
+    assert [layer.name for layer in report.layers] == list(LAYER_NAMES)
+    assert report.duration_ms >= 0.0
+
+
+def test_fastapi_endpoints_cache_stats_multilayer_and_methodology(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+
+    stats_resp = client.get("/v1/cache/stats")
+    assert stats_resp.status_code == 200
+    stats = stats_resp.json()
+    assert stats["backend"] in ("redis", "memory")
+    assert "hits" in stats and "misses" in stats and "hitRate" in stats
+
+    meth_resp = client.get("/v1/eval/methodology")
+    assert meth_resp.status_code == 200
+    meth = meth_resp.json()
+    assert meth["method"] == METHOD_NAME
+    assert meth["paperCount"] == PAPER_COUNT
+    assert meth["layerNames"] == list(LAYER_NAMES)
+    assert len(meth["layers"]) == 5
+
+    eval_resp = client.post(
+        "/v1/eval/multilayer",
+        json={
+            "inputText": "आपका EMI ₹1,840 है, कृपया 5 तारीख तक जमा करें।",
+            "verbatimTranscript": "आपका EMI ₹1,840 है, कृपया 5 तारीख तक जमा करें।",
+            "codemixTranscript": "आपका EMI ₹1840 है, कृपया 5 तारीख तक जमा करें।",
+            "ttfaMs": 420,
+            "durationSec": 3.2,
+            "language": "hi-IN",
+            "pack": "banking",
+        },
+    )
+    assert eval_resp.status_code == 200
+    body = eval_resp.json()
+    assert body["verdict"] == "ship"
+    assert body["trustScore"] >= 90.0
+    assert body["primaryAttribution"] == "none"
+    assert len(body["layers"]) == 5
+    assert body["method"] == METHOD_NAME
+
+
+def test_no_em_dash_in_multilayer_module() -> None:
+    src_path = Path(__file__).resolve().parent.parent / "src" / "toneops" / "multilayer_eval.py"
+    content = src_path.read_text(encoding="utf-8")
+    assert "\u2014" not in content

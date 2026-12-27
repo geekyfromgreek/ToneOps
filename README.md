@@ -15,9 +15,10 @@
   <img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square" alt="FastAPI" />
   <img src="https://img.shields.io/badge/Sarvam_SDK-10_Live_Integrations-6750B9?style=flat-square" alt="Sarvam SDK" />
   <img src="https://img.shields.io/badge/Docker-Render-2496ED?style=flat-square" alt="Docker" />
-  <img src="https://img.shields.io/badge/LangGraph-Day_3_Target-4B3B96?style=flat-square" alt="LangGraph Day 3 target" />
-  <img src="https://img.shields.io/badge/LangChain-Day_3_Target-1C3C3C?style=flat-square" alt="LangChain Day 3 target" />
-  <img src="https://img.shields.io/badge/Redis-Day_3_Target-DC382D?style=flat-square" alt="Redis Day 3 target" />
+  <img src="https://img.shields.io/badge/LangGraph-StateGraph_Live-4B3B96?style=flat-square" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/LangChain-Typed_Parsers_Live-1C3C3C?style=flat-square" alt="LangChain" />
+  <img src="https://img.shields.io/badge/Redis-Cache_Proxy_Live-DC382D?style=flat-square" alt="Redis" />
+  <img src="https://img.shields.io/badge/PRAMA--5L-31_Paper_Eval-6750B9?style=flat-square" alt="PRAMA-5L" />
   <img src="https://img.shields.io/badge/Langfuse-Day_4_Target-1E293B?style=flat-square" alt="Langfuse Day 4 target" />
 </p>
 

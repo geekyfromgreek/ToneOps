@@ -13,6 +13,7 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Upload
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 
+from toneops.cache import VoiceEvalCache
 from toneops.checkers import extract_entities_from_text
 from toneops.config import Settings, get_settings
 from toneops.credit_breaker import CreditBreaker, CreditCapExceededError, estimate_tts_credits
@@ -28,6 +29,12 @@ from toneops.ecosystem import (
     run_doc_ai_parse,
     run_identify_language,
     run_translate,
+)
+from toneops.multilayer_eval import (
+    MultiLayerReport,
+    MultiLayerRequest,
+    evaluate_multilayer,
+    get_methodology_summary,
 )
 from toneops.packs import DEFAULT_PACK_CASES, EvalCaseSpec, list_packs_summary, select_cases
 from toneops.pipeline import (
@@ -78,6 +85,7 @@ def create_app(
     db_path = resolved_audio_root.parent / "toneops.db"
     persistence = ToneOpsStore(db_path)
     runs_store, run_meta = persistence.load_all()
+    cache = VoiceEvalCache(redis_url=cfg.redis_url)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -87,6 +95,7 @@ def create_app(
         _app.state.run_meta = run_meta
         _app.state.voice_client = voice_client
         _app.state.audio_root = resolved_audio_root
+        _app.state.cache = cache
 
         ping_task: asyncio.Task[None] | None = None
         if cfg.keepalive_url.strip():
@@ -128,6 +137,7 @@ def create_app(
     app.state.run_meta = run_meta
     app.state.voice_client = voice_client
     app.state.audio_root = resolved_audio_root
+    app.state.cache = cache
 
     app.add_middleware(
         CORSMiddleware,
@@ -213,6 +223,31 @@ def create_app(
             hackathon_day=app_cfg.hackathon_day(),
             daily_credit_cap=app_cfg.daily_credit_cap,
         )
+
+    @app.get("/v1/cache/stats", tags=["eval"])
+    async def cache_stats(request: Request) -> dict[str, object]:
+        """Return Redis / memory fallback cache statistics."""
+        eval_cache: VoiceEvalCache = request.app.state.cache
+        return eval_cache.stats()
+
+    @app.post("/v1/eval/multilayer", response_model=MultiLayerReport, tags=["eval"])
+    async def run_multilayer_eval(payload: MultiLayerRequest) -> MultiLayerReport:
+        """Run the deterministic 5-layer PRAMA-5L evaluation harness."""
+        return evaluate_multilayer(
+            payload.input_text,
+            verbatim_transcript=payload.verbatim_transcript,
+            codemix_transcript=payload.codemix_transcript,
+            ttfa_ms=payload.ttfa_ms,
+            duration_sec=payload.duration_sec,
+            language=payload.language,
+            pack=payload.pack,
+            word_timestamps=payload.word_timestamps,
+        )
+
+    @app.get("/v1/eval/methodology", tags=["eval"])
+    async def eval_methodology() -> dict[str, object]:
+        """Return PRAMA-5L methodology definition, layer weights, and paper count."""
+        return get_methodology_summary()
 
     @app.get("/v1/ecosystem", response_model=list[EcosystemProduct], tags=["ecosystem"])
     async def list_ecosystem_products() -> list[EcosystemProduct]:
