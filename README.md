@@ -13,7 +13,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Next.js-App_Router-14141A?style=flat-square" alt="Next.js" />
   <img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Sarvam_SDK-10_Live_Integrations-6750B9?style=flat-square" alt="Sarvam SDK" />
+  <img src="https://img.shields.io/badge/Sarvam_SDK-6_Core_Integrations-6750B9?style=flat-square" alt="Sarvam SDK" />
   <img src="https://img.shields.io/badge/Docker-Render-2496ED?style=flat-square" alt="Docker" />
   <img src="https://img.shields.io/badge/LangGraph-StateGraph_Live-4B3B96?style=flat-square" alt="LangGraph" />
   <img src="https://img.shields.io/badge/LangChain-Typed_Parsers_Live-1C3C3C?style=flat-square" alt="LangChain" />
@@ -142,7 +142,7 @@ Watch the **full 1:46 Release Demo** ([watch directly](https://toneops.vercel.ap
 
 ---
 
-## Platform Coverage (10 Live SDK Integrations + 5 Platform Surfaces)
+## Platform Coverage (6 Core SDK Integrations + 5 Platform Surfaces)
 
 | Product | Status | Role in ToneOps |
 | --- | --- | --- |
@@ -152,10 +152,6 @@ Watch the **full 1:46 Release Demo** ([watch directly](https://toneops.vercel.ap
 | **Mayura / Sarvam Translate** | `Integrated` | Code-mixed translation across 11 Indian locales (`POST /v1/tools/translate`). |
 | **Dictate** | `Integrated` | Transcribes spoken reviewer prompts and voice notes (`POST /v1/tools/dictate`). |
 | **Document AI** | `Integrated` | Calls `client.doc_ai.get_capabilities` and `client.doc_ai.parse` (`POST /v1/tools/doc-ai/parse`) plus entity extraction (`POST /v1/workflows/doc-file-to-tests`). |
-| **Document Translation** | `Integrated` | Creates document translation jobs across 22 scheduled Indian languages (`POST /v1/tools/doc-translate/jobs`). |
-| **Dubbing** | `Integrated` | Creates multilingual dubbing QA jobs for entity-drift auditing (`POST /v1/tools/dubbing/jobs`). |
-| **Voice Cloning** | `Integrated` | Lists cloned voices and runs synthetic audio watermark detection (`GET /v1/tools/voice-cloning/voices`, `POST /v1/tools/voice-cloning/watermark`). |
-| **Decisions** | `Integrated` | Structured guardrail decision scoring via `client.decisions.create` (`POST /v1/tools/decisions/evaluate`). |
 | **Voice Agents** | `Audited Target` | Primary production system verified before release. |
 | **Token Factory** | `Active (Built-in)` | Token budget and batch throughput telemetry backed by ToneOps store (`GET /v1/platform/token-telemetry`). |
 | **Sarvam Prism** | `Active (Built-in)` | Structured trace export with human verdicts backed by ToneOps store (`GET /v1/platform/traces`). |
@@ -248,5 +244,5 @@ Detailed architecture notes live in [`docs/explained/`](docs/explained/):
 | **Backend & API** | Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer` | LangChain typed prompt/parser helpers + LangGraph `StateGraph` one-retry repair loop |
 | **Caching & Storage** | SQLite (`src/toneops/store.py`) for runs and WAV blobs | Redis cache proxy (Upstash `REDIS_URL`, keyed by text, language, speaker, model, `dict_id`) + persistent Postgres/object storage |
 | **Observability** | Structured trace endpoint (`GET /v1/platform/traces`), token telemetry (`GET /v1/platform/token-telemetry`), dynamic Scorecard (`GET /v1/scorecard`) | Langfuse Cloud tracing over LangGraph spans, latency, credit cost, and human verdicts |
-| **Sarvam AI Stack** | Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix`), Sarvam 105B, Mayura/Translate, Dictate, Document AI, Document Translation, Dubbing, Voice Cloning, Decisions | Full 18-clip human calibration + regional adversarial sweep (`mr-IN`, `ta-IN`, `te-IN`, `bn-IN`, `gu-IN`) |
+| **Sarvam AI Stack** | Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix`), Sarvam 105B, Mayura/Translate, Dictate, Document AI | Full 18-clip human calibration + regional adversarial sweep (`mr-IN`, `ta-IN`, `te-IN`, `bn-IN`, `gu-IN`) |
 | **Delivery & CI** | Docker (Render), Vercel Next.js proxy, GitHub Actions (`pytest`, `ruff`, `tsc --noEmit`) | Threshold-based CI regression gate (`scripts/ci_gate.py`) failing on deliberate entity drift |

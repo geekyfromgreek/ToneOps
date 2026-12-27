@@ -65,18 +65,15 @@ def test_ecosystem_endpoint_lists_all_11_products() -> None:
     assert body["sessionCreditCap"] >= 80.0
 
 
-def test_extended_sarvam_sdk_routes_registered() -> None:
+def test_core_sarvam_sdk_routes_focused() -> None:
     app = create_app(Settings(_env_file=None))
     paths = set(app.openapi()["paths"].keys())
-    expected = {
-        "/v1/tools/doc-ai/parse",
+    assert "/v1/tools/doc-ai/parse" in paths
+    removed = {
         "/v1/tools/doc-translate/jobs",
         "/v1/tools/dubbing/jobs",
         "/v1/tools/voice-cloning/voices",
         "/v1/tools/voice-cloning/watermark",
         "/v1/tools/decisions/evaluate",
     }
-    assert expected.issubset(paths)
-
-    client = TestClient(app)
-    assert client.post("/v1/tools/decisions/evaluate", json={"state": {}}).status_code == 422
+    assert removed.isdisjoint(paths)

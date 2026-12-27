@@ -75,62 +75,16 @@ const SOURCE_STACK_TOOLS: SourceStackItem[] = [
     label: "Ecosystem",
     shortCode: "EC",
     accent: "#5D46B8",
-    excerpt: "Explore all 10 live Sarvam SDK integrations and 5 ToneOps platform surfaces in one place.",
+    excerpt: "Explore the 6 core Sarvam SDK integrations and ToneOps platform surfaces.",
     href: "/#ecosystem",
   },
   {
-    id: "doc-ai-parse",
-    label: "Doc AI Parse",
-    shortCode: "DA",
+    id: "prama-5l",
+    label: "PRAMA-5L",
+    shortCode: "5L",
     accent: "#1E6F50",
-    excerpt: "Start a Sarvam Document AI parse job (client.doc_ai.parse) for uploaded PDFs and scanned documents.",
-    href: "https://toneops.onrender.com/docs#/tools/tool_doc_ai_parse_v1_tools_doc_ai_parse_post",
-    external: true,
-  },
-  {
-    id: "doc-translate",
-    label: "Doc Translate",
-    shortCode: "TL",
-    accent: "#3A5BA0",
-    excerpt: "Create Sarvam Document Translation jobs across up to 22 scheduled Indian languages.",
-    href: "https://toneops.onrender.com/docs#/tools/tool_doc_translate_create_v1_tools_doc_translate_jobs_post",
-    external: true,
-  },
-  {
-    id: "dubbing",
-    label: "Dubbing QA",
-    shortCode: "DB",
-    accent: "#9E3B55",
-    excerpt: "Launch multilingual Sarvam Dubbing jobs for entity-drift QA on dubbed audio tracks.",
-    href: "https://toneops.onrender.com/docs#/tools/tool_dubbing_create_v1_tools_dubbing_jobs_post",
-    external: true,
-  },
-  {
-    id: "watermark",
-    label: "Voice Watermark",
-    shortCode: "WM",
-    accent: "#7C4D99",
-    excerpt: "Detect synthetic speech watermarks via Sarvam Voice Cloning as a release safety guardrail.",
-    href: "https://toneops.onrender.com/docs#/tools/tool_voice_cloning_watermark_v1_tools_voice_cloning_watermark_post",
-    external: true,
-  },
-  {
-    id: "voices",
-    label: "Cloned Voices",
-    shortCode: "VC",
-    accent: "#5A557A",
-    excerpt: "List cloned voices available on your account for regression testing.",
-    href: "https://toneops.onrender.com/docs#/tools/tool_voice_cloning_voices_v1_tools_voice_cloning_voices_get",
-    external: true,
-  },
-  {
-    id: "decisions",
-    label: "Decisions Audit",
-    shortCode: "DS",
-    accent: "#B45309",
-    excerpt: "Run structured guardrail scoring via Sarvam Decisions (client.decisions.create).",
-    href: "https://toneops.onrender.com/docs#/tools/tool_decisions_evaluate_v1_tools_decisions_evaluate_post",
-    external: true,
+    excerpt: "Our original 5-layer voice safety check: Script, Money/Codes, Two-Ear STT, Speed, and Stress Test.",
+    href: "/#prama-5l",
   },
 ];
 
@@ -391,74 +345,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           Sarvam Ecosystem
                         </Link>
                         <Link
+                          href="/#prama-5l"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-[#6750B9]/25 text-[#D5CAFF] font-medium hover:bg-[#6750B9]/35"
+                        >
+                          PRAMA-5L · 5-Step Audit
+                        </Link>
+                        <Link
                           href="/scorecard"
                           onClick={() => setMobileMenuOpen(false)}
                           className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
                         >
                           Scorecard
                         </Link>
-                      </div>
-                    </div>
-
-                    <div className="pt-3 border-t border-white/10 space-y-2">
-                      <div className="text-[11px] font-medium text-white/50 px-1">
-                        Extended SDK tools
-                      </div>
-                      <div className="grid grid-cols-2 gap-1.5 text-xs">
-                        <a
-                          href="https://toneops.onrender.com/docs#/tools/tool_doc_ai_parse_v1_tools_doc_ai_parse_post"
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Doc AI Parse
-                        </a>
-                        <a
-                          href="https://toneops.onrender.com/docs#/tools/tool_doc_translate_create_v1_tools_doc_translate_jobs_post"
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Doc Translate
-                        </a>
-                        <a
-                          href="https://toneops.onrender.com/docs#/tools/tool_dubbing_create_v1_tools_dubbing_jobs_post"
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Dubbing QA
-                        </a>
-                        <a
-                          href="https://toneops.onrender.com/docs#/tools/tool_voice_cloning_watermark_v1_tools_voice_cloning_watermark_post"
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Voice Watermark
-                        </a>
-                        <a
-                          href="https://toneops.onrender.com/docs#/tools/tool_voice_cloning_voices_v1_tools_voice_cloning_voices_get"
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Cloned Voices
-                        </a>
-                        <a
-                          href="https://toneops.onrender.com/docs#/tools/tool_decisions_evaluate_v1_tools_decisions_evaluate_post"
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Decisions Audit
-                        </a>
                       </div>
                     </div>
 
