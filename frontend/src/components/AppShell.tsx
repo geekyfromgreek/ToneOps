@@ -6,8 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import ParticleRays from "@/components/ParticleRays";
-import PillNav from "@/components/PillNav";
-import SourceStack, { type SourceStackItem } from "@/components/SourceStack";
+import PillNav, { type NavServiceItem } from "@/components/PillNav";
 import type { ViewState } from "@/lib/types";
 
 interface UiContextValue {
@@ -30,61 +29,48 @@ export function useUiState() {
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
-  { href: "/#Service", label: "Harness" },
-  { href: "/#About", label: "About" },
-  { href: "/#Work", label: "Work" },
+  { href: "/#prama-5l", label: "PRAMA-5L" },
+  { href: "/#run-launcher", label: "Harness" },
   { href: "/runs/run-sample-001", label: "Diagnostics" },
   { href: "/scorecard", label: "Scorecard" },
 ];
 
-const SOURCE_STACK_TOOLS: SourceStackItem[] = [
+const NAV_SERVICES: NavServiceItem[] = [
   {
     id: "arena",
-    label: "A/B Arena",
-    shortCode: "AB",
-    accent: "#6750B9",
-    excerpt: "Compare Beta Voice, Bulbul v4 Flash, and v3 side by side on identical prompts with real audio, WER, and Entity F1.",
+    title: "A/B Arena",
+    subtitle: "Compare models side by side",
     href: "/#run-launcher",
   },
   {
     id: "translate",
-    label: "Translate + Audit",
-    shortCode: "TR",
-    accent: "#4B3B96",
-    excerpt: "Convert English scripts into code-mixed Indian speech via Mayura, then synthesize and audit with dual Saaras STT.",
+    title: "Translate + Audit",
+    subtitle: "Mayura code-mix + dual STT",
     href: "/#workflows",
   },
   {
     id: "doc-tests",
-    label: "Doc to Tests",
-    shortCode: "DT",
-    accent: "#1F7A55",
-    excerpt: "Paste invoices or upload PDF/CSV/JSON/MD files to extract currency, PNR, and dosage voice audit cases.",
+    title: "Doc to Tests",
+    subtitle: "Extract entities from docs",
     href: "/#workflows",
   },
   {
     id: "dictate",
-    label: "Dictate to Test",
-    shortCode: "DC",
-    accent: "#C26D1F",
-    excerpt: "Record in-browser voice notes or upload WAV/WebM through Dictate + Language ID with auto entity checks.",
+    title: "Dictate to Test",
+    subtitle: "Voice note to runnable test",
     href: "/#workflows",
   },
   {
-    id: "ecosystem",
-    label: "Ecosystem",
-    shortCode: "EC",
-    accent: "#5D46B8",
-    excerpt: "Explore the 6 core Sarvam SDK integrations and ToneOps platform surfaces.",
-    href: "/#ecosystem",
+    id: "prama-5l",
+    title: "PRAMA-5L",
+    subtitle: "5-layer voice safety check",
+    href: "/#prama-5l",
   },
   {
-    id: "prama-5l",
-    label: "PRAMA-5L",
-    shortCode: "5L",
-    accent: "#1E6F50",
-    excerpt: "Our original 5-layer voice safety check: Script, Money/Codes, Two-Ear STT, Speed, and Stress Test.",
-    href: "/#prama-5l",
+    id: "ecosystem",
+    title: "Ecosystem",
+    subtitle: "6 core Sarvam integrations",
+    href: "/#ecosystem",
   },
 ];
 
@@ -171,58 +157,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
 
           <header className="relative z-40 mx-auto w-full max-w-[1320px] px-4 sm:px-6 pt-3 sm:pt-4 pb-2">
-            {/* Desktop glass PillNav paired with SourceStack for Sarvam tools */}
+            {/* Desktop unified frosted-glass PillNav */}
             <div className="hidden md:block">
               <PillNav
                 logo="/images/toneops-logo.svg"
                 logoAlt="ToneOps"
                 items={NAV_ITEMS}
+                services={NAV_SERVICES}
                 activeHref={pathname}
-                itemStyle="pill"
-                hoverEffect="fill"
-                indicator="dot"
-                layout="split"
-                surface="glass"
-                size="md"
-                bounce={0.3}
-                stretch={0.5}
-                collapse="auto"
-                intro
-                navEndSlot={
-                  <SourceStack
-                    sources={SOURCE_STACK_TOOLS}
-                    label="Our Services"
-                    defaultOpen={false}
-                    defaultIndex={0}
-                    iconSize={24}
-                    overlap={8}
-                    showExcerpt
-                    newTab
-                    surfaceColor="#19191b"
-                    color="#fafafa"
-                    duration={340}
-                    width={332}
-                    radius={22}
-                  />
-                }
-                rightSlot={
-                  <>
-                    <button
-                      type="button"
-                      onClick={toggleDark}
-                      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full border border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors whitespace-nowrap"
-                    >
-                      {isDark ? "Light" : "Dark"}
-                    </button>
-                    <Link
-                      href="/runs/run-sample-001"
-                      className="pixgro-cta inline-flex items-center justify-center px-5 py-2 text-xs font-semibold rounded-full text-white whitespace-nowrap"
-                    >
-                      Open Diagnostics
-                    </Link>
-                  </>
-                }
+                isDark={isDark}
+                onToggleDark={toggleDark}
+                ctaHref="/runs/run-sample-001"
+                ctaLabel="Open Diagnostics"
               />
             </div>
 

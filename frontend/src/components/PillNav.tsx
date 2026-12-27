@@ -1,190 +1,224 @@
 "use client";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface PillNavItem {
   label: string;
   href: string;
-  external?: boolean;
+}
+
+export interface NavServiceItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  href: string;
 }
 
 export interface PillNavProps {
   logo: string;
   logoAlt?: string;
   items: PillNavItem[];
+  services?: NavServiceItem[];
   activeHref: string;
-  itemStyle?: "pill" | "text";
-  hoverEffect?: "fill" | "underline" | "none";
-  indicator?: "dot" | "pill" | "none";
-  layout?: "split" | "center";
-  surface?: "glass" | "solid";
-  size?: "sm" | "md" | "lg";
-  bounce?: number;
-  stretch?: number;
-  collapse?: "auto" | "never";
-  intro?: boolean;
-  navEndSlot?: React.ReactNode;
-  rightSlot?: React.ReactNode;
+  isDark?: boolean;
+  onToggleDark?: () => void;
+  ctaHref?: string;
+  ctaLabel?: string;
 }
 
 export default function PillNav({
   logo,
-  logoAlt = "Logo",
+  logoAlt = "ToneOps",
   items,
+  services = [],
   activeHref,
-  itemStyle = "pill",
-  hoverEffect = "fill",
-  indicator = "dot",
-  layout = "split",
-  surface = "glass",
-  size = "md",
-  bounce = 0.3,
-  stretch = 0.5,
-  collapse = "auto",
-  intro = true,
-  navEndSlot,
-  rightSlot,
+  isDark = true,
+  onToggleDark,
+  ctaHref = "/runs/run-sample-001",
+  ctaLabel = "Diagnostics",
 }: PillNavProps) {
-  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
-  const sizeClass =
-    size === "sm"
-      ? "px-2.5 py-1 text-xs"
-      : size === "lg"
-        ? "px-4 py-2 text-sm"
-        : "px-3 py-1.5 text-[12.5px]";
-
-  const surfaceClass =
-    surface === "glass"
-      ? "bg-[#14141A]/75 dark:bg-[#14141A]/75 backdrop-blur-xl border border-white/15 shadow-[0_8px_32px_rgba(12,10,24,0.32)]"
-      : "bg-[#14141A] border border-white/10 shadow-md";
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setServicesOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setServicesOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   const isActive = (href: string) => {
     if (href === "/") return activeHref === "/";
-    if (href.startsWith("http") || href.startsWith("/#")) return false;
+    if (href.startsWith("/#")) return false;
     return activeHref.startsWith(href.split("/").slice(0, 2).join("/"));
   };
 
-  const stiffness = Math.round(280 + bounce * 220);
-  const damping = Math.max(16, Math.round(30 - bounce * 22));
-
   return (
     <motion.div
-      initial={intro ? { opacity: 0, y: -10, scale: 0.98 } : false}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness, damping }}
-      className={`w-full flex items-center gap-3 ${
-        layout === "split" ? "justify-between" : "justify-center"
-      }`}
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="w-full flex items-center justify-between gap-4"
     >
-      {/* Left logo pill */}
+      {/* Left: clean wordmark */}
       <Link
         href="/"
-        className={`shrink-0 inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-display font-bold text-white whitespace-nowrap ${surfaceClass}`}
+        className="shrink-0 inline-flex items-center gap-2.5 text-[var(--text)] hover:opacity-90 transition-opacity whitespace-nowrap"
       >
         <img
           src={logo}
           alt={logoAlt}
-          width={28}
-          height={28}
-          className="w-7 h-7 rounded-full shrink-0 shadow-sm"
+          width={30}
+          height={30}
+          className="w-7.5 h-7.5 rounded-full shrink-0"
         />
-        <span className="text-sm tracking-tight">{logoAlt}</span>
+        <span className="font-display text-lg font-bold tracking-tight">{logoAlt}</span>
       </Link>
 
-      {/* Center glass pill nav containing ALL options (no dropdown) */}
+      {/* Center: single calm frosted glass pill bar (zero nested pills, zero clutter) */}
       <nav
         aria-label="Primary navigation"
-        onMouseLeave={() => setHoveredHref(null)}
-        className={`flex-1 min-w-0 rounded-full p-1.5 ${surfaceClass} ${
-          collapse === "auto"
-            ? "flex items-center gap-0.5 overflow-x-auto md:overflow-visible no-scrollbar md:flex-wrap md:justify-center md:rounded-[28px]"
-            : "flex items-center gap-0.5 flex-wrap justify-center rounded-[28px]"
-        }`}
+        onMouseLeave={() => setHovered(null)}
+        className="relative flex items-center gap-0.5 rounded-full px-1.5 py-1.5 bg-[#14141A]/80 dark:bg-[#14141A]/80 backdrop-blur-xl border border-white/[0.10] shadow-[0_8px_30px_rgba(0,0,0,0.22)]"
       >
         {items.map((item) => {
           const active = isActive(item.href);
-          const hovered = hoveredHref === item.href;
-
-          const inner = (
-            <motion.span
-              onMouseEnter={() => setHoveredHref(item.href)}
-              whileHover={{ scaleX: 1 + stretch * 0.06, scaleY: 1 + bounce * 0.06 }}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: "spring", stiffness, damping }}
-              className={`relative inline-flex items-center justify-center whitespace-nowrap transition-colors duration-150 ${sizeClass} ${
-                itemStyle === "pill" ? "rounded-full" : "rounded-md"
-              } ${
-                active
-                  ? "text-white font-semibold"
-                  : hovered
-                    ? "text-white"
-                    : "text-white/75"
+          const isHover = hovered === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onMouseEnter={() => setHovered(item.href)}
+              className={`relative px-4 py-1.5 text-[13px] rounded-full transition-colors duration-150 whitespace-nowrap ${
+                active ? "text-white font-semibold" : "text-white/70 hover:text-white font-medium"
               }`}
             >
-              {/* Hover fill pill */}
-              {hoverEffect === "fill" && hovered && !active ? (
+              {isHover && !active ? (
                 <motion.span
-                  layoutId="pillnav-hover-fill"
-                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                  className="absolute inset-0 rounded-full bg-white/12"
+                  layoutId="pillnav-subtle-hover"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-white/[0.08]"
                 />
               ) : null}
-
-              {/* Active background pill */}
               {active ? (
                 <motion.span
-                  layoutId="pillnav-active-pill"
-                  transition={{ type: "spring", stiffness, damping }}
-                  className="absolute inset-0 rounded-full bg-[#6750B9] shadow-[0_2px_12px_rgba(103,80,185,0.55)]"
+                  layoutId="pillnav-active-capsule"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-[#6750B9]"
                 />
               ) : null}
-
               <span className="relative z-10">{item.label}</span>
-
-              {/* Active dot indicator */}
-              {indicator === "dot" && active ? (
-                <motion.span
-                  layoutId="pillnav-active-dot"
-                  transition={{ type: "spring", stiffness, damping }}
-                  className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#D5CAFF] shadow-[0_0_8px_rgba(185,168,255,0.9)]"
-                />
-              ) : null}
-            </motion.span>
-          );
-
-          return item.external ? (
-            <a
-              key={`${item.label}-${item.href}`}
-              href={item.href}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0"
-            >
-              {inner}
-            </a>
-          ) : (
-            <Link
-              key={`${item.label}-${item.href}`}
-              href={item.href}
-              className="shrink-0"
-            >
-              {inner}
             </Link>
           );
         })}
-        {navEndSlot ? (
-          <>
-            <span aria-hidden="true" className="mx-1 h-4 w-px bg-white/15 shrink-0" />
-            <div className="shrink-0">{navEndSlot}</div>
-          </>
+
+        {services.length > 0 ? (
+          <div ref={menuRef} className="relative">
+            <button
+              type="button"
+              aria-expanded={servicesOpen}
+              aria-haspopup="menu"
+              onMouseEnter={() => setHovered("__services__")}
+              onClick={() => setServicesOpen((v) => !v)}
+              className={`relative inline-flex items-center gap-1 px-4 py-1.5 text-[13px] font-medium rounded-full transition-colors duration-150 whitespace-nowrap ${
+                servicesOpen ? "text-white bg-white/[0.10]" : "text-white/70 hover:text-white"
+              }`}
+            >
+              {hovered === "__services__" && !servicesOpen ? (
+                <motion.span
+                  layoutId="pillnav-subtle-hover"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-white/[0.08]"
+                />
+              ) : null}
+              <span className="relative z-10">Services</span>
+              <svg
+                className={`relative z-10 w-3.5 h-3.5 transition-transform duration-150 ${
+                  servicesOpen ? "rotate-180" : ""
+                }`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+
+            <AnimatePresence>
+              {servicesOpen ? (
+                <motion.div
+                  role="menu"
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-[420px] rounded-2xl bg-[#14141A]/95 backdrop-blur-2xl border border-white/[0.12] p-2.5 shadow-2xl z-50"
+                >
+                  <div className="grid grid-cols-2 gap-1">
+                    {services.map((svc) => (
+                      <Link
+                        key={svc.id}
+                        href={svc.href}
+                        role="menuitem"
+                        onClick={() => setServicesOpen(false)}
+                        className="rounded-xl px-3 py-2.5 hover:bg-white/[0.07] transition-colors text-left"
+                      >
+                        <div className="text-[13px] font-semibold text-white">{svc.title}</div>
+                        <div className="text-[11px] text-white/55 leading-snug mt-0.5">
+                          {svc.subtitle}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </div>
         ) : null}
       </nav>
 
-      {/* Right actions slot */}
-      {rightSlot ? <div className="shrink-0 flex items-center gap-2">{rightSlot}</div> : null}
+      {/* Right: minimal icon theme switch + single crisp CTA */}
+      <div className="shrink-0 flex items-center gap-2">
+        {onToggleDark ? (
+          <button
+            type="button"
+            onClick={onToggleDark}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            className="w-9 h-9 rounded-full inline-flex items-center justify-center border border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors"
+          >
+            {isDark ? (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </button>
+        ) : null}
+        <Link
+          href={ctaHref}
+          className="pixgro-cta inline-flex items-center justify-center px-5 py-2 text-[13px] font-semibold rounded-full text-white whitespace-nowrap"
+        >
+          {ctaLabel}
+        </Link>
+      </div>
     </motion.div>
   );
 }
