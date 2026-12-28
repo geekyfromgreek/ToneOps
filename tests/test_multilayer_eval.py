@@ -294,3 +294,36 @@ def test_camelcase_brand_name_not_flagged_as_stt_artifact() -> None:
     )
     assert report.verdict == "ship"
     assert report.primary_attribution != "stt_slip"
+
+
+def test_indic_transliterated_fraction_date_detected() -> None:
+    # Real beta-voice gu-IN finding (run-939e3a5e): codemix masked 3/11 back to "3/11"
+    # while verbatim captured "ત્રણ બાય અગિયાર" ("three by eleven").
+    report = evaluate_multilayer(
+        "તમારો EMI ₹1,840 છે અને PNR 0090807060 છે, 3/11 સુધીમાં ચુકવો.",
+        verbatim_transcript=(
+            "તમારો ઇ એમ આઈ એક હજાર આઠસો ચાલીસ રૂપીસ છે અને પી એન આર શૂન્ય શૂન્ય નવ "
+            "શૂન્ય આઠ શૂન્ય સાત શૂન્ય છ શૂન્ય છે ત્રણ બાય અગિયાર સુધીમાં ચૂકવો"
+        ),
+        codemix_transcript="તમારો EMI ₹1,840 છે અને PNR 0090807060 છે. 3/11 સુધીમાં ચૂકવો.",
+        ttfa_ms=3631,
+        duration_sec=12.4,
+        language="gu-IN",
+        pack="banking",
+    )
+    l3 = next(layer for layer in report.layers if layer.layer == 3)
+    assert l3.status == "fail"
+    assert l3.attribution == "template_ambiguity"
+    assert any("ત્રણ બાય અગિયાર" in f for f in l3.findings)
+
+
+def test_indic_fraction_date_helper_across_scripts() -> None:
+    from toneops.multilayer_eval import _detect_fraction_date_read
+
+    assert _detect_fraction_date_read("Due 3/11", "Due three by eleven") == "three by eleven"
+    assert _detect_fraction_date_read("देय 3/11", "देय तीन बाय ग्यारह") == "तीन बाय ग्यारह"
+    assert _detect_fraction_date_read("देय 3/11", "देय तीन बाय अकरा") == "तीन बाय अकरा"
+    assert _detect_fraction_date_read("দেয় 3/11", "দেয় তিন বাই এগারো") == "তিন বাই এগারো"
+    # Non-matching pair must not trigger false positive.
+    assert _detect_fraction_date_read("देय 3/11", "देय चार बाय ग्यारह") is None
+    assert _detect_fraction_date_read("Step by step", "Step by step") is None

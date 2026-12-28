@@ -6,6 +6,7 @@ import base64
 import json
 import logging
 import re
+import struct
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -70,10 +71,43 @@ class SarvamVoiceClient(Protocol):
     ) -> str: ...
 
 
+def wrap_mulaw_as_wav(raw_bytes: bytes, sample_rate: int = 8000) -> bytes:
+    """Wrap headerless raw PCMU (G.711 mu-law) bytes in a 44-byte RIFF/WAVE format-7 header."""
+    if raw_bytes.startswith(b"RIFF") and raw_bytes[8:12] == b"WAVE":
+        return raw_bytes
+    channels = 1
+    bits_per_sample = 8
+    byte_rate = sample_rate * channels * (bits_per_sample // 8)
+    block_align = channels * (bits_per_sample // 8)
+    data_size = len(raw_bytes)
+    header = struct.pack(
+        "<4sI4s4sIHHIIHH4sI",
+        b"RIFF",
+        36 + data_size,
+        b"WAVE",
+        b"fmt ",
+        16,
+        7,  # WAVE_FORMAT_MULAW (PCMU)
+        channels,
+        sample_rate,
+        byte_rate,
+        block_align,
+        bits_per_sample,
+        b"data",
+        data_size,
+    )
+    return header + raw_bytes
+
+
 def _estimate_wav_duration(audio_bytes: bytes, default_sec: float = 3.5) -> float:
-    """Rough WAV duration fallback when header parsing is unavailable."""
+    """Estimate WAV duration from the RIFF byte_rate header, with PCM fallback."""
     if len(audio_bytes) <= 44:
         return default_sec
+    if audio_bytes.startswith(b"RIFF") and audio_bytes[8:12] == b"WAVE":
+        # Read byte_rate (uint32 LE at offset 28) when fmt chunk is standard 16-byte PCM/PCMU.
+        byte_rate = struct.unpack_from("<I", audio_bytes, 28)[0]
+        if byte_rate > 0:
+            return round(max(0.1, (len(audio_bytes) - 44) / float(byte_rate)), 2)
     # Standard 22050/24000 Hz 16-bit mono WAV estimate (~44100 bytes/sec)
     return round(max(0.5, (len(audio_bytes) - 44) / 44100.0), 2)
 
@@ -139,6 +173,8 @@ class LiveSarvamVoiceClient:
         model: str,
         speaker: str,
         dict_id: str | None = None,
+        output_audio_codec: str = "wav",
+        speech_sample_rate: int | None = None,
     ) -> SynthesisResult:
         resolved_model = (
             self._model_resolver(model) if callable(self._model_resolver) else model
@@ -148,8 +184,10 @@ class LiveSarvamVoiceClient:
             "language_code": language_code,
             "speaker": speaker,
             "model": resolved_model,
-            "output_audio_codec": "wav",
+            "output_audio_codec": output_audio_codec,
         }
+        if speech_sample_rate is not None:
+            kwargs["speech_sample_rate"] = speech_sample_rate
         if dict_id:
             kwargs["dict_id"] = dict_id
 
@@ -159,6 +197,10 @@ class LiveSarvamVoiceClient:
         if not resp.audios:
             raise RuntimeError("TTS response returned no audio payloads.")
         audio_bytes = base64.b64decode(resp.audios[0])
+        if output_audio_codec.lower() == "mulaw":
+            audio_bytes = wrap_mulaw_as_wav(
+                audio_bytes, sample_rate=speech_sample_rate or 8000
+            )
         return SynthesisResult(
             audio_bytes=audio_bytes,
             latency_ms=latency_ms,

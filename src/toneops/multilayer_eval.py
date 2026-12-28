@@ -192,10 +192,62 @@ _NUM_WORD_MAP: dict[str, int] = {
     "nineteen": 19,
     "twenty": 20,
     "thirty": 30,
+    # Gujarati (gu-IN)
+    "શૂન્ય": 0,
+    "એક": 1,
+    "બે": 2,
+    "ત્રણ": 3,
+    "ચાર": 4,
+    "પાંચ": 5,
+    "છ": 6,
+    "સાત": 7,
+    "આઠ": 8,
+    "નવ": 9,
+    "દસ": 10,
+    "અગિયાર": 11,
+    "બાર": 12,
+    # Hindi / Marathi (Devanagari: hi-IN, mr-IN)
+    "शून्य": 0,
+    "एक": 1,
+    "दो": 2,
+    "दोन": 2,
+    "तीन": 3,
+    "चार": 4,
+    "पाँच": 5,
+    "पाच": 5,
+    "पांच": 5,
+    "छह": 6,
+    "सहा": 6,
+    "सात": 7,
+    "आठ": 8,
+    "नौ": 9,
+    "नऊ": 9,
+    "दस": 10,
+    "दहा": 10,
+    "ग्यारह": 11,
+    "अकरा": 11,
+    "बारह": 12,
+    "बारा": 12,
+    # Bengali (bn-IN)
+    "শূন্য": 0,
+    "এক": 1,
+    "দুই": 2,
+    "তিন": 3,
+    "চার": 4,
+    "পাঁচ": 5,
+    "ছয়": 6,
+    "ছয়": 6,
+    "সাত": 7,
+    "আট": 8,
+    "নয়": 9,
+    "নয়": 9,
+    "দশ": 10,
+    "এগারো": 11,
+    "বারো": 12,
 }
 
 _FRACTION_BY_RE = re.compile(
-    r"\b([a-z]+|\d{1,2})\s+by\s+([a-z]+|\d{1,2})\b",
+    r"(?<!\S)([^\s,.;:!?()]+)\s+(?:by|बाय|বাই|બાય|బై|பை|ಬೈ|ബൈ)\s+([^\s,.;:!?()]+)",
     re.IGNORECASE,
 )
 _CURRENCY_SHORTHAND_RE = re.compile(
@@ -348,7 +400,7 @@ def _extract_ifsc_codes(text: str) -> list[str]:
 
 
 def _word_to_int(token: str) -> int | None:
-    low = token.lower().strip()
+    low = token.lower().strip(".,;:!?।\"'()[]")
     if low.isdigit():
         return int(low)
     return _NUM_WORD_MAP.get(low)
