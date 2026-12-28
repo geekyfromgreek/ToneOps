@@ -324,6 +324,15 @@ def test_indic_fraction_date_helper_across_scripts() -> None:
     assert _detect_fraction_date_read("देय 3/11", "देय तीन बाय ग्यारह") == "तीन बाय ग्यारह"
     assert _detect_fraction_date_read("देय 3/11", "देय तीन बाय अकरा") == "तीन बाय अकरा"
     assert _detect_fraction_date_read("দেয় 3/11", "দেয় তিন বাই এগারো") == "তিন বাই এগারো"
+    # Day numbers 13-31 across Indo-Aryan scripts
+    assert _detect_fraction_date_read("Due 15/11", "Due पंद्रह बाय ग्यारह") == "पंद्रह बाय ग्यारह"
+    assert _detect_fraction_date_read("Due 25/12", "Due પચીસ બાય બાર") == "પચીસ બાય બાર"
+    assert _detect_fraction_date_read("Due 30/11", "Due ত্রিশ বাই এগারো") == "ত্রিশ বাই এগারো"
+    # Dravidian scripts (te-IN, ta-IN, kn-IN, ml-IN)
+    assert _detect_fraction_date_read("Due 3/11", "Due మూడు బై పదకొండు") == "మూడు బై పదకొండు"
+    assert _detect_fraction_date_read("Due 3/11", "Due மூன்று பை பதினொன்று") == "மூன்று பை பதினொன்று"
+    assert _detect_fraction_date_read("Due 3/11", "Due ಮೂರು ಬೈ ಹನ್ನೊಂದು") == "ಮೂರು ಬೈ ಹನ್ನೊಂದು"
+    assert _detect_fraction_date_read("Due 3/11", "Due മൂന്ന് ബൈ പതിനൊന്ന്") == "മൂന്ന് ബൈ പതിനൊന്ന്"
     # Non-matching pair must not trigger false positive.
     assert _detect_fraction_date_read("देय 3/11", "देय चार बाय ग्यारह") is None
     assert _detect_fraction_date_read("Step by step", "Step by step") is None

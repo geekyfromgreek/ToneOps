@@ -29,6 +29,9 @@ dependencies = [
     "mcp>=1.2.0",
 ]
 
+[project.scripts]
+toneops = "toneops.cli:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.3.0",

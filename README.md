@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/geekyfromgreek/ToneOps/releases/tag/v2.1"><img src="https://img.shields.io/badge/Release-v2.1-D97757?style=flat-square" alt="Release v2.1" /></a>
   <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Web_App-toneops.vercel.app-6750B9?style=flat-square" alt="ToneOps Web App" /></a>
   <a href="https://toneops.onrender.com/docs"><img src="https://img.shields.io/badge/OpenAPI-Reference-1F7A55?style=flat-square" alt="OpenAPI Reference" /></a>
   <a href="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml"><img src="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -145,18 +146,34 @@ Audit **any** voice agent through ToneOps (default synthesis remains Sarvam):
 - **External HTTPS Webhook (`POST /v1/audit-webhook`):** Connect any third-party voice API with 5 security guards (SSRF blocking private/loopback/metadata IPs, memory-only `SecretStr` auth token, `follow_redirects=False`, `20s` timeout, `10 MB` cap, and audio magic-byte validation).
 - **BYO Audio Upload (`POST /v1/audit-audio`):** Upload `.wav`, `.mp3`, or `.webm` files directly from any provider to run dual `Saaras` STT + `PRAMA-5L` scoring.
 - **Tracing Telemetry (`GET /v1/tracing/stats`):** Optional Langfuse tracer status with zero secret exposure.
-- **`toneops` CLI (`scripts/toneops_cli.py`):** Colored terminal summaries with `--json` and `--no-color`, returning exit `0` (`ship`/`pass`), `1` (`block`/`fail`), or `2` (error) for local checks and CI gates.
+- **`toneops` CLI (`src/toneops/cli.py`, packaged via `pyproject.toml`):** Run `toneops` directly after `uv sync` / `pip install -e .` (or via `scripts/toneops_cli.py`). Colored terminal summaries with `--json` and `--no-color`, returning exit `0` (`ship`/`pass`), `1` (`block`/`fail`), or `2` (error) for local checks and CI gates.
 
 ```bash
+# Install packaged CLI entry point
+uv sync  # or: pip install -e .
+
 # Zero-credit L1 pre-flight script check
-python scripts/toneops_cli.py lint "EMI due on 3/11 <hapyp>"
+toneops lint "EMI due on 3/11 <hapyp>"
 
 # Full offline PRAMA-5L audit on transcripts
-python scripts/toneops_cli.py audit --expect "Your EMI is ₹1,840" --heard "Your EMI is 1840"
+toneops audit --expect "Your EMI is ₹1,840" --heard "Your EMI is 1840"
 
 # Remote audio upload audit through ToneOps API
-python scripts/toneops_cli.py audit --file clip.wav --expect "Due on 3/11" --api-url https://toneops.onrender.com
+toneops audit --file clip.wav --expect "Due on 3/11" --api-url https://toneops.onrender.com
 ```
+
+---
+
+## v2.1 Cloud Telemetry, Telephony & 8-Script Guard
+
+<p align="center">
+  <img src="assets/toneops-day4-telemetry.svg" alt="Artistic nocturnal constellation illustration of ToneOps v2.1 cloud telemetry, 8 kHz telephony parity, and 8-script Indic fraction-date guard" width="100%" />
+</p>
+
+- **Upstash Redis Cache (`REDIS_URL`):** Optional persistent cache proxy (`GET /v1/cache/stats`) keyed by text, language, speaker, model, `dict_id`, sample rate, and audio codec. Falls back cleanly to thread-safe in-memory LRU when unset.
+- **Langfuse Cloud Tracing (`LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`):** Optional live tracing (`GET /v1/tracing/stats`) wired into `POST /v1/eval/multilayer` for latency, Trust Score, verdicts, and root-cause attribution.
+- **8 kHz `mulaw` Telephony Wrapper (`wrap_mulaw_as_wav`):** Automatically wraps headerless raw PCMU bytes in an idempotent 44-byte RIFF/WAVE format-7 header with header-aware duration estimation.
+- **8-Script Indic Fraction-Date Guard:** `PRAMA-5L` Layer 3 now catches cross-lingual fraction-date reads (`3/11` -> `"three by eleven"` / `"ત્રણ બાય અગિયાર"`) across English, Gujarati, Hindi, Marathi, and Bengali (`0-31` days) plus Telugu, Tamil, Kannada, and Malayalam (`0-12`, `15`, `20`, `30`).
 
 ---
 
