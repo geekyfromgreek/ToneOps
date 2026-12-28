@@ -185,11 +185,32 @@ Audit **any** voice agent through ToneOps (default synthesis remains Sarvam):
 | `toneops methodology` | Live / `--offline` | Inspect `PRAMA-5L` layers and weights (`GET /v1/eval/methodology`). |
 | `toneops doctor` | Local / Live | Check CLI version, PRAMA-5L self-test, optional env var presence (values never printed), and live API reachability. |
 
-```bash
-# Install packaged CLI entry point
-uv sync  # or: pip install -e .
-export TONEOPS_API_URL=https://toneops.onrender.com
+### CLI Setup (One Command)
 
+```bash
+# Option A: Clone and install with uv (recommended)
+git clone https://github.com/geekyfromgreek/ToneOps.git
+cd ToneOps
+uv sync
+uv run toneops --version
+uv run toneops doctor
+
+# Option B: Clone and install with pip (Python 3.12+)
+git clone https://github.com/geekyfromgreek/ToneOps.git
+cd ToneOps
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e .
+toneops --version
+toneops doctor
+
+# Optional: point CLI at the live ToneOps API (default: https://toneops.onrender.com)
+export TONEOPS_API_URL=https://toneops.onrender.com
+```
+
+### Common Commands
+
+```bash
 # Live backend health, Redis cache, and Langfuse Cloud tracing status
 toneops status
 
