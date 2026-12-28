@@ -66,3 +66,47 @@ def test_wrap_mulaw_as_wav_header_and_duration() -> None:
     assert validate_audio_bytes(wrapped) == ".wav"
     # Idempotent when given an already-wrapped WAV payload.
     assert wrap_mulaw_as_wav(wrapped, sample_rate=8000) == wrapped
+
+
+def test_tracer_uses_langfuse_v5_observation_and_scores() -> None:
+    from contextlib import nullcontext
+
+    calls: dict[str, list] = {"obs": [], "scores": [], "flushed": []}
+
+    class _FakeLangfuseV5:
+        def create_trace_id(self, *, seed: str | None = None) -> str:
+            return f"otel-{seed}"
+
+        def start_as_current_observation(self, **kwargs):
+            calls["obs"].append(kwargs)
+            return nullcontext(object())
+
+        def create_score(self, **kwargs):
+            calls["scores"].append(kwargs)
+
+        def flush(self):
+            calls["flushed"].append(True)
+
+    tracer = ToneOpsTracer(client=_FakeLangfuseV5(), host="https://cloud.langfuse.com")
+    assert tracer.backend == "langfuse"
+    ok = tracer.record_eval(
+        trace_id="tr-v5-001",
+        case_id="ADV-DATE-SLASH-EN",
+        model="beta-voice",
+        language="gu-IN",
+        verdict="block",
+        trust_score=62.5,
+        attribution="template_ambiguity",
+        ttfa_ms=1120,
+        cost_credits=0.19,
+    )
+    assert ok is True
+    assert len(calls["obs"]) == 1
+    assert calls["obs"][0]["as_type"] == "evaluator"
+    assert calls["obs"][0]["level"] == "ERROR"
+    assert calls["obs"][0]["trace_context"] == {"trace_id": "otel-tr-v5-001"}
+    score_names = {s["name"] for s in calls["scores"]}
+    assert score_names == {"prama5l_trust_score", "prama5l_verdict"}
+    assert tracer.stats()["lastTraceId"] == "otel-tr-v5-001"
+    tracer.flush()
+    assert calls["flushed"] == [True]
