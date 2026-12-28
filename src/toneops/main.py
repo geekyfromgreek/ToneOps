@@ -12,6 +12,7 @@ import httpx
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import SecretStr
 
 from toneops.cache import VoiceEvalCache
 from toneops.checkers import extract_entities_from_text
@@ -24,6 +25,11 @@ from toneops.ecosystem import (
     run_doc_ai_parse,
     run_identify_language,
     run_translate,
+)
+from toneops.external_audit import (
+    ExternalAuditSecurityError,
+    fetch_audio_from_webhook,
+    validate_audio_bytes,
 )
 from toneops.multilayer_eval import (
     LintReport,
@@ -60,6 +66,7 @@ from toneops.schemas import (
     TranslateResponse,
 )
 from toneops.store import ToneOpsStore
+from toneops.tracing import ToneOpsTracer
 from toneops.workflows import (
     build_dictate_to_test_result,
     build_doc_test_candidates,
@@ -137,6 +144,7 @@ def create_app(
     app.state.voice_client = voice_client
     app.state.audio_root = resolved_audio_root
     app.state.cache = cache
+    app.state.tracer = ToneOpsTracer()
 
     app.add_middleware(
         CORSMiddleware,
@@ -229,10 +237,16 @@ def create_app(
         eval_cache: VoiceEvalCache = request.app.state.cache
         return eval_cache.stats()
 
+    @app.get("/v1/tracing/stats", tags=["eval"])
+    async def tracing_stats(request: Request) -> dict[str, object]:
+        """Return optional Langfuse tracer status and recorded event count."""
+        tracer: ToneOpsTracer = request.app.state.tracer
+        return tracer.stats()
+
     @app.post("/v1/eval/multilayer", response_model=MultiLayerReport, tags=["eval"])
-    async def run_multilayer_eval(payload: MultiLayerRequest) -> MultiLayerReport:
+    async def run_multilayer_eval(payload: MultiLayerRequest, request: Request) -> MultiLayerReport:
         """Run the deterministic 5-layer PRAMA-5L evaluation harness."""
-        return evaluate_multilayer(
+        report = evaluate_multilayer(
             payload.input_text,
             verbatim_transcript=payload.verbatim_transcript,
             codemix_transcript=payload.codemix_transcript,
@@ -242,6 +256,168 @@ def create_app(
             pack=payload.pack,
             word_timestamps=payload.word_timestamps,
         )
+        tracer: ToneOpsTracer = request.app.state.tracer
+        tracer.record_eval(
+            trace_id=f"ml-{uuid4().hex[:10]}",
+            case_id="MULTILAYER",
+            model="prama-5l",
+            language=payload.language,
+            verdict=report.verdict,
+            trust_score=report.trust_score,
+            attribution=report.primary_attribution,
+            ttfa_ms=payload.ttfa_ms,
+        )
+        return report
+
+    @app.post("/v1/audit-audio", tags=["eval"])
+    async def audit_uploaded_audio(
+        request: Request,
+        cb: BreakerDep,
+        file: Annotated[UploadFile, File(...)],
+        expected_text: Annotated[str, Form(alias="expectedText")],
+        language: Annotated[str, Form()] = "en-IN",
+        pack: Annotated[str, Form()] = "banking",
+    ) -> dict[str, object]:
+        """Audit any uploaded audio clip (WAV/MP3/WebM/OGG/FLAC) via Sarvam dual STT + PRAMA-5L."""
+        if not expected_text.strip():
+            raise HTTPException(status_code=422, detail="Provide expectedText to audit against.")
+        audio_bytes = await file.read()
+        try:
+            ext = validate_audio_bytes(audio_bytes, filename=file.filename or "")
+        except ExternalAuditSecurityError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        est = 0.12
+        reservation = cb.reserve(est)
+        run_id = f"ext-{uuid4().hex[:8]}"
+        root: Path = request.app.state.audio_root
+        out_dir = root / run_id
+        out_dir.mkdir(parents=True, exist_ok=True)
+        audio_name = f"uploaded{ext}"
+        audio_path = out_dir / audio_name
+        audio_path.write_bytes(audio_bytes)
+        persistence.save_audio(run_id, audio_name, audio_bytes)
+
+        try:
+            client = get_or_create_voice_client(request)
+            stt = client.transcribe_dual(audio_path=audio_path, language_code=language)
+            reservation.commit(est)
+        except Exception as exc:
+            reservation.release()
+            raise HTTPException(status_code=502, detail=f"Audio transcription failed: {exc}") from exc
+
+        report = evaluate_multilayer(
+            expected_text.strip()[:500],
+            verbatim_transcript=stt.verbatim,
+            codemix_transcript=stt.codemix,
+            language=language,
+            pack=pack,
+            word_timestamps=stt.word_timestamps,
+        )
+        tracer: ToneOpsTracer = request.app.state.tracer
+        tracer.record_eval(
+            trace_id=run_id,
+            case_id="BYO-AUDIO",
+            model="external-audio",
+            language=language,
+            verdict=report.verdict,
+            trust_score=report.trust_score,
+            attribution=report.primary_attribution,
+            cost_credits=est,
+        )
+        return {
+            "id": run_id,
+            "source": "upload",
+            "audioUrl": f"/v1/audio/{run_id}/{audio_name}",
+            "verbatimTranscript": stt.verbatim,
+            "codemixTranscript": stt.codemix,
+            "prama5l": report.model_dump(by_alias=True),
+        }
+
+    @app.post("/v1/audit-webhook", tags=["eval"])
+    async def audit_external_webhook(
+        payload: dict[str, object],
+        request: Request,
+        cb: BreakerDep,
+    ) -> dict[str, object]:
+        """Call any external HTTPS voice-agent API safely (SSRF-guarded) and audit via PRAMA-5L."""
+        target_url = str(payload.get("url", "")).strip()
+        expected_text = str(payload.get("expectedText", "")).strip()[:500]
+        language = str(payload.get("language", "en-IN")).strip() or "en-IN"
+        pack = str(payload.get("pack", "banking")).strip() or "banking"
+        text_field = str(payload.get("textField", "text")).strip() or "text"
+        auth_header = str(payload.get("authHeader", "Authorization")).strip() or "Authorization"
+        raw_token = payload.get("authToken")
+        auth_token = SecretStr(str(raw_token)) if raw_token else None
+
+        if not target_url or not expected_text:
+            raise HTTPException(
+                status_code=422, detail="Provide both url and expectedText."
+            )
+
+        try:
+            audio_bytes, ext = fetch_audio_from_webhook(
+                url=target_url,
+                text=expected_text,
+                language=language,
+                text_field=text_field,
+                auth_token=auth_token,
+                auth_header=auth_header,
+            )
+        except ExternalAuditSecurityError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except httpx.HTTPError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"External endpoint request failed: {type(exc).__name__}.",
+            ) from exc
+
+        est = 0.12
+        reservation = cb.reserve(est)
+        run_id = f"hook-{uuid4().hex[:8]}"
+        root: Path = request.app.state.audio_root
+        out_dir = root / run_id
+        out_dir.mkdir(parents=True, exist_ok=True)
+        audio_name = f"response{ext}"
+        audio_path = out_dir / audio_name
+        audio_path.write_bytes(audio_bytes)
+        persistence.save_audio(run_id, audio_name, audio_bytes)
+
+        try:
+            client = get_or_create_voice_client(request)
+            stt = client.transcribe_dual(audio_path=audio_path, language_code=language)
+            reservation.commit(est)
+        except Exception as exc:
+            reservation.release()
+            raise HTTPException(status_code=502, detail=f"Audio transcription failed: {exc}") from exc
+
+        report = evaluate_multilayer(
+            expected_text,
+            verbatim_transcript=stt.verbatim,
+            codemix_transcript=stt.codemix,
+            language=language,
+            pack=pack,
+            word_timestamps=stt.word_timestamps,
+        )
+        tracer: ToneOpsTracer = request.app.state.tracer
+        tracer.record_eval(
+            trace_id=run_id,
+            case_id="BYO-WEBHOOK",
+            model="external-api",
+            language=language,
+            verdict=report.verdict,
+            trust_score=report.trust_score,
+            attribution=report.primary_attribution,
+            cost_credits=est,
+        )
+        return {
+            "id": run_id,
+            "source": "webhook",
+            "audioUrl": f"/v1/audio/{run_id}/{audio_name}",
+            "verbatimTranscript": stt.verbatim,
+            "codemixTranscript": stt.codemix,
+            "prama5l": report.model_dump(by_alias=True),
+        }
 
     @app.post("/v1/eval/lint", response_model=LintReport, tags=["eval"])
     async def run_preflight_lint(payload: LintRequest) -> LintReport:
@@ -437,10 +613,10 @@ def create_app(
                 language=language,
                 output_format=output_format,
             )
-            cb.commit(reservation, 0.5)
+            reservation.commit(0.5)
             return result
         except Exception as exc:
-            cb.release(reservation)
+            reservation.release()
             raise HTTPException(status_code=502, detail=f"Doc AI parse failed: {exc}") from exc
 
     @app.post("/v1/tools/dictate", response_model=DictateToolResponse, tags=["tools"])

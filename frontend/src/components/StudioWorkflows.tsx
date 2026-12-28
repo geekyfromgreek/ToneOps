@@ -51,7 +51,7 @@ export function StudioWorkflows({
   betaVoiceConfigured: boolean;
   onRunCreated?: (runId: string) => void;
 }) {
-  const [tab, setTab] = useState<"translate" | "doc" | "dictate" | "studio">("translate");
+  const [tab, setTab] = useState<"translate" | "doc" | "dictate" | "studio" | "external">("translate");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,6 +74,66 @@ export function StudioWorkflows({
   // Tab 4: Content Studio (QA Asset Catalog)
   const [assets, setAssets] = useState<StudioAsset[]>([]);
   const [assetFilter, setAssetFilter] = useState<"all" | "fail" | "review" | "pass">("all");
+  // Tab 5: External Agent (BYO API webhook or audio upload)
+  const [extExpected, setExtExpected] = useState("Your appointment is scheduled for 3/11 at 10:05 AM.");
+  const [extLang, setExtLang] = useState("en-IN");
+  const [extUrl, setExtUrl] = useState("");
+  const [extToken, setExtToken] = useState("");
+  const [extResult, setExtResult] = useState<{
+    source: string;
+    audioUrl: string;
+    verbatimTranscript: string;
+    codemixTranscript: string;
+    prama5l: { verdict: string; trustScore: number; primaryAttribution: string };
+  } | null>(null);
+
+  const handleExternalWebhook = async () => {
+    setError(null);
+    setExtResult(null);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/v1/audit-webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: extUrl,
+          expectedText: extExpected,
+          language: extLang,
+          pack: "banking",
+          authToken: extToken || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.detail || `Webhook audit failed (${res.status})`);
+      setExtResult(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Webhook audit failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExternalAudioUpload = async (file: File) => {
+    setError(null);
+    setExtResult(null);
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("expectedText", extExpected);
+      fd.append("language", extLang);
+      fd.append("pack", "banking");
+      const res = await fetch("/api/v1/audit-audio", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.detail || `Audio audit failed (${res.status})`);
+      setExtResult(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Audio audit failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const [assetsSource, setAssetsSource] = useState<"live" | "showcase">("showcase");
 
   useEffect(() => {
@@ -339,6 +399,15 @@ export function StudioWorkflows({
             }`}
           >
             Content Studio
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("external")}
+            className={`px-3 py-1 rounded-full font-medium ${
+              tab === "external" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
+            }`}
+          >
+            External Agent
           </button>
         </div>
       </div>
@@ -655,6 +724,98 @@ export function StudioWorkflows({
                 );
               })}
           </div>
+        </div>
+      ) : null}
+
+      {tab === "external" ? (
+        <div className="space-y-3">
+          <p className="text-xs text-[var(--text-muted)]">
+            Audit any voice agent via HTTPS webhook or uploaded audio. Credentials stay memory-only,
+            never logged or stored, with strict SSRF protection and a 10 MB cap.
+          </p>
+          <textarea
+            rows={2}
+            value={extExpected}
+            onChange={(e) => setExtExpected(e.target.value)}
+            placeholder="Expected sentence the agent should speak..."
+            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <input
+              type="url"
+              value={extUrl}
+              onChange={(e) => setExtUrl(e.target.value)}
+              placeholder="https://your-agent.example.com/tts"
+              className="md:col-span-2 px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+            />
+            <select
+              value={extLang}
+              onChange={(e) => setExtLang(e.target.value)}
+              className="px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+            >
+              {LOCALES.map((loc) => (
+                <option key={loc.code} value={loc.code}>
+                  {loc.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <input
+            type="password"
+            value={extToken}
+            onChange={(e) => setExtToken(e.target.value)}
+            placeholder="Optional Bearer / API key (memory-only, never saved)"
+            className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={!liveAvailable || busy || !extUrl.trim() || !extExpected.trim()}
+              onClick={() => void handleExternalWebhook()}
+              className="px-4 py-2 text-xs font-semibold rounded-full bg-[var(--action)] text-white disabled:opacity-50"
+            >
+              {busy ? "Auditing..." : "Test External API"}
+            </button>
+            <label className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] cursor-pointer">
+              Upload WAV / MP3 / WebM
+              <input
+                type="file"
+                accept="audio/*"
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleExternalAudioUpload(f);
+                }}
+              />
+            </label>
+          </div>
+          {extResult ? (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-[var(--text)]">
+                  Source: {extResult.source} · Attribution: {extResult.prama5l.primaryAttribution}
+                </span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full font-bold uppercase ${
+                    extResult.prama5l.verdict === "ship"
+                      ? "bg-[var(--pass-bg)] text-[var(--pass)]"
+                      : extResult.prama5l.verdict === "review"
+                        ? "bg-[var(--review-bg)] text-[var(--review)]"
+                        : "bg-[var(--fail-bg)] text-[var(--fail)]"
+                  }`}
+                >
+                  {extResult.prama5l.verdict} · {extResult.prama5l.trustScore.toFixed(1)}/100
+                </span>
+              </div>
+              <audio controls src={resolveAudioUrl(extResult.audioUrl)} className="w-full h-8" />
+              <div className="text-[var(--text-muted)]">
+                <strong className="text-[var(--text)]">Verbatim:</strong> {extResult.verbatimTranscript}
+              </div>
+              <div className="text-[var(--text-muted)]">
+                <strong className="text-[var(--text)]">Codemix:</strong> {extResult.codemixTranscript}
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
