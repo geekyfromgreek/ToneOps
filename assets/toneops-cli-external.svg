@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="ToneOps External Agent Audit API, 5-layer webhook security, and PRAMA-5L CLI">
+  <defs>
+    <linearGradient id="cliBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F141A"/>
+      <stop offset="52%" stop-color="#151D26"/>
+      <stop offset="100%" stop-color="#1E1930"/>
+    </linearGradient>
+    <linearGradient id="flowLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6EC1E4"/>
+      <stop offset="50%" stop-color="#B9A8FF"/>
+      <stop offset="100%" stop-color="#58D6A4"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="380" rx="28" fill="url(#cliBg)"/>
+  <rect x="18" y="18" width="1164" height="344" rx="20" fill="none" stroke="#2B3947" stroke-width="1"/>
+
+  <!-- Eyebrow & Header -->
+  <text x="52" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#6EC1E4">AUDIT ANY VOICE AGENT  ·  SECURITY + CLI</text>
+  <text x="1148" y="54" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#94AAB8">EXIT 0 SHIP  ·  EXIT 1 BLOCK</text>
+  <text x="52" y="92" font-family="Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" fill="#FFFFFF">External APIs, Audio Upload &amp; CLI Gate</text>
+
+  <!-- Left Card: 3 Entry Modes -->
+  <g transform="translate(52, 122)">
+    <rect width="318" height="212" rx="18" fill="#18222C" stroke="#2F4252"/>
+    <text x="20" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#6EC1E4">1 · BRING ANY VOICE SOURCE</text>
+
+    <rect x="20" y="48" width="278" height="44" rx="10" fill="#111922" stroke="#293A4A"/>
+    <circle cx="38" cy="70" r="6" fill="#B9A8FF"/>
+    <text x="54" y="67" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">External HTTPS Webhook</text>
+    <text x="54" y="83" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8EA6B8">POST /v1/audit-webhook</text>
+
+    <rect x="20" y="102" width="278" height="44" rx="10" fill="#111922" stroke="#293A4A"/>
+    <circle cx="38" cy="124" r="6" fill="#58D6A4"/>
+    <text x="54" y="121" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">BYO Audio File Upload</text>
+    <text x="54" y="137" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8EA6B8">POST /v1/audit-audio (WAV/MP3/WebM)</text>
+
+    <rect x="20" y="156" width="278" height="44" rx="10" fill="#111922" stroke="#293A4A"/>
+    <circle cx="38" cy="178" r="6" fill="#F6B26B"/>
+    <text x="54" y="175" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Default Sarvam Synthesis</text>
+    <text x="54" y="191" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8EA6B8">Bulbul + Saaras Dual STT</text>
+  </g>
+
+  <!-- Connector 1 -->
+  <line x1="370" y1="228" x2="404" y2="228" stroke="url(#flowLine)" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="402,222 414,228 402,234" fill="#B9A8FF"/>
+
+  <!-- Center Card: 5 Security Guards -->
+  <g transform="translate(414, 122)">
+    <rect width="302" height="212" rx="18" fill="#18222C" stroke="#3B3560"/>
+    <text x="20" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#B9A8FF">2 · 5-LAYER WEBHOOK GUARD</text>
+
+    <g font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12.5" fill="#D4E0E8">
+      <text x="20" y="64" fill="#58D6A4" font-family="ui-monospace, monospace" font-weight="700">01</text>
+      <text x="48" y="64">SSRF block (private / loopback IPs)</text>
+
+      <text x="20" y="96" fill="#58D6A4" font-family="ui-monospace, monospace" font-weight="700">02</text>
+      <text x="48" y="96">Memory-only SecretStr auth token</text>
+
+      <text x="20" y="128" fill="#58D6A4" font-family="ui-monospace, monospace" font-weight="700">03</text>
+      <text x="48" y="128">No redirects, strict 20s timeout</text>
+
+      <text x="20" y="160" fill="#58D6A4" font-family="ui-monospace, monospace" font-weight="700">04</text>
+      <text x="48" y="160">Hard 10 MB payload size ceiling</text>
+
+      <text x="20" y="192" fill="#58D6A4" font-family="ui-monospace, monospace" font-weight="700">05</text>
+      <text x="48" y="192">Audio magic-byte header check</text>
+    </g>
+  </g>
+
+  <!-- Connector 2 -->
+  <line x1="716" y1="228" x2="750" y2="228" stroke="url(#flowLine)" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="748,222 760,228 748,234" fill="#58D6A4"/>
+
+  <!-- Right Card: Styled Terminal CLI Preview -->
+  <g transform="translate(760, 122)">
+    <rect width="388" height="212" rx="18" fill="#0B1016" stroke="#2D4A40"/>
+    <!-- Window chrome -->
+    <circle cx="22" cy="20" r="4.5" fill="#F59B88"/>
+    <circle cx="38" cy="20" r="4.5" fill="#F6B26B"/>
+    <circle cx="54" cy="20" r="4.5" fill="#58D6A4"/>
+    <text x="74" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7E97A8">toneops-cli · PRAMA-5L</text>
+    <line x1="0" y1="36" x2="388" y2="36" stroke="#1E2C38"/>
+
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.8">
+      <text x="18" y="58" fill="#6EC1E4">$ python scripts/toneops_cli.py lint \</text>
+      <text x="26" y="75" fill="#CBD5E1">"EMI due on 3/11 &lt;hapyp&gt;"</text>
+
+      <text x="18" y="102" fill="#B9A8FF">+-- TONEOPS CLI :: L1 SCRIPT LINT -----+</text>
+      <text x="18" y="122" fill="#F59B88">L1 Status   [ FAIL   ]  Score  30.0/100</text>
+      <text x="18" y="140" fill="#F6B26B">* Ambiguous slash date: 3/11 (DD/MM)</text>
+      <text x="18" y="156" fill="#F6B26B">* Misspelled tag: &lt;hapyp&gt;</text>
+      <text x="18" y="178" fill="#8EA6B8">Suggested Rewrite:</text>
+      <text x="18" y="195" fill="#58D6A4">EMI due on 3 November</text>
+    </g>
+  </g>
+</svg>

@@ -134,6 +134,32 @@ Watch the **full 1:46 Release Demo** ([watch directly](https://toneops.vercel.ap
 
 ---
 
+## External Agent Audit & CLI
+
+<p align="center">
+  <img src="assets/toneops-cli-external.svg" alt="ToneOps External Agent Audit API, 5-layer webhook security guard, and PRAMA-5L CLI preview" width="100%" />
+</p>
+
+Audit **any** voice agent through ToneOps (default synthesis remains Sarvam):
+
+- **External HTTPS Webhook (`POST /v1/audit-webhook`):** Connect any third-party voice API with 5 security guards (SSRF blocking private/loopback/metadata IPs, memory-only `SecretStr` auth token, `follow_redirects=False`, `20s` timeout, `10 MB` cap, and audio magic-byte validation).
+- **BYO Audio Upload (`POST /v1/audit-audio`):** Upload `.wav`, `.mp3`, or `.webm` files directly from any provider to run dual `Saaras` STT + `PRAMA-5L` scoring.
+- **Tracing Telemetry (`GET /v1/tracing/stats`):** Optional Langfuse tracer status with zero secret exposure.
+- **`toneops` CLI (`scripts/toneops_cli.py`):** Colored terminal summaries with `--json` and `--no-color`, returning exit `0` (`ship`/`pass`), `1` (`block`/`fail`), or `2` (error) for local checks and CI gates.
+
+```bash
+# Zero-credit L1 pre-flight script check
+python scripts/toneops_cli.py lint "EMI due on 3/11 <hapyp>"
+
+# Full offline PRAMA-5L audit on transcripts
+python scripts/toneops_cli.py audit --expect "Your EMI is ₹1,840" --heard "Your EMI is 1840"
+
+# Remote audio upload audit through ToneOps API
+python scripts/toneops_cli.py audit --file clip.wav --expect "Due on 3/11" --api-url https://toneops.onrender.com
+```
+
+---
+
 ## Production Topology & Security
 
 <p align="center">
