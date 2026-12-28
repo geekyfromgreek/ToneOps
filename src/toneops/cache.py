@@ -94,8 +94,8 @@ class VoiceEvalCache:
         *,
         max_entries: int = DEFAULT_MAX_ENTRIES,
         default_ttl_sec: int = DEFAULT_TTL_SEC,
-        connect_timeout_sec: float = 1.5,
-        socket_timeout_sec: float = 1.5,
+        connect_timeout_sec: float = 4.0,
+        socket_timeout_sec: float = 4.0,
         credit_per_hit: float = DEFAULT_CREDIT_SAVING_PER_HIT,
         credit_savings_by_kind: dict[str, float] | None = None,
     ) -> None:
@@ -131,9 +131,19 @@ class VoiceEvalCache:
         connect_timeout_sec: float,
         socket_timeout_sec: float,
     ) -> None:
-        cleaned_url = (redis_url or "").strip()
+        cleaned_url = (redis_url or "").strip().strip('"').strip("'")
         if not cleaned_url:
             return
+        # Gracefully handle accidental copy-paste of `redis-cli --tls -u rediss://...`
+        if cleaned_url.startswith("redis-cli"):
+            parts = cleaned_url.split()
+            for token in reversed(parts):
+                if token.startswith(("rediss://", "redis://")):
+                    cleaned_url = token.strip('"').strip("'")
+                    break
+        redacted_url = (
+            cleaned_url.split("@", 1)[-1] if "@" in cleaned_url else cleaned_url
+        )
         try:
             client = redis.Redis.from_url(
                 cleaned_url,
@@ -147,7 +157,7 @@ class VoiceEvalCache:
         except (redis.RedisError, OSError, ValueError) as exc:
             logger.warning(
                 "Redis unavailable at %s; falling back to memory cache: %s",
-                cleaned_url,
+                redacted_url,
                 exc,
             )
             self._redis = None
