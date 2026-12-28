@@ -114,12 +114,12 @@ def _score_bar(score: float, width: int, p: _Palette) -> str:
 
 
 def _print_banner(mode: str, subtitle: str, p: _Palette) -> None:
-    width = 68
+    title = f"  TONEOPS CLI v{_get_version()}  ::  {mode}"
+    sub = f"  {subtitle}"
+    width = max(68, len(title) + 2, len(sub) + 2)
     line = "-" * width
     print(p.violet(f"+{line}+"))
-    title = f"  TONEOPS CLI v{_get_version()}  ::  {mode}"
     print(p.violet("|") + p.bold(f"{title:<{width}s}") + p.violet("|"))
-    sub = f"  {subtitle}"
     print(p.violet("|") + p.dim(f"{sub:<{width}s}") + p.violet("|"))
     print(p.violet(f"+{line}+"))
 
@@ -697,7 +697,7 @@ def _cmd_runs(args: argparse.Namespace) -> int:
         run_id = str(run.get("id", "?"))[:13]
         status = str(run.get("status", "?"))
         passed = int(run.get("passCount", 0))
-        failed = int(run.get("failCount", 0))
+        failed = int(run.get("failedCount", 0))
         review = int(run.get("reviewCount", 0))
         credits = float(run.get("creditsUsed", 0.0))
         title = str(run.get("title", ""))[:26]

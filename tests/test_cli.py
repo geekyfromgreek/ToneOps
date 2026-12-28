@@ -347,7 +347,7 @@ def test_cli_scorecard_runs_methodology(
                         "title": "Banking sweep",
                         "status": "completed",
                         "passCount": 8,
-                        "failCount": 1,
+                        "failedCount": 1,
                         "reviewCount": 1,
                         "creditsUsed": 1.25,
                     }
@@ -365,6 +365,7 @@ def test_cli_scorecard_runs_methodology(
     out_runs = capsys.readouterr().out
     assert rc_runs == 0
     assert "run-abc12345" in out_runs
+    assert "8/ 1/1" in out_runs
     assert "Banking sweep" in out_runs
 
     rc_meth = cli.main(["methodology", "--offline", "--json"])
