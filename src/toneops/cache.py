@@ -134,12 +134,15 @@ class VoiceEvalCache:
         cleaned_url = (redis_url or "").strip().strip('"').strip("'")
         if not cleaned_url:
             return
-        # Gracefully handle accidental copy-paste of `redis-cli --tls -u rediss://...`
+        # Gracefully handle accidental copy-paste of `redis-cli --tls -u redis://...`
         if cleaned_url.startswith("redis-cli"):
+            wants_tls = "--tls" in cleaned_url
             parts = cleaned_url.split()
             for token in reversed(parts):
                 if token.startswith(("rediss://", "redis://")):
                     cleaned_url = token.strip('"').strip("'")
+                    if wants_tls and cleaned_url.startswith("redis://"):
+                        cleaned_url = "rediss://" + cleaned_url[len("redis://") :]
                     break
         redacted_url = (
             cleaned_url.split("@", 1)[-1] if "@" in cleaned_url else cleaned_url
