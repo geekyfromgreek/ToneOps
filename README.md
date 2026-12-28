@@ -12,16 +12,21 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-App_Router-14141A?style=flat-square" alt="Next.js" />
-  <img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Sarvam_SDK-6_Core_Integrations-6750B9?style=flat-square" alt="Sarvam SDK" />
-  <img src="https://img.shields.io/badge/Docker-Render-2496ED?style=flat-square" alt="Docker" />
-  <img src="https://img.shields.io/badge/LangGraph-StateGraph_Live-4B3B96?style=flat-square" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/LangChain-Typed_Parsers_Live-1C3C3C?style=flat-square" alt="LangChain" />
-  <img src="https://img.shields.io/badge/Redis-Cache_Proxy_Live-DC382D?style=flat-square" alt="Redis" />
-  <img src="https://img.shields.io/badge/PRAMA--5L-Original_Safety_Stack-6750B9?style=flat-square" alt="PRAMA-5L" />
-  <img src="https://img.shields.io/badge/Langfuse-OTel_Cloud_Live-1E293B?style=flat-square" alt="Langfuse Cloud tracing live" />
-  <img src="https://img.shields.io/badge/CLI-8_Commands-6750B9?style=flat-square" alt="8 CLI commands" />
+  <img src="https://img.shields.io/badge/Next.js-App_Router-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic" />
+  <img src="https://img.shields.io/badge/Sarvam_AI-6_Core_SDKs-6750B9?style=flat-square&logo=soundcharts&logoColor=white" alt="Sarvam AI" />
+  <img src="https://img.shields.io/badge/PRAMA--5L-Safety_Protocol-4B3B96?style=flat-square&logo=shield&logoColor=white" alt="PRAMA-5L" />
+  <img src="https://img.shields.io/badge/LangGraph-StateGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/LangChain-Typed_Parsers-1C3C3C?style=flat-square&logo=langchain&logoColor=white" alt="LangChain" />
+  <img src="https://img.shields.io/badge/Redis-Upstash_TLS-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis" />
+  <img src="https://img.shields.io/badge/Langfuse-OpenTelemetry_v5-19191B?style=flat-square&logo=opentelemetry&logoColor=white" alt="Langfuse OpenTelemetry" />
+  <img src="https://img.shields.io/badge/SQLite-Persistence-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-CI_Gate-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+  <img src="https://img.shields.io/badge/toneops_CLI-8_Commands-1F7A55?style=flat-square&logo=gnubash&logoColor=white" alt="toneops CLI" />
 </p>
 
 **ToneOps** is a 5-layer voice safety harness for Indian multilingual voice agents, powered by Sarvam. Stress-test voice models (or audit spoken outputs) with **`PRAMA-5L`** to catch high-risk errors (`3/11` slash dates, `<hapyp>` tag leaks, `₹` amounts, PNRs, IFSC codes, and clinical dosages) before callers hear them, then close the loop with a controlled one-retry repair and human-verified sign-off.
@@ -314,11 +319,13 @@ Detailed architecture notes live in [`docs/explained/`](docs/explained/):
 
 ## Tech Stack
 
-| Layer | Live Now | Days 3-4 Target (Final Submission) |
-| --- | --- | --- |
-| **Frontend** | Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js, WebGL2 GLSL | In-app panels for Document Translation, Dubbing QA, Voice Watermark, and Decisions |
-| **Backend & API** | Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer`, LangChain typed prompt/parser helpers, LangGraph `StateGraph` one-retry repair loop | Expanded domain packs and automated drift sweeps |
-| **Caching & Storage** | SQLite (`src/toneops/store.py`) for runs and WAV blobs, Redis cache proxy (Upstash `REDIS_URL`, keyed by text, language, speaker, model, `dict_id`, sample rate, codec) | Persistent Postgres/object storage |
-| **Observability** | Structured trace endpoint (`GET /v1/platform/traces`), Langfuse Cloud v5 OpenTelemetry tracing (`GET /v1/tracing/stats`, live on Render), token telemetry (`GET /v1/platform/token-telemetry`), dynamic Scorecard (`GET /v1/scorecard`) | Automated drift alerts and expanded span analytics |
-| **Sarvam AI Stack** | Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix` + `keyterms`), Sarvam 105B, Mayura/Translate, Dictate, Document AI | Full 24-clip pinned showcase + verified regional adversarial sweep (`bn-IN`, `gu-IN`, `mr-IN`, `te-IN`, `ta-IN`) |
-| **Delivery & CI** | Docker (Render), Vercel Next.js proxy, GitHub Actions (`pytest`, `ruff`, `tsc --noEmit`) | Threshold-based CI regression gate (`scripts/ci_gate.py`) failing on deliberate entity drift |
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js, WebGL2 GLSL |
+| **Backend & API** | Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `httpx`, `sarvamai==0.1.54a1`, `jiwer` |
+| **Safety & Orchestration** | `PRAMA-5L` deterministic 5-layer evaluation engine, LangGraph `StateGraph` (hard max-1-retry repair loop), LangChain typed prompt/parser helpers |
+| **Voice & AI Stack** | Sarvam AI: Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix` + `keyterms`), Sarvam 105B, Mayura/Translate, Dictate, Document AI |
+| **Caching & Storage** | Upstash Redis TLS cache proxy (keyed by text, language, speaker, model, `dict_id`, sample rate, codec) with in-memory LRU fallback, SQLite run/WAV persistence |
+| **Observability** | Langfuse Cloud v5 OpenTelemetry tracing (`start_as_current_observation` + structured Trust Score/verdict scores), token telemetry, dynamic model Scorecard |
+| **Security & External Audit** | 5-layer SSRF-safe webhook fetcher, `SecretStr` memory-only auth tokens, redirect blocking, `10 MB` cap, audio magic-byte validation |
+| **CLI & Delivery** | Packaged `toneops` CLI (`lint`, `audit`, `gate`, `status`, `scorecard`, `runs`, `methodology`, `doctor`), Docker, Vercel proxy, GitHub Actions CI (`pytest`, `ruff`, `tsc --noEmit`) |
