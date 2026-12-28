@@ -6,7 +6,7 @@
   <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Web_App-toneops.vercel.app-6750B9?style=flat-square" alt="ToneOps Web App" /></a>
   <a href="https://toneops.onrender.com/docs"><img src="https://img.shields.io/badge/OpenAPI-Reference-1F7A55?style=flat-square" alt="OpenAPI Reference" /></a>
   <a href="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml"><img src="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <img src="https://img.shields.io/badge/Audio_Corpus-18_real_clips-6750B9?style=flat-square" alt="18 real audio clips" />
+  <img src="https://img.shields.io/badge/Audio_Corpus-24_real_clips-6750B9?style=flat-square" alt="24 real audio clips" />
   <img src="https://img.shields.io/badge/TTS_Locales-11_codes-4B3B96?style=flat-square" alt="11 TTS locales" />
 </p>
 
@@ -104,13 +104,13 @@ Every transcript mismatch is treated as a **suspected failure** because speech-t
 
 ---
 
-## Real Adversarial Findings (18 Recorded Clips)
+## Real Adversarial Findings (24 Recorded Clips)
 
 <p align="center">
   <img src="assets/toneops-findings.svg" alt="Graphite specimen sheet documenting four verified adversarial voice evaluation findings" width="100%" />
 </p>
 
-All **18 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/sample-audio/) are real synthesized WAV files across **11 Indian locales** (`2 fail | 2 review | 14 pass`):
+All **24 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/sample-audio/) are real synthesized WAV files across **11 Indian locales** (`4 fail | 2 review | 18 pass`, spanning `bulbul:v4-flash`, `beta-voice`, and `bulbul:v3`):
 
 - **`ADV-TAG-LEAK-HI` (`FAIL`):** Misspelled emotion tag `<hapyp>` leaked into speech as `"Less than happy, greater than..."` with no warning while `[LAUGHH]` was normalized.
 - **`ADV-DATE-SLASH-EN` (`FAIL`):** Numeric slash date `3/11` was spoken as `"three by eleven"` instead of `3 November`.
@@ -227,6 +227,9 @@ Every paid request reserves a conservative estimate under a lock before executio
 - **Persistent Before/After Retest:** `POST /v1/retest-adhoc` executes a complete live rewrite -> TTS -> dual STT cycle on any showcase or custom clip, saving the repaired audio blob in SQLite so the Audio Diagnostics player renders real before/after comparison waveforms.
 - **Verified `dict_id` Overrides:** Validated against `client.pronunciation_dictionary.create` with measurable transcript and audio diffs.
 - **Accessible Diagnostics UI:** `wavesurfer.js` waveforms with real-timestamp failure markers, word-by-word Expected vs Heard diff, JSON/Markdown export, keyboard shortcuts (`Space`, `J`, `K`), dark mode, WebGL2 `ParticleRays` backdrop, and mobile-responsive drawer/card layouts.
+- **Verified `saaras:v4` `keyterms` Sweep (`ADV-IFSC-EN` + Negative Control):** Passing `keyterms=["IFSC", "SBIN0001234"]` to `codemix` STT corrected the extra-zero artifact (`SBIN00001234` -> `SBIN0001234`, `149 ms`), while `keyterms=["IFSC"]` alone did not. A negative control on `SBIN0009876` reproduced the extra zero on baseline, confirmed wrong keyterms (`SBIN0001234`) did not override the audio digits `9876`, and confirmed matching keyterms (`SBIN0009876`) fixed the zero count (`SBI N0009876`).
+- **8 kHz `mulaw` Telephony Parity vs 24 kHz Studio WAV:** Across 5 critical-entity banking/health/OTP/PNR cases on `bulbul:v4-flash`, 8 kHz `mulaw` cut payload size by **5.6x to 6.5x** (`33-59 KB` vs `211-384 KB`) with equivalent entity behavior across all 5 pairs. Note: Sarvam returns headerless raw PCMU bytes for `mulaw`, so ToneOps wraps them in a 44-byte RIFF/WAVE format-7 header before STT (and observed latency spikes of `6.5-7.3 s` on 2/5 `mulaw` calls vs `~0.7 s` WAV).
+- **Regional Adversarial Sweep on `beta-voice` (`bn-IN`, `gu-IN`, `mr-IN`, `te-IN`, `ta-IN`):** Executed live on Render (`< 1.0 cr` total). All 5 locales achieved `F1=1.0` on currency, leading-zero OTP/PNR, and clinical dosages (`0.05 mg` vs `0.5 mg` in `mr-IN`; `₹79,89,679` and `PNR 0090807060` in `te-IN`). In `gu-IN`, `verbatim` STT caught `3/11` spoken as fraction `"ત્રણ બાય અગિયાર"` (`"three by eleven"`) while `codemix` masked it back to `3/11`.
 
 ---
 
@@ -275,6 +278,6 @@ Detailed architecture notes live in [`docs/explained/`](docs/explained/):
 | **Frontend** | Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js, WebGL2 GLSL | In-app panels for Document Translation, Dubbing QA, Voice Watermark, and Decisions |
 | **Backend & API** | Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer`, LangChain typed prompt/parser helpers, LangGraph `StateGraph` one-retry repair loop | Expanded domain packs and automated drift sweeps |
 | **Caching & Storage** | SQLite (`src/toneops/store.py`) for runs and WAV blobs, Redis cache proxy (Upstash `REDIS_URL`, keyed by text, language, speaker, model, `dict_id`, sample rate, codec) | Persistent Postgres/object storage |
-| **Observability** | Structured trace endpoint (`GET /v1/platform/traces`), token telemetry (`GET /v1/platform/token-telemetry`), dynamic Scorecard (`GET /v1/scorecard`) | Langfuse Cloud tracing over LangGraph spans, latency, credit cost, and human verdicts |
-| **Sarvam AI Stack** | Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix`), Sarvam 105B, Mayura/Translate, Dictate, Document AI | Full 18-clip human calibration + regional adversarial sweep (`mr-IN`, `ta-IN`, `te-IN`, `bn-IN`, `gu-IN`) |
+| **Observability** | Structured trace endpoint (`GET /v1/platform/traces`), tracing stats (`GET /v1/tracing/stats`), token telemetry (`GET /v1/platform/token-telemetry`), dynamic Scorecard (`GET /v1/scorecard`) | Langfuse Cloud tracing wired via `ToneOpsTracer` over `POST /v1/eval/multilayer` |
+| **Sarvam AI Stack** | Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix` + `keyterms`), Sarvam 105B, Mayura/Translate, Dictate, Document AI | Full 24-clip pinned showcase + verified regional adversarial sweep (`bn-IN`, `gu-IN`, `mr-IN`, `te-IN`, `ta-IN`) |
 | **Delivery & CI** | Docker (Render), Vercel Next.js proxy, GitHub Actions (`pytest`, `ruff`, `tsc --noEmit`) | Threshold-based CI regression gate (`scripts/ci_gate.py`) failing on deliberate entity drift |
