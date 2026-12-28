@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-label="Artistic branching diagram showing ToneOps root-cause remediation choosing keyterms, pronunciation dictionary, fallback routing, or middleware policy instead of simple text rewriting">
+  <defs>
+    <linearGradient id="remPaper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7F5F0"/>
+      <stop offset="50%" stop-color="#EFECE6"/>
+      <stop offset="100%" stop-color="#EBF2F0"/>
+    </linearGradient>
+    <linearGradient id="branchGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7B61FF"/>
+      <stop offset="100%" stop-color="#1F7A6E"/>
+    </linearGradient>
+    <linearGradient id="branchAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C96442"/>
+      <stop offset="100%" stop-color="#E09F3E"/>
+    </linearGradient>
+    <filter id="cardLift" x="-8%" y="-10%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1A182B" flood-opacity="0.09"/>
+    </filter>
+  </defs>
+
+  <!-- Warm Stone Editorial Background -->
+  <rect width="1200" height="410" rx="28" fill="url(#remPaper)"/>
+  <rect x="16" y="16" width="1168" height="378" rx="20" fill="none" stroke="#DCD5C9" stroke-width="1.2"/>
+
+  <!-- Subtle diagonal botanical dot grid -->
+  <g fill="#6750B9" opacity="0.08">
+    <circle cx="96" cy="116" r="2.2"/><circle cx="136" cy="116" r="2.2"/><circle cx="176" cy="116" r="2.2"/>
+    <circle cx="96" cy="156" r="2.2"/><circle cx="136" cy="156" r="2.2"/><circle cx="176" cy="156" r="2.2"/>
+    <circle cx="1020" cy="306" r="2.2"/><circle cx="1060" cy="306" r="2.2"/><circle cx="1100" cy="306" r="2.2"/>
+  </g>
+
+  <!-- Eyebrow & Title -->
+  <text x="50" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="2.2" fill="#6750B9">BEYOND SIMPLE REWRITES  ·  POST /v1/remediate</text>
+  <text x="1150" y="52" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6A625B">FIX THE LAYER, NOT JUST ONE SENTENCE</text>
+  <text x="50" y="92" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" fill="#1E1A2D">Root-Cause</text>
+  <text x="236" y="92" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-style="italic" fill="#1F7A6E">Remediation Engine</text>
+
+  <!-- Organic Bezier Branches: Left Trigger -> 4 Healing Lanes -->
+  <path d="M 272 246 C 345 246, 340 148, 412 148" fill="none" stroke="#1F7A6E" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 272 246 C 345 246, 340 212, 412 212" fill="none" stroke="#6750B9" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 272 246 C 345 246, 340 276, 412 276" fill="none" stroke="#D97757" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 272 246 C 345 246, 340 340, 412 340" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Converging Bezier Branches: 4 Healing Lanes -> Right Policy Seal -->
+  <path d="M 806 148 C 862 148, 858 246, 910 246" fill="none" stroke="#1F7A6E" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M 806 212 C 862 212, 858 246, 910 246" fill="none" stroke="#6750B9" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M 806 276 C 862 276, 858 246, 910 246" fill="none" stroke="#D97757" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M 806 340 C 862 340, 858 246, 910 246" fill="none" stroke="#B45309" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <!-- Left Trigger Node: Flagged Clip -->
+  <g transform="translate(50, 178)" filter="url(#cardLift)">
+    <rect width="222" height="136" rx="20" fill="#1D1930"/>
+    <circle cx="26" cy="28" r="6" fill="#F59B88"/>
+    <text x="42" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#F59B88">FLAGGED CLIP</text>
+    <text x="20" y="64" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="700" fill="#FFFFFF">PRAMA-5L</text>
+    <text x="20" y="86" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12" fill="#C4BDDD">Identifies why it failed</text>
+    <text x="20" y="103" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12" fill="#C4BDDD">before touching any text.</text>
+    <text x="20" y="122" font-family="ui-monospace, monospace" font-size="9.5" fill="#58D6A4">BEFORE: BLOCK / REVIEW</text>
+  </g>
+
+  <!-- 4 Strategy Lanes -->
+  <!-- Lane 1: STT Slip -->
+  <g transform="translate(412, 124)" filter="url(#cardLift)">
+    <rect width="394" height="48" rx="14" fill="#FFFFFF" stroke="#C5DFD9" stroke-width="1.3"/>
+    <rect x="12" y="11" width="96" height="26" rx="8" fill="#E3F5EF"/>
+    <text x="60" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#1F7A6E">STT SLIP</text>
+    <text x="122" y="23" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#1E1A2D">Saaras keyterms override</text>
+    <text x="122" y="39" font-family="ui-monospace, monospace" font-size="10" fill="#55756E">Keeps audio &amp; TTS input unchanged</text>
+  </g>
+
+  <!-- Lane 2: TTS Bug -->
+  <g transform="translate(412, 188)" filter="url(#cardLift)">
+    <rect width="394" height="48" rx="14" fill="#FFFFFF" stroke="#D8CFE9" stroke-width="1.3"/>
+    <rect x="12" y="11" width="96" height="26" rx="8" fill="#EFEAFD"/>
+    <text x="60" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#5B44AE">TTS BUG</text>
+    <text x="122" y="23" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#1E1A2D">Pronunciation dict_id rule</text>
+    <text x="122" y="39" font-family="ui-monospace, monospace" font-size="10" fill="#6B5F88">Reusable code/brand override map</text>
+  </g>
+
+  <!-- Lane 3: Acoustic Anomaly -->
+  <g transform="translate(412, 252)" filter="url(#cardLift)">
+    <rect width="394" height="48" rx="14" fill="#FFFFFF" stroke="#F0D4C6" stroke-width="1.3"/>
+    <rect x="12" y="11" width="96" height="26" rx="8" fill="#FCECE3"/>
+    <text x="60" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#B35434">LATENCY</text>
+    <text x="122" y="23" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#1E1A2D">Model / voice fallback route</text>
+    <text x="122" y="39" font-family="ui-monospace, monospace" font-size="10" fill="#8E5641">Alternate Bulbul model + pace 0.95</text>
+  </g>
+
+  <!-- Lane 4: Markup / Template -->
+  <g transform="translate(412, 316)" filter="url(#cardLift)">
+    <rect width="394" height="48" rx="14" fill="#FFFFFF" stroke="#EED9B3" stroke-width="1.3"/>
+    <rect x="12" y="11" width="96" height="26" rx="8" fill="#FEF4E2"/>
+    <text x="60" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#9A5B0A">TEMPLATE</text>
+    <text x="122" y="23" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#1E1A2D">Pre-flight middleware policy</text>
+    <text x="122" y="39" font-family="ui-monospace, monospace" font-size="10" fill="#87662B">DD/MM dates + tag guard for all calls</text>
+  </g>
+
+  <!-- Right Outcome Card: Exportable Policy + Delta -->
+  <g transform="translate(910, 158)" filter="url(#cardLift)">
+    <rect width="240" height="176" rx="22" fill="#FFFFFF" stroke="#1F7A6E" stroke-width="2"/>
+    <rect x="20" y="20" width="200" height="32" rx="10" fill="#E3F5EF"/>
+    <text x="120" y="40" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#1F7A6E">PROJECTED DELTA</text>
+    <text x="120" y="88" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#1E1A2D">+21.5</text>
+    <text x="120" y="108" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5D6B67">TRUST SCORE LIFT</text>
+    <line x1="24" y1="122" x2="216" y2="122" stroke="#E2E8E5"/>
+    <text x="120" y="144" text-anchor="middle" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#1E1A2D">Exportable JSON Policy</text>
+    <text x="120" y="161" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#6750B9">+ Sarvam Model Feedback</text>
+  </g>
+</svg>

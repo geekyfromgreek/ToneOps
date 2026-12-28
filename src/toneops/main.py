@@ -269,6 +269,44 @@ def create_app(
         )
         return report
 
+    @app.post("/v1/remediate", tags=["eval"])
+    async def run_remediation_plan(
+        payload: dict[str, object],
+        request: Request,
+    ) -> dict[str, object]:
+        """Return a root-cause remediation plan beyond simple input rewriting (zero-credit)."""
+        from toneops.remediation import build_remediation_plan
+
+        input_text = str(payload.get("inputText", "")).strip()
+        if not input_text:
+            raise HTTPException(status_code=422, detail="Provide inputText to remediate.")
+
+        plan = build_remediation_plan(
+            input_text,
+            verbatim_transcript=str(payload.get("verbatimTranscript", "")),
+            codemix_transcript=str(payload.get("codemixTranscript", "")),
+            language=str(payload.get("language", "en-IN")),
+            pack=str(payload.get("pack", "banking")),
+            model=str(payload.get("model", "bulbul:v4-flash")),
+            case_id=str(payload.get("caseId", "ADHOC")),
+            ttfa_ms=int(payload["ttfaMs"]) if payload.get("ttfaMs") is not None else None,
+            duration_sec=(
+                float(payload["durationSec"]) if payload.get("durationSec") is not None else None
+            ),
+        )
+        tracer: ToneOpsTracer = request.app.state.tracer
+        tracer.record_eval(
+            trace_id=f"rem-{uuid4().hex[:10]}",
+            case_id=plan.case_id,
+            model=plan.model,
+            language=plan.language,
+            verdict=plan.projected_verdict,
+            trust_score=plan.projected_trust_score,
+            attribution=plan.attribution,
+            metadata={"strategy": plan.strategy, "delta": plan.trust_score_delta},
+        )
+        return plan.model_dump(by_alias=True)
+
     @app.post("/v1/audit-audio", tags=["eval"])
     async def audit_uploaded_audio(
         request: Request,

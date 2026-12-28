@@ -32,7 +32,7 @@
   <img src="https://img.shields.io/badge/toneops_CLI-8_Commands-5B46A8?style=flat-square&amp;labelColor=0F172A&amp;logo=gnubash&amp;logoColor=white" alt="toneops CLI 8 Commands" />
 </p>
 
-**ToneOps** is a 5-layer voice safety harness for Indian multilingual voice agents, powered by Sarvam. Stress-test voice models (or audit spoken outputs) with **`PRAMA-5L`** to catch high-risk errors (`3/11` slash dates, `<hapyp>` tag leaks, `₹` amounts, PNRs, IFSC codes, and clinical dosages) before callers hear them, then close the loop with a controlled one-retry repair and human-verified sign-off.
+**ToneOps** catches the expensive mistakes voice agents make before real callers hear them. It checks Indian multilingual calls across **5 plain verification layers (`PRAMA-5L`)** for errors like `3/11` read as `"three by eleven"`, leaked `<hapyp>` tags, wrong `₹` amounts, misread PNRs/IFSC codes, and clinical dosages, then recommends a **root-cause fix** (not just a one-off prompt tweak) with before/after proof.
 
 ---
 
@@ -111,6 +111,23 @@ Every transcript mismatch is treated as a **suspected failure** because speech-t
 3. **Deterministic Audit (`src/toneops/checkers.py`):** Normalizes digits across 9 Indic Unicode blocks (`०-९`, `০-৯`, `૦-૯`, `੦-੯`, `୦-୯`, `௦-௯`, `౦-౯`, `೦-೯`, `൦-൯`), parses spoken English numbers and decimals, aligns tokens with `difflib.SequenceMatcher`, and checks exact entity parity in under 1 ms.
 4. **Controlled One-Retry Repair (`Sarvam 105B` + `dict_id`):** On failure, ToneOps proposes a spoken rewrite (backed by a deterministic fallback that strips leaked markup tags, expands slash dates like `3/11` to `3 November`, normalizes `₹` commas, and spaces long digit sequences), retests once inside a hard credit cap, and compares before/after audio directly in the inspector.
 5. **Human-Calibrated Scorecard:** Reviewers classify flagged clips (`Mark as bug`, `STT misheard`, `Valid spoken form`) in **Audio Diagnostics**, driving a dynamic **Scorecard** (`GET /v1/scorecard`) with per-model pass rate, mean WER, p50/p95 TTFA, judge precision/recall, and fix recovery rate.
+
+---
+
+## Root-Cause Remediation (Beyond Rewriting Input)
+
+<p align="center">
+  <img src="assets/toneops-remediation.svg" alt="Artistic branching diagram showing ToneOps root-cause remediation choosing keyterms, pronunciation dictionary, fallback routing, or middleware policy instead of simple text rewriting" width="100%" />
+</p>
+
+Simply rewriting a sentence fixes **one prompt**, not the **system**. ToneOps (`POST /v1/remediate`, [`src/toneops/remediation.py`](src/toneops/remediation.py)) reads `PRAMA-5L`'s root-cause label and selects a durable fix, projects the **Trust Score delta**, and outputs an exportable JSON policy plus an upstream recommendation for model teams:
+
+| What Went Wrong | Strategy Selected | Keeps Original Text? |
+| --- | --- | --- |
+| **Listener (STT) slip** (`SBIN0001234` -> `SBI N 00001234`) | **`keyterms_stt`:** Inject domain `keyterms` into `saaras:v4` `codemix` instead of editing audio | Yes |
+| **Voice model error** (codes, acronyms, brands) | **`pronunciation_dict`:** Compile reusable Sarvam `dict_id` override map + fallback models | Yes |
+| **Timing / latency glitch** (8 kHz spikes, cut-offs) | **`model_voice_fallback`:** Route synthesis to an alternate Bulbul model or tune `pace=0.95` | Yes |
+| **Template / markup trap** (`3/11`, `<hapyp>`) | **`middleware_policy`:** Install a permanent pre-flight rule (`DD/MM` dates + tag guard) for all calls | Rewrites automatically |
 
 ---
 
