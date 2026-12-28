@@ -1,91 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="PRAMA-5L: ToneOps original five-layer voice safety infrastructure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="1200" height="390" role="img" aria-label="PRAMA-5L cascading funnel pipeline showing 5 weighted evaluation gates flowing into a radial Trust Score gauge">
   <defs>
-    <linearGradient id="pramaBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#11191D"/>
-      <stop offset="55%" stop-color="#162126"/>
-      <stop offset="100%" stop-color="#1F1B33"/>
+    <linearGradient id="pramaDeep" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0C171B"/>
+      <stop offset="50%" stop-color="#12242A"/>
+      <stop offset="100%" stop-color="#1A1930"/>
     </linearGradient>
-    <linearGradient id="stepRail" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="gaugeArc" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#58D6A4"/>
-      <stop offset="50%" stop-color="#B9A8FF"/>
-      <stop offset="100%" stop-color="#F6B26B"/>
+      <stop offset="55%" stop-color="#6EC1E4"/>
+      <stop offset="100%" stop-color="#B9A8FF"/>
     </linearGradient>
   </defs>
 
-  <rect width="1200" height="360" rx="28" fill="url(#pramaBg)"/>
-  <rect x="18" y="18" width="1164" height="324" rx="20" fill="none" stroke="#2B3D45" stroke-width="1"/>
+  <!-- Deep forest-slate backdrop -->
+  <rect width="1200" height="390" rx="28" fill="url(#pramaDeep)"/>
+  <!-- Subtle diagonal hatching accents -->
+  <path d="M 0 390 L 320 0 M 140 390 L 460 0 M 960 390 L 1200 90" stroke="#23414A" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="18" y="18" width="1164" height="354" rx="20" fill="none" stroke="#26404A" stroke-width="1.2"/>
 
-  <!-- Eyebrow & Title -->
-  <text x="54" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#58D6A4">INVENTED IN TONEOPS  ·  ORIGINAL SAFETY INFRASTRUCTURE</text>
-  <text x="1146" y="56" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#9BB2BC">TRUST SCORE 0-100  ·  SHIP / REVIEW / BLOCK</text>
-  <text x="54" y="96" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#FFFFFF">PRAMA-5L</text>
-  <text x="242" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" fill="#B6C8D1">Probabilistic and Rule-Anchored Multimodal Audit</text>
+  <!-- Header -->
+  <text x="52" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="2.4" fill="#58D6A4">PRAMA-5L  ·  ORIGINAL 5-LAYER SAFETY PIPELINE</text>
+  <text x="52" y="92" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" fill="#FFFFFF">Probabilistic &amp; Rule-Anchored Multimodal Audit</text>
+  <text x="1148" y="54" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#8FB0BA">DETERMINISTIC · &lt; 5 MS OFFLINE</text>
 
-  <!-- Progressive rail -->
-  <line x1="120" y1="158" x2="1080" y2="158" stroke="url(#stepRail)" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
-
-  <!-- Step 1 -->
-  <g transform="translate(54, 130)">
-    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
-    <circle cx="34" cy="28" r="14" fill="#58D6A4" fill-opacity="0.18" stroke="#58D6A4"/>
-    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#58D6A4">1</text>
-    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">20%</text>
-    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Script Check</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Catches tag typos like</text>
-    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">&lt;hapyp&gt;, slash dates</text>
-    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">3/11, &amp; format traps.</text>
-    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#58D6A4">PRE-SYNTHESIS GATE</text>
+  <!-- Stepped Chevron Gate Pipeline (Left to Center-Right) -->
+  <!-- L1 -->
+  <g transform="translate(52, 128)">
+    <polygon points="0,0 740,0 760,21 740,42 0,42" fill="#173038" stroke="#58D6A4" stroke-opacity="0.7" stroke-width="1.2"/>
+    <circle cx="24" cy="21" r="12" fill="#58D6A4"/>
+    <text x="24" y="25" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0C171B">L1</text>
+    <text x="48" y="25" font-family="ui-sans-serif, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Pre-Synthesis Hygiene</text>
+    <text x="235" y="25" font-family="ui-monospace, monospace" font-size="11" fill="#A9CDD4">&lt;hapyp&gt; tags · 3/11 slash dates · brackets</text>
+    <!-- Weight bar -->
+    <rect x="598" y="14" width="90" height="14" rx="7" fill="#0F2026"/>
+    <rect x="598" y="14" width="60" height="14" rx="7" fill="#58D6A4"/>
+    <text x="726" y="25" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#58D6A4">20%</text>
   </g>
 
-  <!-- Step 2 -->
-  <g transform="translate(276, 130)">
-    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
-    <circle cx="34" cy="28" r="14" fill="#B9A8FF" fill-opacity="0.18" stroke="#B9A8FF"/>
-    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#B9A8FF">2</text>
-    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">30%</text>
-    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Money &amp; Codes</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Exact &#8377; amounts, PNR,</text>
-    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">IFSC, OTP &amp; dosages in</text>
-    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">9 Indic digit blocks.</text>
-    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#B9A8FF">HIGHEST WEIGHT</text>
+  <!-- L2 -->
+  <g transform="translate(76, 178)">
+    <polygon points="0,0 716,0 736,21 716,42 0,42" fill="#1B283C" stroke="#B9A8FF" stroke-opacity="0.8" stroke-width="1.2"/>
+    <circle cx="24" cy="21" r="12" fill="#B9A8FF"/>
+    <text x="24" y="25" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#16142A">L2</text>
+    <text x="48" y="25" font-family="ui-sans-serif, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Cross-Script Entities</text>
+    <text x="230" y="25" font-family="ui-monospace, monospace" font-size="11" fill="#C9C0EC">INR · PNR · IFSC · OTP · dosages · 9 scripts</text>
+    <rect x="574" y="14" width="90" height="14" rx="7" fill="#111928"/>
+    <rect x="574" y="14" width="90" height="14" rx="7" fill="#B9A8FF"/>
+    <text x="702" y="25" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#B9A8FF">30%</text>
   </g>
 
-  <!-- Step 3 -->
-  <g transform="translate(498, 130)">
-    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
-    <circle cx="34" cy="28" r="14" fill="#6EC1E4" fill-opacity="0.18" stroke="#6EC1E4"/>
-    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#6EC1E4">3</text>
-    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">20%</text>
-    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Two-Ear STT</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Compares verbatim vs</text>
-    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">codemix to separate</text>
-    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">voice bug vs STT slip.</text>
-    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#6EC1E4">ROOT ATTRIBUTION</text>
+  <!-- L3 -->
+  <g transform="translate(100, 228)">
+    <polygon points="0,0 692,0 712,21 692,42 0,42" fill="#142C3B" stroke="#6EC1E4" stroke-opacity="0.75" stroke-width="1.2"/>
+    <circle cx="24" cy="21" r="12" fill="#6EC1E4"/>
+    <text x="24" y="25" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0B1B24">L3</text>
+    <text x="48" y="25" font-family="ui-sans-serif, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Dual-STT Attribution</text>
+    <text x="225" y="25" font-family="ui-monospace, monospace" font-size="11" fill="#B3D7E6">verbatim vs codemix · 8-script date guard</text>
+    <rect x="550" y="14" width="90" height="14" rx="7" fill="#0D1D28"/>
+    <rect x="550" y="14" width="60" height="14" rx="7" fill="#6EC1E4"/>
+    <text x="678" y="25" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#6EC1E4">20%</text>
   </g>
 
-  <!-- Step 4 -->
-  <g transform="translate(720, 130)">
-    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
-    <circle cx="34" cy="28" r="14" fill="#F6B26B" fill-opacity="0.18" stroke="#F6B26B"/>
-    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#F6B26B">4</text>
-    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">15%</text>
-    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Speed &amp; Pauses</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Flags slow TTFA, cut-off</text>
-    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">endings, rushed speech,</text>
-    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">and long silence gaps.</text>
-    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#F6B26B">ACOUSTIC PROBE</text>
+  <!-- L4 -->
+  <g transform="translate(124, 278)">
+    <polygon points="0,0 668,0 688,21 668,42 0,42" fill="#2A2622" stroke="#F6B26B" stroke-opacity="0.75" stroke-width="1.2"/>
+    <circle cx="24" cy="21" r="12" fill="#F6B26B"/>
+    <text x="24" y="25" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#261B0D">L4</text>
+    <text x="48" y="25" font-family="ui-sans-serif, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Acoustic &amp; Prosody</text>
+    <text x="218" y="25" font-family="ui-monospace, monospace" font-size="11" fill="#E6CFAF">TTFA latency · rate · silence gaps</text>
+    <rect x="526" y="14" width="90" height="14" rx="7" fill="#1A1714"/>
+    <rect x="526" y="14" width="45" height="14" rx="7" fill="#F6B26B"/>
+    <text x="654" y="25" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#F6B26B">15%</text>
   </g>
 
-  <!-- Step 5 -->
-  <g transform="translate(942, 130)">
-    <rect width="204" height="176" rx="18" fill="#1B282E" stroke="#304954"/>
-    <circle cx="34" cy="28" r="14" fill="#F59B88" fill-opacity="0.18" stroke="#F59B88"/>
-    <text x="34" y="33" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#F59B88">5</text>
-    <text x="184" y="33" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7FA0AD">15%</text>
-    <text x="20" y="72" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">Stress Test</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">Runs comma, tag, date,</text>
-    <text x="20" y="114" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">&amp; digit invariance tests</text>
-    <text x="20" y="132" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#A9BFC9">for final Trust Score.</text>
-    <text x="20" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#F59B88">RELEASE VERDICT</text>
+  <!-- L5 -->
+  <g transform="translate(148, 328)">
+    <polygon points="0,0 644,0 664,21 644,42 0,42" fill="#2C1E2A" stroke="#F59B88" stroke-opacity="0.75" stroke-width="1.2"/>
+    <circle cx="24" cy="21" r="12" fill="#F59B88"/>
+    <text x="24" y="25" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#2A1419">L5</text>
+    <text x="48" y="25" font-family="ui-sans-serif, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">Calibrated Judge</text>
+    <text x="206" y="25" font-family="ui-monospace, monospace" font-size="11" fill="#ECC0B7">MR-1..4 invariants · hard verdict gate</text>
+    <rect x="502" y="14" width="90" height="14" rx="7" fill="#1A1219"/>
+    <rect x="502" y="14" width="45" height="14" rx="7" fill="#F59B88"/>
+    <text x="630" y="25" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#F59B88">15%</text>
+  </g>
+
+  <!-- Converging flow lines into Trust Score Gauge -->
+  <path d="M 812 149 C 858 149, 862 246, 898 246" fill="none" stroke="#58D6A4" stroke-opacity="0.45" stroke-width="1.6"/>
+  <path d="M 812 199 C 850 199, 862 246, 898 246" fill="none" stroke="#B9A8FF" stroke-opacity="0.55" stroke-width="1.8"/>
+  <path d="M 812 249 L 898 249" fill="none" stroke="#6EC1E4" stroke-opacity="0.55" stroke-width="1.8"/>
+  <path d="M 812 299 C 850 299, 862 252, 898 252" fill="none" stroke="#F6B26B" stroke-opacity="0.45" stroke-width="1.6"/>
+  <path d="M 812 349 C 858 349, 862 252, 898 252" fill="none" stroke="#F59B88" stroke-opacity="0.45" stroke-width="1.6"/>
+
+  <!-- Right UI Widget: Radial Trust Score Gauge -->
+  <g transform="translate(1022, 244)">
+    <rect x="-124" y="-122" width="248" height="244" rx="26" fill="#13222A" stroke="#2F4D59" stroke-width="1.3"/>
+    <!-- Gauge track -->
+    <circle r="76" fill="none" stroke="#1E3540" stroke-width="14"/>
+    <circle r="76" fill="none" stroke="url(#gaugeArc)" stroke-width="14" stroke-linecap="round" stroke-dasharray="435 480" transform="rotate(-118)"/>
+    <!-- Center readout -->
+    <text y="-16" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="#8FB0BA">TRUST SCORE</text>
+    <text y="18" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" fill="#FFFFFF">92.4</text>
+    <text y="37" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#58D6A4">/ 100  ·  WEIGHTED</text>
+
+    <!-- Bottom Verdict Pills -->
+    <g transform="translate(0, 96)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">
+      <rect x="-102" y="-11" width="62" height="22" rx="11" fill="#1A4236" stroke="#58D6A4"/>
+      <text x="-71" y="3" text-anchor="middle" fill="#58D6A4">SHIP</text>
+
+      <rect x="-32" y="-11" width="68" height="22" rx="11" fill="#3B2F18" stroke="#F6B26B"/>
+      <text x="2" y="3" text-anchor="middle" fill="#F6B26B">REVIEW</text>
+
+      <rect x="44" y="-11" width="60" height="22" rx="11" fill="#421E22" stroke="#F59B88"/>
+      <text x="74" y="3" text-anchor="middle" fill="#F59B88">BLOCK</text>
+    </g>
   </g>
 </svg>

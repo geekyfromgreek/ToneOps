@@ -1,70 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" width="1200" height="370" role="img" aria-label="Dove-lavender layered editorial deck showing ToneOps multi-product Sarvam workflows">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Soft lavender UI collage showcasing ToneOps four multi-product Sarvam workflows: Translate plus Audit, Doc to Tests, Dictate to Test, and A/B Voice Arena">
   <defs>
-    <filter id="deckShadow" x="-8%" y="-10%" width="116%" height="130%">
-      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#35286B" flood-opacity="0.10"/>
-    </filter>
-    <linearGradient id="studioBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F2EFF9"/>
-      <stop offset="100%" stop-color="#E7E2F4"/>
+    <linearGradient id="studioWash" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5F2FB"/>
+      <stop offset="100%" stop-color="#E7E0F6"/>
     </linearGradient>
+    <filter id="glassDrop" x="-10%" y="-10%" width="120%" height="128%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#2D225C" flood-opacity="0.11"/>
+    </filter>
   </defs>
 
-  <rect width="1200" height="370" rx="28" fill="url(#studioBg)"/>
-  <circle cx="1110" cy="70" r="90" fill="#6750B9" fill-opacity="0.06"/>
-  <circle cx="96" cy="322" r="72" fill="#8C7AE6" fill-opacity="0.07"/>
+  <rect width="1200" height="400" rx="28" fill="url(#studioWash)"/>
+  <circle cx="1118" cy="72" r="110" fill="#6750B9" fill-opacity="0.06"/>
+  <circle cx="88" cy="340" r="95" fill="#1F7A6E" fill-opacity="0.06"/>
 
-  <text x="52" y="48" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#54429E">MULTI-PRODUCT WORKFLOW STUDIO  /  STACK COMPOSITION</text>
-  <text x="1148" y="48" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6B608A">4 END-TO-END FLOWS</text>
+  <text x="52" y="48" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="2.3" fill="#54429E">MULTI-PRODUCT WORKFLOW STUDIO  ·  4 MINI UI FLOWS</text>
+  <text x="1148" y="48" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#6B608A">6 CORE SARVAM SDK INTEGRATIONS</text>
 
-  <!-- Card 1: Translate + Audit -->
-  <g transform="translate(52, 86) rotate(-1.5)" filter="url(#deckShadow)">
-    <rect width="256" height="224" rx="20" fill="#FFFFFF" stroke="#DCD4EE"/>
-    <rect x="0" y="0" width="256" height="8" rx="4" fill="#6750B9"/>
-    <text x="22" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6750B9">FLOW 01</text>
-    <text x="22" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#1F1A33">Translate + Audit</text>
-    <text x="22" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">Mayura translates scripts</text>
-    <text x="22" y="116" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">into code-mixed speech,</text>
-    <text x="22" y="134" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">then audits audio directly.</text>
-    <rect x="22" y="170" width="212" height="32" rx="10" fill="#F4F1FC"/>
-    <text x="128" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#54429E">Mayura -&gt; Bulbul -&gt; Saaras</text>
+  <!-- Widget 1: Translate + Audit (Chat Bubble UI) -->
+  <g transform="translate(46, 82)" filter="url(#glassDrop)">
+    <rect width="262" height="270" rx="20" fill="#FFFFFF" stroke="#D9D0EE"/>
+    <text x="20" y="30" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#6750B9">01 · TRANSLATE + AUDIT</text>
+    <text x="20" y="54" font-family="Georgia, serif" font-size="19" font-weight="700" fill="#1F1A33">Mayura -&gt; Bulbul</text>
+    <!-- EN input bubble -->
+    <rect x="20" y="74" width="194" height="44" rx="14" fill="#F4F1FC"/>
+    <text x="34" y="92" font-family="ui-monospace, monospace" font-size="9" fill="#6750B9">EN-IN INPUT</text>
+    <text x="34" y="109" font-family="ui-sans-serif, sans-serif" font-size="11.5" font-weight="600" fill="#2A2347">Due ₹1,840 on 3 Nov</text>
+    <!-- HI output bubble -->
+    <rect x="48" y="132" width="194" height="48" rx="14" fill="#6750B9"/>
+    <text x="62" y="150" font-family="ui-monospace, monospace" font-size="9" fill="#DED6FA">HI-IN CODE-MIX</text>
+    <text x="62" y="168" font-family="ui-sans-serif, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">3 Nov tak ₹1,840 due</text>
+    <!-- Audit badge -->
+    <rect x="20" y="206" width="222" height="38" rx="12" fill="#EAF6F0" stroke="#BFE0D0"/>
+    <circle cx="38" cy="225" r="6" fill="#1F7A55"/>
+    <text x="52" y="229" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#196A49">DUAL STT · ENTITY OK</text>
   </g>
 
-  <!-- Card 2: Doc to Tests -->
-  <g transform="translate(332, 74) rotate(1)" filter="url(#deckShadow)">
-    <rect width="256" height="224" rx="20" fill="#FFFFFF" stroke="#DCD4EE"/>
-    <rect x="0" y="0" width="256" height="8" rx="4" fill="#1F7A55"/>
-    <text x="22" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#1F7A55">FLOW 02</text>
-    <text x="22" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#1F1A33">Doc to Tests</text>
-    <text x="22" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">Paste text or upload PDF,</text>
-    <text x="22" y="116" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">CSV, JSON, or Markdown</text>
-    <text x="22" y="134" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">to extract entity cases.</text>
-    <rect x="22" y="170" width="212" height="32" rx="10" fill="#EAF6F0"/>
-    <text x="128" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#196A49">Doc Upload -&gt; Test &amp; Audit</text>
+  <!-- Widget 2: Doc to Tests (Document Scanner UI) -->
+  <g transform="translate(328, 70)" filter="url(#glassDrop)">
+    <rect width="262" height="270" rx="20" fill="#FFFFFF" stroke="#CBE3D9"/>
+    <text x="20" y="30" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#1F7A55">02 · DOC TO TESTS</text>
+    <text x="20" y="54" font-family="Georgia, serif" font-size="19" font-weight="700" fill="#1F1A33">PDF / CSV Extractor</text>
+    <!-- Mini document sheet -->
+    <rect x="20" y="72" width="222" height="118" rx="12" fill="#F8FBF9" stroke="#D5EAE0"/>
+    <rect x="34" y="88" width="120" height="8" rx="4" fill="#CBE3D9"/>
+    <rect x="34" y="106" width="194" height="8" rx="4" fill="#E3EFEA"/>
+    <!-- Highlighted extracted entity chips -->
+    <rect x="34" y="126" width="76" height="22" rx="6" fill="#DDF3E7" stroke="#58B98D"/>
+    <text x="72" y="140" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#165F41">₹12,500</text>
+    <rect x="118" y="126" width="102" height="22" rx="6" fill="#FDECE6" stroke="#E3644B"/>
+    <text x="169" y="140" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#A63522">SBIN0001234</text>
+    <rect x="34" y="156" width="84" height="22" rx="6" fill="#FDF4E3" stroke="#D98A1F"/>
+    <text x="76" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#8A510B">2.5 mg</text>
+    <rect x="126" y="156" width="94" height="22" rx="6" fill="#EFEBF9" stroke="#6750B9"/>
+    <text x="173" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#4B3B96">PNR 10-d</text>
+    <!-- Run button -->
+    <rect x="20" y="208" width="222" height="36" rx="12" fill="#1F7A55"/>
+    <text x="131" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">TEST &amp; AUDIT (4 CASES)</text>
   </g>
 
-  <!-- Card 3: Dictate to Test -->
-  <g transform="translate(612, 88) rotate(-1)" filter="url(#deckShadow)">
-    <rect width="256" height="224" rx="20" fill="#FFFFFF" stroke="#DCD4EE"/>
-    <rect x="0" y="0" width="256" height="8" rx="4" fill="#D98A1F"/>
-    <text x="22" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#B56E10">FLOW 03</text>
-    <text x="22" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#1F1A33">Dictate to Test</text>
-    <text x="22" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">Record in-browser voice</text>
-    <text x="22" y="116" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">notes or upload WAV/WebM</text>
-    <text x="22" y="134" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#564E6E">for instant Lang ID + audit.</text>
-    <rect x="22" y="170" width="212" height="32" rx="10" fill="#FDF4E3"/>
-    <text x="128" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#9A5D10">Mic -&gt; Dictate -&gt; Lang ID</text>
+  <!-- Widget 3: Dictate to Test (Mic Pulse Recorder UI) -->
+  <g transform="translate(610, 86)" filter="url(#glassDrop)">
+    <rect width="262" height="270" rx="20" fill="#FFFFFF" stroke="#EDD7B2"/>
+    <text x="20" y="30" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#B56E10">03 · DICTATE TO TEST</text>
+    <text x="20" y="54" font-family="Georgia, serif" font-size="19" font-weight="700" fill="#1F1A33">Voice Note -&gt; Case</text>
+    <!-- Pulse rings + mic -->
+    <g transform="translate(131, 134)">
+      <circle r="48" fill="#D98A1F" fill-opacity="0.10"/>
+      <circle r="34" fill="#D98A1F" fill-opacity="0.18"/>
+      <circle r="22" fill="#D98A1F"/>
+      <rect x="-5" y="-10" width="10" height="16" rx="5" fill="#FFFFFF"/>
+      <path d="M -9 0 A 9 9 0 0 0 9 0 M 0 9 L 0 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <rect x="20" y="198" width="106" height="26" rx="13" fill="#FDF4E3" stroke="#E5C98E"/>
+    <text x="73" y="215" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#8C530D">LANG: gu-IN</text>
+    <rect x="136" y="198" width="106" height="26" rx="13" fill="#F4F1FC" stroke="#D5CBEF"/>
+    <text x="189" y="215" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#54429E">MEDIARECORDER</text>
+    <text x="131" y="248" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#7D6C52">Auto-entity extraction + 1-click audit</text>
   </g>
 
-  <!-- Card 4: Cross-Model A/B Arena -->
-  <g transform="translate(892, 74) rotate(1.4)" filter="url(#deckShadow)">
-    <rect width="256" height="224" rx="20" fill="#1F1A33" stroke="#3E3563"/>
-    <rect x="0" y="0" width="256" height="8" rx="4" fill="#B9A8FF"/>
-    <text x="22" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#B9A8FF">FLOW 04</text>
-    <text x="22" y="68" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#FFFFFF">A/B Voice Arena</text>
-    <text x="22" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#C8C1DF">Compare Beta Voice, v4</text>
-    <text x="22" y="116" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#C8C1DF">Flash, and v3 on identical</text>
-    <text x="22" y="134" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#C8C1DF">prompts, side by side.</text>
-    <rect x="22" y="170" width="212" height="32" rx="10" fill="#2F284C"/>
-    <text x="128" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#D5CAFF">WER · Entity F1 · Latency</text>
+  <!-- Widget 4: A/B Voice Arena (Dark Leaderboard UI) -->
+  <g transform="translate(892, 72)" filter="url(#glassDrop)">
+    <rect width="262" height="270" rx="20" fill="#1C1830" stroke="#3E3563"/>
+    <text x="20" y="30" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#B9A8FF">04 · A/B VOICE ARENA</text>
+    <text x="20" y="54" font-family="Georgia, serif" font-size="19" font-weight="700" fill="#FFFFFF">Model Leaderboard</text>
+
+    <!-- Row 1: beta-voice -->
+    <rect x="20" y="76" width="222" height="44" rx="10" fill="#2A2447" stroke="#58D6A4" stroke-opacity="0.5"/>
+    <text x="32" y="95" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">beta-voice</text>
+    <text x="230" y="95" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#58D6A4">F1 1.00</text>
+    <rect x="32" y="104" width="160" height="5" rx="2.5" fill="#1B162E"/>
+    <rect x="32" y="104" width="154" height="5" rx="2.5" fill="#58D6A4"/>
+
+    <!-- Row 2: bulbul:v4-flash -->
+    <rect x="20" y="130" width="222" height="44" rx="10" fill="#241F3B"/>
+    <text x="32" y="149" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">bulbul:v4-flash</text>
+    <text x="230" y="149" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#B9A8FF">FASTEST</text>
+    <rect x="32" y="158" width="160" height="5" rx="2.5" fill="#1B162E"/>
+    <rect x="32" y="158" width="136" height="5" rx="2.5" fill="#B9A8FF"/>
+
+    <!-- Row 3: bulbul:v3 -->
+    <rect x="20" y="184" width="222" height="44" rx="10" fill="#241F3B"/>
+    <text x="32" y="203" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">bulbul:v3</text>
+    <text x="230" y="203" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#F6B26B">BASELINE</text>
+    <rect x="32" y="212" width="160" height="5" rx="2.5" fill="#1B162E"/>
+    <rect x="32" y="212" width="114" height="5" rx="2.5" fill="#F6B26B"/>
+
+    <text x="131" y="250" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#9E96BF">WER · Entity F1 · TTFA · Cost</text>
   </g>
 </svg>

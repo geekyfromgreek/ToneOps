@@ -1,65 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" width="1200" height="290" role="img" aria-label="Blueprint diagram of ToneOps zero-secret deployment architecture across Vercel, Render Docker FastAPI, and Sarvam AI">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Architectural blueprint of ToneOps zero-secret deployment topology across Browser, Vercel Next.js Proxy, Render FastAPI, Sarvam AI, Upstash Redis, and Langfuse Cloud">
   <defs>
-    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#DFE6EF" stroke-width="0.8"/>
+    <pattern id="bpGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#DCE5F0" stroke-width="0.9"/>
     </pattern>
+    <marker id="bpArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#3B4F6B"/>
+    </marker>
+    <marker id="bpArrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#1F7A55"/>
+    </marker>
   </defs>
 
-  <rect width="1200" height="290" rx="24" fill="#F4F7FA" stroke="#D7E0EA"/>
-  <rect width="1200" height="290" rx="24" fill="url(#grid)" opacity="0.65"/>
+  <rect width="1200" height="360" rx="26" fill="#F2F6FA" stroke="#D1DCE8" stroke-width="1.2"/>
+  <rect width="1200" height="360" rx="26" fill="url(#bpGrid)" opacity="0.78"/>
 
-  <text x="48" y="42" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#3C506B">ZERO-SECRET PRODUCTION TOPOLOGY</text>
+  <!-- Blueprint Title & Zone Headers -->
+  <text x="48" y="42" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#354A66">ZERO-SECRET PRODUCTION BLUEPRINT</text>
+  <text x="300" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.6" fill="#6F829D">PUBLIC EDGE ZONE (0 SECRETS)</text>
+  <text x="876" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.6" fill="#6750B9">PRIVATE BACKEND &amp; CLOUD ZONE (SECRETSTR ISOLATED)</text>
 
-  <!-- Secret boundary line -->
-  <line x1="600" y1="62" x2="600" y2="254" stroke="#6750B9" stroke-width="1.6" stroke-dasharray="6 5"/>
-  <rect x="524" y="240" width="152" height="22" rx="11" fill="#6750B9"/>
-  <text x="600" y="255" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">SECRET BOUNDARY</text>
+  <!-- Secret Boundary Wall -->
+  <line x1="560" y1="48" x2="560" y2="318" stroke="#6750B9" stroke-width="2" stroke-dasharray="7 5"/>
+  <rect x="478" y="308" width="164" height="26" rx="13" fill="#6750B9"/>
+  <text x="560" y="325" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">SECRET BOUNDARY</text>
 
-  <!-- Node 1: Browser -->
-  <g transform="translate(48, 92)">
-    <rect width="214" height="118" rx="16" fill="#FFFFFF" stroke="#C7D3E2" stroke-width="1.4"/>
-    <text x="20" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#3C506B">01  ·  CLIENT</text>
-    <text x="20" y="56" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#182230">Browser UI</text>
-    <text x="20" y="80" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#52627A">WaveSurfer · Three.js</text>
-    <text x="20" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#52627A">No API keys stored</text>
+  <!-- Node 1: Browser UI -->
+  <g transform="translate(48, 134)">
+    <rect width="194" height="114" rx="16" fill="#FFFFFF" stroke="#C0CEDE" stroke-width="1.5"/>
+    <text x="18" y="28" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3C506B">01 · CLIENT</text>
+    <text x="18" y="54" font-family="ui-sans-serif, sans-serif" font-size="17" font-weight="700" fill="#182230">Browser UI</text>
+    <text x="18" y="76" font-family="ui-sans-serif, sans-serif" font-size="11.5" fill="#52627A">WaveSurfer · Three.js</text>
+    <text x="18" y="94" font-family="ui-monospace, monospace" font-size="10" fill="#1F7A55">No API keys exposed</text>
   </g>
 
   <!-- Arrow 1 -->
-  <path d="M 268 151 L 318 151" stroke="#3C506B" stroke-width="2" stroke-linecap="round"/>
-  <polygon points="318,146 328,151 318,156" fill="#3C506B"/>
+  <line x1="242" y1="191" x2="292" y2="191" stroke="#3B4F6B" stroke-width="2" marker-end="url(#bpArrow)"/>
 
-  <!-- Node 2: Vercel Proxy -->
-  <g transform="translate(334, 92)">
-    <rect width="224" height="118" rx="16" fill="#FFFFFF" stroke="#6750B9" stroke-width="1.5"/>
-    <text x="20" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#6750B9">02  ·  NEXT.JS PROXY</text>
-    <text x="20" y="56" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#182230">Vercel Edge</text>
-    <text x="20" y="80" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#52627A">/api/health · /api/v1/*</text>
-    <text x="20" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#52627A">Static showcase WAVs</text>
+  <!-- Node 2: Vercel Edge Proxy -->
+  <g transform="translate(302, 134)">
+    <rect width="218" height="114" rx="16" fill="#FFFFFF" stroke="#6750B9" stroke-width="1.6"/>
+    <text x="18" y="28" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#6750B9">02 · NEXT.JS PROXY</text>
+    <text x="18" y="54" font-family="ui-sans-serif, sans-serif" font-size="17" font-weight="700" fill="#182230">Vercel App</text>
+    <text x="18" y="76" font-family="ui-sans-serif, sans-serif" font-size="11.5" fill="#52627A">/api/health · /api/v1/*</text>
+    <text x="18" y="94" font-family="ui-monospace, monospace" font-size="10" fill="#6750B9">24 static WAV clips</text>
   </g>
 
-  <!-- Arrow 2 -->
-  <path d="M 564 151 L 634 151" stroke="#6750B9" stroke-width="2" stroke-linecap="round"/>
-  <polygon points="634,146 644,151 634,156" fill="#6750B9"/>
+  <!-- Arrow 2 crossing Secret Boundary -->
+  <line x1="520" y1="191" x2="594" y2="191" stroke="#6750B9" stroke-width="2.2" marker-end="url(#bpArrow)"/>
 
-  <!-- Node 3: Render FastAPI -->
-  <g transform="translate(650, 92)">
-    <rect width="234" height="118" rx="16" fill="#FFFFFF" stroke="#1F7A55" stroke-width="1.5"/>
-    <text x="20" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#1F7A55">03  ·  DOCKER API</text>
-    <text x="20" y="56" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#182230">Render FastAPI</text>
-    <text x="20" y="80" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#52627A">CreditBreaker · SQLite</text>
-    <text x="20" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#52627A">SecretStr key isolation</text>
+  <!-- Node 3: Render Docker FastAPI -->
+  <g transform="translate(604, 118)">
+    <rect width="234" height="146" rx="18" fill="#FFFFFF" stroke="#1F7A55" stroke-width="1.8"/>
+    <text x="20" y="28" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#1F7A55">03 · DOCKER API</text>
+    <text x="20" y="54" font-family="ui-sans-serif, sans-serif" font-size="18" font-weight="700" fill="#182230">Render FastAPI</text>
+    <text x="20" y="78" font-family="ui-sans-serif, sans-serif" font-size="11.5" fill="#52627A">PRAMA-5L · LangGraph</text>
+    <text x="20" y="96" font-family="ui-sans-serif, sans-serif" font-size="11.5" fill="#52627A">CreditBreaker · SQLite</text>
+    <rect x="20" y="108" width="194" height="24" rx="8" fill="#EAF6F0"/>
+    <text x="117" y="124" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#196A49">SecretStr + SSRF Guard</text>
   </g>
 
-  <!-- Arrow 3 -->
-  <path d="M 890 151 L 932 151" stroke="#1F7A55" stroke-width="2" stroke-linecap="round"/>
-  <polygon points="932,146 942,151 932,156" fill="#1F7A55"/>
+  <!-- Fan-out arrows to 3 Cloud Pillars -->
+  <path d="M 838 158 C 878 158, 882 118, 916 118" fill="none" stroke="#1F7A55" stroke-width="1.8" marker-end="url(#bpArrowGreen)"/>
+  <line x1="838" y1="191" x2="916" y2="191" stroke="#DC382D" stroke-width="1.8" marker-end="url(#bpArrow)"/>
+  <path d="M 838 224 C 878 224, 882 264, 916 264" fill="none" stroke="#3B4F6B" stroke-width="1.8" marker-end="url(#bpArrow)"/>
 
-  <!-- Node 4: Sarvam AI -->
-  <g transform="translate(948, 92)">
-    <rect width="204" height="118" rx="16" fill="#182230" stroke="#182230"/>
-    <text x="20" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#B9A8FF">04  ·  INFERENCE</text>
-    <text x="20" y="56" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">Sarvam Stack</text>
-    <text x="20" y="80" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#C4CEDE">Bulbul · Saaras · 105B</text>
-    <text x="20" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#C4CEDE">Mayura · Dictate · Doc AI</text>
+  <!-- Pillar A: Sarvam AI Stack -->
+  <g transform="translate(926, 86)">
+    <rect width="226" height="64" rx="14" fill="#182230"/>
+    <text x="16" y="24" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#B9A8FF">INFERENCE · SARVAM AI</text>
+    <text x="16" y="45" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Bulbul · Saaras · 105B</text>
+  </g>
+
+  <!-- Pillar B: Upstash Redis -->
+  <g transform="translate(926, 159)">
+    <rect width="226" height="64" rx="14" fill="#FFF6F5" stroke="#DC382D" stroke-width="1.4"/>
+    <text x="16" y="24" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#C42B21">CACHE · UPSTASH REDIS</text>
+    <text x="16" y="45" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="700" fill="#182230">TLS rediss:// Proxy</text>
+  </g>
+
+  <!-- Pillar C: Langfuse Cloud -->
+  <g transform="translate(926, 232)">
+    <rect width="226" height="64" rx="14" fill="#F0F7FA" stroke="#2D7B9B" stroke-width="1.4"/>
+    <text x="16" y="24" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#1F627E">TRACING · LANGFUSE v5</text>
+    <text x="16" y="45" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="700" fill="#182230">OpenTelemetry Cloud</text>
   </g>
 </svg>

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/toneops-hero.svg" alt="ToneOps editorial hero banner: Fluent voice does not mean accurate call" width="100%" />
+  <img src="assets/toneops-hero.svg" alt="ToneOps hero banner: Fluent Voice does not equal Accurate Call, with mini waveform repair UI player" width="100%" />
 </p>
 
 <p align="center">
@@ -20,7 +20,8 @@
   <img src="https://img.shields.io/badge/LangChain-Typed_Parsers_Live-1C3C3C?style=flat-square" alt="LangChain" />
   <img src="https://img.shields.io/badge/Redis-Cache_Proxy_Live-DC382D?style=flat-square" alt="Redis" />
   <img src="https://img.shields.io/badge/PRAMA--5L-Original_Safety_Stack-6750B9?style=flat-square" alt="PRAMA-5L" />
-  <img src="https://img.shields.io/badge/Langfuse-Tracing_Ready-1E293B?style=flat-square" alt="Langfuse tracing" />
+  <img src="https://img.shields.io/badge/Langfuse-OTel_Cloud_Live-1E293B?style=flat-square" alt="Langfuse Cloud tracing live" />
+  <img src="https://img.shields.io/badge/CLI-8_Commands-6750B9?style=flat-square" alt="8 CLI commands" />
 </p>
 
 **ToneOps** is a 5-layer voice safety harness for Indian multilingual voice agents, powered by Sarvam. Stress-test voice models (or audit spoken outputs) with **`PRAMA-5L`** to catch high-risk errors (`3/11` slash dates, `<hapyp>` tag leaks, `₹` amounts, PNRs, IFSC codes, and clinical dosages) before callers hear them, then close the loop with a controlled one-retry repair and human-verified sign-off.
@@ -46,7 +47,7 @@
 ## PRAMA-5L: Our Original 5-Layer Evaluation Protocol
 
 <p align="center">
-  <img src="assets/toneops-prama5l.svg" alt="PRAMA-5L: ToneOps original five-layer voice safety infrastructure" width="100%" />
+  <img src="assets/toneops-prama5l.svg" alt="PRAMA-5L cascading funnel pipeline showing 5 weighted evaluation gates flowing into a radial Trust Score gauge" width="100%" />
 </p>
 
 Built from the ground up as **original, self-derived voice safety infrastructure**, **`PRAMA-5L`** addresses three core gaps in how voice agents are normally tested:
@@ -77,7 +78,7 @@ Explore it live via `POST /v1/eval/multilayer`, `GET /v1/eval/methodology`, and 
 ## Why This Problem Matters
 
 <p align="center">
-  <img src="assets/toneops-story.svg" alt="Three pastel art-print triptych showing silent failures in Banking, Railways, and Healthcare" width="100%" />
+  <img src="assets/toneops-story.svg" alt="Three distinct domain artifact specimens showing why low aggregate WER hides fatal voice errors in Banking, Railways, and Healthcare" width="100%" />
 </p>
 
 Modern voice models sound natural while failing silently on **non-standard words**: currency amounts, numeric identifiers, abbreviations, dates, and clinical units. In banking, travel, and healthcare, aggregate Word Error Rate (WER) averages away the single dropped zero or misread decimal that breaks caller trust.
@@ -92,7 +93,7 @@ Published research and production voice teams consistently highlight the same ga
 ## How ToneOps Closes the Loop
 
 <p align="center">
-  <img src="assets/toneops-loop.svg" alt="Deep midnight orbital diagram showing ToneOps closed evaluation and one-retry repair loop" width="100%" />
+  <img src="assets/toneops-loop.svg" alt="Midnight indigo figure-eight LangGraph StateGraph diagram showing ToneOps closed evaluation and one-retry CreditBreaker loop" width="100%" />
 </p>
 
 Every transcript mismatch is treated as a **suspected failure** because speech-to-text makes errors too:
@@ -108,7 +109,7 @@ Every transcript mismatch is treated as a **suspected failure** because speech-t
 ## Real Adversarial Findings (24 Recorded Clips)
 
 <p align="center">
-  <img src="assets/toneops-findings.svg" alt="Graphite specimen sheet documenting four verified adversarial voice evaluation findings" width="100%" />
+  <img src="assets/toneops-findings.svg" alt="Forensic audio filmstrip board documenting four verified adversarial findings across 24 recorded clips" width="100%" />
 </p>
 
 All **24 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/sample-audio/) are real synthesized WAV files across **11 Indian locales** (`4 fail | 2 review | 18 pass`, spanning `bulbul:v4-flash`, `beta-voice`, and `bulbul:v3`):
@@ -125,7 +126,7 @@ Watch the **full 1:46 Release Demo** ([watch directly](https://toneops.vercel.ap
 ## Multi-Product Workflow Studio
 
 <p align="center">
-  <img src="assets/toneops-studio.svg" alt="Dove-lavender layered editorial deck showing ToneOps multi-product Sarvam workflows" width="100%" />
+  <img src="assets/toneops-studio.svg" alt="Soft lavender UI collage showcasing ToneOps four multi-product Sarvam workflows" width="100%" />
 </p>
 
 - **Translate + Audit (`POST /v1/workflows/translate-and-audit`):** Translates English scripts via `Mayura` into code-mixed spoken text, synthesizes audio, and runs dual `Saaras` STT + entity checks in one pass.
@@ -135,31 +136,54 @@ Watch the **full 1:46 Release Demo** ([watch directly](https://toneops.vercel.ap
 
 ---
 
-## External Agent Audit & CLI
+## External Agent Audit & Production CLI
 
 <p align="center">
-  <img src="assets/toneops-cli-external.svg" alt="ToneOps External Agent Audit API, 5-layer webhook security guard, and PRAMA-5L CLI preview" width="100%" />
+  <img src="assets/toneops-cli-external.svg" alt="Split editorial visual showing the 5-ring external agent webhook security shield and production toneops CLI terminal console with 8 commands" width="100%" />
 </p>
 
 Audit **any** voice agent through ToneOps (default synthesis remains Sarvam):
 
 - **External HTTPS Webhook (`POST /v1/audit-webhook`):** Connect any third-party voice API with 5 security guards (SSRF blocking private/loopback/metadata IPs, memory-only `SecretStr` auth token, `follow_redirects=False`, `20s` timeout, `10 MB` cap, and audio magic-byte validation).
 - **BYO Audio Upload (`POST /v1/audit-audio`):** Upload `.wav`, `.mp3`, or `.webm` files directly from any provider to run dual `Saaras` STT + `PRAMA-5L` scoring.
-- **Tracing Telemetry (`GET /v1/tracing/stats`):** Optional Langfuse tracer status with zero secret exposure.
-- **`toneops` CLI (`src/toneops/cli.py`, packaged via `pyproject.toml`):** Run `toneops` directly after `uv sync` / `pip install -e .` (or via `scripts/toneops_cli.py`). Colored terminal summaries with `--json` and `--no-color`, returning exit `0` (`ship`/`pass`), `1` (`block`/`fail`), or `2` (error) for local checks and CI gates.
+- **Tracing Telemetry (`GET /v1/tracing/stats`):** Live Langfuse Cloud v5 OpenTelemetry tracer status with zero secret exposure.
+- **`toneops` CLI (`src/toneops/cli.py`, packaged via `pyproject.toml`):** Run `toneops` directly after `uv sync` / `pip install -e .` (or via `scripts/toneops_cli.py`). Colored terminal dashboards with `--json`, `--no-color`, `--timeout`, and `TONEOPS_API_URL` support, returning exit `0` (`pass`/`ship`/`ok`), `1` (`fail`/`block`/threshold violation), or `2` (usage/I/O/HTTP error).
+
+| Command | Mode | Description |
+| --- | --- | --- |
+| `toneops lint <text>` | Local / `--remote` | Zero-credit L1 pre-flight script check (`POST /v1/eval/lint`) with rewrite suggestion. |
+| `toneops audit` | Offline / File / Webhook / `--remote` | Full `PRAMA-5L` audit on transcripts, audio uploads (`POST /v1/audit-audio`), or SSRF-guarded webhooks (`POST /v1/audit-webhook`). |
+| `toneops gate [path]` | Local CI | Regression gate over benchmark/showcase JSON with `--min-trust`, `--allow-ids`, and `$GITHUB_STEP_SUMMARY` Markdown output. |
+| `toneops status` | Live API | Combined health, credit usage, Upstash Redis cache (`GET /v1/cache/stats`), and Langfuse tracing (`GET /v1/tracing/stats`). |
+| `toneops scorecard` | Live API | Model comparison table (`cases`, `pass%`, `WER`, `p50/p95 TTFA`, `credits/case`) and judge precision/recall (`GET /v1/scorecard`). |
+| `toneops runs` | Live API | Recent benchmark runs summary (`GET /v1/runs`, `--limit`). |
+| `toneops methodology` | Live / `--offline` | Inspect `PRAMA-5L` layers and weights (`GET /v1/eval/methodology`). |
+| `toneops doctor` | Local / Live | Check CLI version, PRAMA-5L self-test, optional env var presence (values never printed), and live API reachability. |
 
 ```bash
 # Install packaged CLI entry point
 uv sync  # or: pip install -e .
+export TONEOPS_API_URL=https://toneops.onrender.com
 
-# Zero-credit L1 pre-flight script check
+# Live backend health, Redis cache, and Langfuse Cloud tracing status
+toneops status
+
+# Zero-credit L1 pre-flight script check (local or --remote)
 toneops lint "EMI due on 3/11 <hapyp>"
 
-# Full offline PRAMA-5L audit on transcripts
+# Full PRAMA-5L audit on transcripts, audio file, or SSRF-guarded webhook
 toneops audit --expect "Your EMI is ₹1,840" --heard "Your EMI is 1840"
+toneops audit --file clip.wav --expect "Due on 3/11" --min-trust 80
+toneops audit --webhook https://agent.example/tts --expect "Due on 3/11" --auth-env AGENT_TOKEN
 
-# Remote audio upload audit through ToneOps API
-toneops audit --file clip.wav --expect "Due on 3/11" --api-url https://toneops.onrender.com
+# CI regression gate with allowlist and GitHub Actions step summary
+toneops gate frontend/src/lib/realShowcase.json --min-trust 70 --allow-ids ADV-TAG-LEAK-HI,ADV-DATE-SLASH-EN
+
+# Model scorecard, recent runs, methodology, and environment diagnostics
+toneops scorecard
+toneops runs --limit 5
+toneops methodology --offline
+toneops doctor
 ```
 
 ---
@@ -167,11 +191,11 @@ toneops audit --file clip.wav --expect "Due on 3/11" --api-url https://toneops.o
 ## v2.1 Cloud Telemetry, Telephony & 8-Script Guard
 
 <p align="center">
-  <img src="assets/toneops-day4-telemetry.svg" alt="Artistic nocturnal constellation illustration of ToneOps v2.1 cloud telemetry, 8 kHz telephony parity, and 8-script Indic fraction-date guard" width="100%" />
+  <img src="assets/toneops-day4-telemetry.svg" alt="Cosmic navy telemetry dashboard hub showing live Upstash Redis cache, Langfuse Cloud OTel tracing, 8 kHz mulaw compression bar chart, and 8-script Indic wheel" width="100%" />
 </p>
 
-- **Upstash Redis Cache (`REDIS_URL`):** Optional persistent cache proxy (`GET /v1/cache/stats`) keyed by text, language, speaker, model, `dict_id`, sample rate, and audio codec. Falls back cleanly to thread-safe in-memory LRU when unset.
-- **Langfuse Cloud Tracing (`LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`):** Optional live tracing (`GET /v1/tracing/stats`) wired into `POST /v1/eval/multilayer` for latency, Trust Score, verdicts, and root-cause attribution.
+- **Upstash Redis Cache (`REDIS_URL` · Live):** Verified live on Render (`"backend": "redis"`). TLS `rediss://` persistent cache proxy (`GET /v1/cache/stats`) keyed by text, language, speaker, model, `dict_id`, sample rate, and audio codec. Falls back cleanly to thread-safe in-memory LRU when unset.
+- **Langfuse Cloud Tracing (`LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY` · Live):** Verified live on Render (`"backend": "langfuse"`, `langfuse==5.3.0` OpenTelemetry API). Wired into `POST /v1/eval/multilayer` (`GET /v1/tracing/stats`) for latency, Trust Score, verdicts, and root-cause attribution.
 - **8 kHz `mulaw` Telephony Wrapper (`wrap_mulaw_as_wav`):** Automatically wraps headerless raw PCMU bytes in an idempotent 44-byte RIFF/WAVE format-7 header with header-aware duration estimation.
 - **8-Script Indic Fraction-Date Guard:** `PRAMA-5L` Layer 3 now catches cross-lingual fraction-date reads (`3/11` -> `"three by eleven"` / `"ત્રણ બાય અગિયાર"`) across English, Gujarati, Hindi, Marathi, and Bengali (`0-31` days) plus Telugu, Tamil, Kannada, and Malayalam (`0-12`, `15`, `20`, `30`).
 
@@ -180,7 +204,7 @@ toneops audit --file clip.wav --expect "Due on 3/11" --api-url https://toneops.o
 ## Production Topology & Security
 
 <p align="center">
-  <img src="assets/toneops-deploy.svg" alt="Blueprint diagram of ToneOps zero-secret deployment architecture across Vercel, Render Docker FastAPI, and Sarvam AI" width="100%" />
+  <img src="assets/toneops-deploy.svg" alt="Architectural blueprint of ToneOps zero-secret deployment topology across Browser, Vercel Next.js Proxy, Render FastAPI, Sarvam AI, Upstash Redis, and Langfuse Cloud" width="100%" />
 </p>
 
 - **Web App:** [toneops.vercel.app](https://toneops.vercel.app) (Next.js App Router proxying `/api/health` and `/api/v1/*` server-side)
@@ -295,6 +319,6 @@ Detailed architecture notes live in [`docs/explained/`](docs/explained/):
 | **Frontend** | Next.js (App Router), TypeScript, Tailwind CSS v4, Motion, Lenis, `wavesurfer.js`, Three.js, WebGL2 GLSL | In-app panels for Document Translation, Dubbing QA, Voice Watermark, and Decisions |
 | **Backend & API** | Python 3.12 (`uv`), FastAPI, Pydantic v2, `pydantic-settings`, `sarvamai==0.1.54a1`, `jiwer`, LangChain typed prompt/parser helpers, LangGraph `StateGraph` one-retry repair loop | Expanded domain packs and automated drift sweeps |
 | **Caching & Storage** | SQLite (`src/toneops/store.py`) for runs and WAV blobs, Redis cache proxy (Upstash `REDIS_URL`, keyed by text, language, speaker, model, `dict_id`, sample rate, codec) | Persistent Postgres/object storage |
-| **Observability** | Structured trace endpoint (`GET /v1/platform/traces`), tracing stats (`GET /v1/tracing/stats`), token telemetry (`GET /v1/platform/token-telemetry`), dynamic Scorecard (`GET /v1/scorecard`) | Langfuse Cloud tracing wired via `ToneOpsTracer` over `POST /v1/eval/multilayer` |
+| **Observability** | Structured trace endpoint (`GET /v1/platform/traces`), Langfuse Cloud v5 OpenTelemetry tracing (`GET /v1/tracing/stats`, live on Render), token telemetry (`GET /v1/platform/token-telemetry`), dynamic Scorecard (`GET /v1/scorecard`) | Automated drift alerts and expanded span analytics |
 | **Sarvam AI Stack** | Bulbul (`v4-flash`, `v3`, `beta-voice`), Saaras (`verbatim` + `codemix` + `keyterms`), Sarvam 105B, Mayura/Translate, Dictate, Document AI | Full 24-clip pinned showcase + verified regional adversarial sweep (`bn-IN`, `gu-IN`, `mr-IN`, `te-IN`, `ta-IN`) |
 | **Delivery & CI** | Docker (Render), Vercel Next.js proxy, GitHub Actions (`pytest`, `ruff`, `tsc --noEmit`) | Threshold-based CI regression gate (`scripts/ci_gate.py`) failing on deliberate entity drift |

@@ -1,126 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Artistic editorial illustration of ToneOps External Agent Audit, 5-ring webhook security shield, and packaged toneops CLI">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-label="Split editorial visual showing the 5-ring external agent webhook security shield and production toneops CLI terminal console with 8 commands">
   <defs>
-    <linearGradient id="paperBg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="cliPaper" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FBF7F2"/>
-      <stop offset="52%" stop-color="#F4EFFA"/>
-      <stop offset="100%" stop-color="#EEF5F3"/>
+      <stop offset="55%" stop-color="#F3EEF9"/>
+      <stop offset="100%" stop-color="#EDF5F2"/>
     </linearGradient>
-    <linearGradient id="waveA" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#6750B9" stop-opacity="0.22"/>
-      <stop offset="50%" stop-color="#1F7A6E" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#D97757" stop-opacity="0.22"/>
+    <linearGradient id="shieldCore" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#231D40"/>
+      <stop offset="100%" stop-color="#14332F"/>
     </linearGradient>
-    <linearGradient id="waveB" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#D97757" stop-opacity="0.24"/>
-      <stop offset="55%" stop-color="#6750B9" stop-opacity="0.20"/>
-      <stop offset="100%" stop-color="#2E8B78" stop-opacity="0.26"/>
-    </linearGradient>
-    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#221D3D"/>
-      <stop offset="100%" stop-color="#163532"/>
-    </linearGradient>
-    <filter id="softCard" x="-8%" y="-10%" width="116%" height="128%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1D1936" flood-opacity="0.10"/>
-    </filter>
-    <filter id="deepCard" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#121024" flood-opacity="0.22"/>
+    <filter id="cliShadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#141126" flood-opacity="0.18"/>
     </filter>
   </defs>
 
-  <!-- Warm Risograph Paper Canvas -->
-  <rect width="1200" height="420" rx="30" fill="url(#paperBg)"/>
-  <rect x="16" y="16" width="1168" height="388" rx="22" fill="none" stroke="#E2D9EC" stroke-width="1.2"/>
+  <rect width="1200" height="440" rx="28" fill="url(#cliPaper)"/>
+  <rect x="16" y="16" width="1168" height="408" rx="20" fill="none" stroke="#DFD6E9" stroke-width="1.2"/>
 
-  <!-- Subtle architectural background arcs -->
-  <circle cx="140" cy="60" r="240" fill="none" stroke="#6750B9" stroke-opacity="0.06" stroke-width="1.5"/>
-  <circle cx="1080" cy="360" r="280" fill="none" stroke="#1F7A6E" stroke-opacity="0.07" stroke-width="1.5"/>
+  <!-- Header -->
+  <text x="52" y="52" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="2.3" fill="#6750B9">OPEN VOICE AUDIT  ·  PRODUCTION CLI (8 COMMANDS)</text>
+  <text x="52" y="90" font-family="Georgia, serif" font-size="32" font-weight="700" fill="#1E1A30">Bring Any Voice.</text>
+  <text x="330" y="90" font-family="Georgia, serif" font-size="32" font-style="italic" fill="#1F7A6E">Gate From Terminal.</text>
 
-  <!-- Flowing Soundwave Ribbons -->
-  <path d="M -20 265 C 180 140, 330 355, 560 228 C 770 112, 950 325, 1220 198 L 1220 250 C 960 368, 765 168, 560 278 C 330 400, 170 205, -20 315 Z" fill="url(#waveA)"/>
-  <path d="M -20 305 C 210 215, 390 120, 610 245 C 820 360, 995 165, 1220 255 L 1220 286 C 995 204, 815 392, 605 282 C 390 165, 200 255, -20 340 Z" fill="url(#waveB)"/>
-  <path d="M 38 242 C 210 185, 370 295, 540 228 C 710 162, 845 278, 1020 218" fill="none" stroke="#6750B9" stroke-opacity="0.35" stroke-width="1.8" stroke-dasharray="5 7"/>
+  <!-- Left: 5-Ring Security Shield Medallion -->
+  <g transform="translate(262, 266)">
+    <circle r="126" fill="none" stroke="#6750B9" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="4 6"/>
+    <circle r="106" fill="none" stroke="#1F7A6E" stroke-opacity="0.24" stroke-width="1.4"/>
+    <circle r="86" fill="none" stroke="#D97757" stroke-opacity="0.28" stroke-width="1.4" stroke-dasharray="9 6"/>
+    <circle r="66" fill="none" stroke="#6750B9" stroke-opacity="0.36" stroke-width="1.4"/>
+    <circle r="48" fill="url(#shieldCore)" filter="url(#cliShadow)"/>
+    <text y="-4" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#FFFFFF">5</text>
+    <text y="13" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="#58D6A4">GUARDS</text>
+    <text y="26" text-anchor="middle" font-family="ui-monospace, monospace" font-size="7" fill="#C4B6FF">WEBHOOK</text>
 
-  <!-- Editorial Eyebrow & Title -->
-  <text x="52" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="2.4" fill="#6750B9">EDITION 02  ·  OPEN VOICE AUDIT</text>
-  <text x="1148" y="54" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.4" fill="#6F657E">ANY AGENT  ·  ONE GUARD</text>
-  <text x="52" y="96" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#1E1A30">Bring Any Voice.</text>
-  <text x="348" y="96" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-style="italic" fill="#6750B9">Pass Every Gate.</text>
+    <!-- Orbital security pills -->
+    <g font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">
+      <rect x="-198" y="-128" width="118" height="24" rx="12" fill="#FFFFFF" stroke="#D4C9E8"/>
+      <text x="-139" y="-112" text-anchor="middle" fill="#4B3B96">01 SSRF BLOCK</text>
 
-  <!-- Left: Fanned Tactile Source Cards -->
-  <g transform="translate(56, 146) rotate(-3)" filter="url(#softCard)">
-    <rect width="270" height="72" rx="16" fill="#FFFFFF" stroke="#E5DCF0" stroke-width="1.2"/>
-    <circle cx="28" cy="36" r="14" fill="#EDE9FB"/>
-    <circle cx="28" cy="36" r="5" fill="#6750B9"/>
-    <text x="54" y="31" font-family="Georgia, 'Times New Roman', serif" font-size="15" font-weight="700" fill="#1E1A30">HTTPS Webhook</text>
-    <text x="54" y="50" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#6D637D">POST /v1/audit-webhook</text>
-  </g>
+      <rect x="64" y="-128" width="122" height="24" rx="12" fill="#FFFFFF" stroke="#C5E2DA"/>
+      <text x="125" y="-112" text-anchor="middle" fill="#1F7A6E">02 SECRET STR</text>
 
-  <g transform="translate(74, 224) rotate(1.5)" filter="url(#softCard)">
-    <rect width="270" height="72" rx="16" fill="#FFFFFF" stroke="#D5EAE4" stroke-width="1.2"/>
-    <circle cx="28" cy="36" r="14" fill="#E3F5EF"/>
-    <circle cx="28" cy="36" r="5" fill="#1F7A6E"/>
-    <text x="54" y="31" font-family="Georgia, 'Times New Roman', serif" font-size="15" font-weight="700" fill="#1E1A30">BYO Audio Clip</text>
-    <text x="54" y="50" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#4D736B">WAV · MP3 · WebM Upload</text>
-  </g>
+      <rect x="-212" y="-12" width="112" height="24" rx="12" fill="#FFFFFF" stroke="#F0D0C0"/>
+      <text x="-156" y="4" text-anchor="middle" fill="#B35434">03 NO REDIR</text>
 
-  <g transform="translate(58, 302) rotate(-1.5)" filter="url(#softCard)">
-    <rect width="270" height="70" rx="16" fill="#FFF9F4" stroke="#F0D8C8" stroke-width="1.2"/>
-    <circle cx="28" cy="35" r="14" fill="#FCECE3"/>
-    <circle cx="28" cy="35" r="5" fill="#C96442"/>
-    <text x="54" y="30" font-family="Georgia, 'Times New Roman', serif" font-size="15" font-weight="700" fill="#1E1A30">Packaged CLI</text>
-    <text x="54" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8E5641">toneops lint · audit</text>
-  </g>
+      <rect x="88" y="-12" width="112" height="24" rx="12" fill="#FFFFFF" stroke="#D4C9E8"/>
+      <text x="144" y="4" text-anchor="middle" fill="#4B3B96">04 10 MB CAP</text>
 
-  <!-- Center: Ornamental 5-Ring Security Medallion -->
-  <g transform="translate(570, 248)">
-    <!-- 5 concentric hairline security rings -->
-    <circle r="118" fill="none" stroke="#6750B9" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="3 6"/>
-    <circle r="102" fill="none" stroke="#1F7A6E" stroke-opacity="0.22" stroke-width="1.2"/>
-    <circle r="86" fill="none" stroke="#D97757" stroke-opacity="0.26" stroke-width="1.4" stroke-dasharray="10 6"/>
-    <circle r="70" fill="none" stroke="#6750B9" stroke-opacity="0.34" stroke-width="1.4"/>
-    <circle r="54" fill="url(#shieldGrad)" filter="url(#deepCard)"/>
-    <text y="-6" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#FFFFFF">5</text>
-    <text y="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="700" letter-spacing="1.8" fill="#58D6A4">GUARDS</text>
-    <text y="26" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" fill="#B9A8FF">SSRF · MEM</text>
-
-    <!-- Orbital tag chips around the medallion -->
-    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700">
-      <rect x="-134" y="-128" width="114" height="24" rx="12" fill="#FFFFFF" stroke="#D6CBE8"/>
-      <text x="-77" y="-112" text-anchor="middle" fill="#4B3B96">01 SSRF BLOCK</text>
-
-      <rect x="20" y="-128" width="118" height="24" rx="12" fill="#FFFFFF" stroke="#C9E3DC"/>
-      <text x="79" y="-112" text-anchor="middle" fill="#1F7A6E">02 SECRET STR</text>
-
-      <rect x="86" y="-12" width="106" height="24" rx="12" fill="#FFFFFF" stroke="#F0D3C3"/>
-      <text x="139" y="4" text-anchor="middle" fill="#B35434">03 NO REDIR</text>
-
-      <rect x="18" y="102" width="114" height="24" rx="12" fill="#FFFFFF" stroke="#D6CBE8"/>
-      <text x="75" y="118" text-anchor="middle" fill="#4B3B96">04 10 MB CAP</text>
-
-      <rect x="-134" y="102" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#C9E3DC"/>
-      <text x="-72" y="118" text-anchor="middle" fill="#1F7A6E">05 MAGIC BYTES</text>
+      <rect x="-66" y="114" width="132" height="24" rx="12" fill="#FFFFFF" stroke="#C5E2DA"/>
+      <text x="0" y="130" text-anchor="middle" fill="#1F7A6E">05 MAGIC BYTES</text>
     </g>
   </g>
 
-  <!-- Right: Floating Nocturnal Terminal Specimen Card -->
-  <g transform="translate(804, 134) rotate(1.2)" filter="url(#deepCard)">
-    <rect width="340" height="232" rx="20" fill="#171426" stroke="#362F55" stroke-width="1.3"/>
-    <circle cx="22" cy="22" r="4.5" fill="#F59B88"/>
-    <circle cx="38" cy="22" r="4.5" fill="#F6B26B"/>
-    <circle cx="54" cy="22" r="4.5" fill="#58D6A4"/>
-    <text x="72" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#9E96B8">toneops · PRAMA-5L</text>
-    <line x1="0" y1="40" x2="340" y2="40" stroke="#2B2446"/>
+  <!-- Right: Obsidian Production CLI Terminal Window -->
+  <g transform="translate(524, 96)" filter="url(#cliShadow)">
+    <rect width="628" height="304" rx="20" fill="#12111D" stroke="#312C4D" stroke-width="1.4"/>
+    <!-- Window bar -->
+    <rect width="628" height="38" rx="20" fill="#1B192B"/>
+    <rect y="20" width="628" height="18" fill="#1B192B"/>
+    <line x1="0" y1="38" x2="628" y2="38" stroke="#2D2847"/>
+    <circle cx="22" cy="19" r="4.5" fill="#F59B88"/>
+    <circle cx="38" cy="19" r="4.5" fill="#F6B26B"/>
+    <circle cx="54" cy="19" r="4.5" fill="#58D6A4"/>
+    <text x="74" y="23" font-family="ui-monospace, monospace" font-size="10.5" fill="#A9A2C7">toneops v0.1.0  ·  exit 0=ship  1=block  2=err</text>
 
-    <text x="20" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.8" fill="#6EC1E4">$ toneops lint "EMI 3/11 &lt;hapyp&gt;"</text>
+    <!-- Command 1: status -->
+    <text x="22" y="64" font-family="ui-monospace, monospace" font-size="11.2" fill="#6EC1E4">$ toneops status</text>
+    <text x="22" y="84" font-family="ui-monospace, monospace" font-size="10.5" fill="#D5D2E8">API Health</text>
+    <text x="122" y="84" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#58D6A4">[ OK ]</text>
+    <text x="184" y="84" font-family="ui-monospace, monospace" font-size="10.5" fill="#D5D2E8">Cache</text>
+    <text x="234" y="84" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#58D6A4">[ REDIS ]</text>
+    <text x="318" y="84" font-family="ui-monospace, monospace" font-size="10.5" fill="#D5D2E8">Tracing</text>
+    <text x="380" y="84" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#58D6A4">[ LANGFUSE ]</text>
 
-    <rect x="20" y="82" width="300" height="32" rx="8" fill="#2A1E2E" stroke="#F59B88" stroke-opacity="0.45"/>
-    <text x="32" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.8" font-weight="700" fill="#F59B88">[ FAIL ]  30.0/100  ·  exit=1</text>
+    <!-- Command 2: lint -->
+    <text x="22" y="116" font-family="ui-monospace, monospace" font-size="11.2" fill="#6EC1E4">$ toneops lint "EMI 3/11 &lt;hapyp&gt;"</text>
+    <text x="22" y="136" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#F59B88">[ FAIL ]</text>
+    <text x="92" y="136" font-family="ui-monospace, monospace" font-size="10.5" fill="#F6B26B">typo &lt;hapyp&gt; + slash date 3/11 -&gt; "3 November"</text>
 
-    <text x="20" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#F6B26B">* Tag typo: &lt;hapyp&gt; -&gt; &lt;happy&gt;</text>
-    <text x="20" y="156" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#F6B26B">* Slash date: 3/11 (DD/MM trap)</text>
+    <!-- Command 3: audit -->
+    <text x="22" y="168" font-family="ui-monospace, monospace" font-size="11.2" fill="#6EC1E4">$ toneops audit --webhook https://agent.app/tts --auth-env API_KEY</text>
+    <text x="22" y="188" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#58D6A4">[ SHIP ]</text>
+    <text x="92" y="188" font-family="ui-monospace, monospace" font-size="10.5" fill="#B8B2D4">Trust 96.0/100  ·  SSRF-guarded  ·  token masked</text>
 
-    <line x1="20" y1="172" x2="320" y2="172" stroke="#2B2446"/>
-    <text x="20" y="191" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" letter-spacing="1" fill="#8C83A8">REPAIRED OUTPUT</text>
-    <text x="20" y="211" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-style="italic" fill="#58D6A4">"EMI 3 November"</text>
+    <!-- Command 4: gate -->
+    <text x="22" y="220" font-family="ui-monospace, monospace" font-size="11.2" fill="#6EC1E4">$ toneops gate --min-trust 80 --allow-ids ADV-TAG-LEAK-HI</text>
+    <text x="22" y="240" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#58D6A4">PASSED</text>
+    <text x="86" y="240" font-family="ui-monospace, monospace" font-size="10.5" fill="#B8B2D4">24 clips evaluated  ·  Markdown summary ready</text>
+
+    <!-- Divider + all 8 command pills -->
+    <line x1="22" y1="258" x2="606" y2="258" stroke="#282442"/>
+    <g transform="translate(22, 268)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">
+      <rect x="0" width="54" height="22" rx="6" fill="#231F3D"/><text x="27" y="15" text-anchor="middle" fill="#B9A8FF">lint</text>
+      <rect x="62" width="60" height="22" rx="6" fill="#231F3D"/><text x="92" y="15" text-anchor="middle" fill="#B9A8FF">audit</text>
+      <rect x="130" width="54" height="22" rx="6" fill="#18352E"/><text x="157" y="15" text-anchor="middle" fill="#58D6A4">gate</text>
+      <rect x="192" width="68" height="22" rx="6" fill="#18352E"/><text x="226" y="15" text-anchor="middle" fill="#58D6A4">status</text>
+      <rect x="268" width="84" height="22" rx="6" fill="#182C3B"/><text x="310" y="15" text-anchor="middle" fill="#6EC1E4">scorecard</text>
+      <rect x="360" width="56" height="22" rx="6" fill="#182C3B"/><text x="388" y="15" text-anchor="middle" fill="#6EC1E4">runs</text>
+      <rect x="424" width="96" height="22" rx="6" fill="#2D251C"/><text x="472" y="15" text-anchor="middle" fill="#F6B26B">methodology</text>
+      <rect x="528" width="56" height="22" rx="6" fill="#2D2024"/><text x="556" y="15" text-anchor="middle" fill="#F59B88">doctor</text>
+    </g>
   </g>
 </svg>

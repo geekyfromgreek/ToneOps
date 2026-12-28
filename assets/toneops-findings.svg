@@ -1,62 +1,170 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" width="1200" height="350" role="img" aria-label="Graphite specimen sheet documenting four verified adversarial voice evaluation findings">
-  <rect width="1200" height="350" rx="26" fill="#171821"/>
-  <line x1="48" y1="62" x2="1152" y2="62" stroke="#2D2F3E" stroke-width="1"/>
-  <text x="48" y="42" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#9FA3BD">ADVERSARIAL SPECIMEN SHEET  /  18 RECORDED CLIPS  (2 FAIL · 2 REVIEW · 14 PASS)</text>
-  <text x="1152" y="42" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6F748F">REAL AUDIO ARTIFACTS</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-label="Forensic audio filmstrip board documenting four verified adversarial findings across 24 recorded clips">
+  <rect width="1200" height="410" rx="26" fill="#14151C"/>
+  <rect x="16" y="16" width="1168" height="378" rx="20" fill="none" stroke="#282A38" stroke-width="1.2"/>
 
-  <!-- Specimen 1 -->
-  <g transform="translate(48, 86)">
-    <rect width="260" height="220" rx="18" fill="#1F212E" stroke="#36394D"/>
-    <rect x="20" y="20" width="60" height="22" rx="6" fill="#4A2124"/>
-    <text x="50" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#FF8C82">FAIL</text>
-    <text x="20" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-TAG-LEAK-HI</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#A9ADC4">Misspelled markup tag</text>
-    <text x="20" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#FF9E96">&lt;hapyp&gt; + [LAUGHH]</text>
-    <line x1="20" y1="138" x2="240" y2="138" stroke="#313447"/>
-    <text x="20" y="162" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">"Less than happy, greater</text>
-    <text x="20" y="180" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">than..." spoken aloud.</text>
-    <text x="20" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7D829E">TAG SANITIZE FIX READY</text>
+  <!-- Filmstrip sprocket holes top and bottom -->
+  <g fill="#232532">
+    <rect x="44" y="26" width="18" height="8" rx="2"/>
+    <rect x="116" y="26" width="18" height="8" rx="2"/>
+    <rect x="188" y="26" width="18" height="8" rx="2"/>
+    <rect x="260" y="26" width="18" height="8" rx="2"/>
+    <rect x="922" y="26" width="18" height="8" rx="2"/>
+    <rect x="994" y="26" width="18" height="8" rx="2"/>
+    <rect x="1066" y="26" width="18" height="8" rx="2"/>
+    <rect x="1138" y="26" width="18" height="8" rx="2"/>
+    <rect x="44" y="376" width="18" height="8" rx="2"/>
+    <rect x="116" y="376" width="18" height="8" rx="2"/>
+    <rect x="188" y="376" width="18" height="8" rx="2"/>
+    <rect x="260" y="376" width="18" height="8" rx="2"/>
+    <rect x="922" y="376" width="18" height="8" rx="2"/>
+    <rect x="994" y="376" width="18" height="8" rx="2"/>
+    <rect x="1066" y="376" width="18" height="8" rx="2"/>
+    <rect x="1138" y="376" width="18" height="8" rx="2"/>
   </g>
 
-  <!-- Specimen 2 -->
-  <g transform="translate(329, 86)">
-    <rect width="260" height="220" rx="18" fill="#1F212E" stroke="#36394D"/>
-    <rect x="20" y="20" width="60" height="22" rx="6" fill="#4A2124"/>
-    <text x="50" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#FF8C82">FAIL</text>
-    <text x="20" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-DATE-SLASH-EN</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#A9ADC4">Numeric slash date</text>
-    <text x="20" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#FF9E96">3/11 -&gt; fraction</text>
-    <line x1="20" y1="138" x2="240" y2="138" stroke="#313447"/>
-    <text x="20" y="162" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">Read aloud as "three by</text>
-    <text x="20" y="180" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">eleven" instead of 3 Nov.</text>
-    <text x="20" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7D829E">EXPAND DATE FIX READY</text>
+  <!-- Title & Corpus Breakdown Bar -->
+  <text x="50" y="64" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="2.2" fill="#A5A9C2">FORENSIC AUDIO SPECIMEN BOARD  ·  24 RECORDED CLIPS</text>
+  <g transform="translate(806, 46)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">
+    <rect x="0" y="0" width="94" height="26" rx="13" fill="#461E22" stroke="#F59B88" stroke-opacity="0.5"/>
+    <text x="47" y="17" text-anchor="middle" fill="#FF9E96">4 FAIL</text>
+    <rect x="104" y="0" width="112" height="26" rx="13" fill="#403119" stroke="#F6C16C" stroke-opacity="0.5"/>
+    <text x="160" y="17" text-anchor="middle" fill="#F6C16C">2 REVIEW</text>
+    <rect x="226" y="0" width="118" height="26" rx="13" fill="#17362C" stroke="#58D6A4" stroke-opacity="0.5"/>
+    <text x="285" y="17" text-anchor="middle" fill="#58D6A4">18 PASS</text>
   </g>
 
-  <!-- Specimen 3 -->
-  <g transform="translate(610, 86)">
-    <rect width="260" height="220" rx="18" fill="#1F212E" stroke="#36394D"/>
-    <rect x="20" y="20" width="76" height="22" rx="6" fill="#463519"/>
-    <text x="58" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#F6C16C">REVIEW</text>
-    <text x="20" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-IFSC-EN</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#A9ADC4">Dual STT disagreement</text>
-    <text x="20" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#F6C16C">SBIN0001234 vs 0000</text>
-    <line x1="20" y1="138" x2="240" y2="138" stroke="#313447"/>
-    <text x="20" y="162" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">Verbatim heard 3 zeros;</text>
-    <text x="20" y="180" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">codemix inserted a 4th.</text>
-    <text x="20" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7D829E">HUMAN STT VERDICT</text>
+  <!-- Corpus Proportional Stacked Bar -->
+  <rect x="50" y="80" width="1100" height="8" rx="4" fill="#232532"/>
+  <rect x="50" y="80" width="183" height="8" rx="4" fill="#E3644B"/>
+  <rect x="237" y="80" width="92" height="8" rx="4" fill="#F6C16C"/>
+  <rect x="333" y="80" width="817" height="8" rx="4" fill="#58D6A4"/>
+
+  <!-- Finding 1: ADV-TAG-LEAK-HI -->
+  <g transform="translate(50, 110)">
+    <rect width="260" height="244" rx="16" fill="#1C1E29" stroke="#4D292C" stroke-width="1.3"/>
+    <rect x="18" y="18" width="56" height="22" rx="6" fill="#4A2124"/>
+    <text x="46" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FF8C82">FAIL</text>
+    <text x="242" y="33" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#8A8FA8">hi-IN</text>
+    <text x="18" y="64" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-TAG-LEAK-HI</text>
+
+    <!-- Waveform strip with coral spike -->
+    <rect x="18" y="78" width="224" height="44" rx="8" fill="#14151C"/>
+    <g fill="#6D728C">
+      <rect x="28" y="96" width="3" height="10" rx="1.5"/>
+      <rect x="36" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="44" y="94" width="3" height="14" rx="1.5"/>
+      <rect x="52" y="87" width="3" height="28" rx="1.5" fill="#FF8C82"/>
+      <rect x="60" y="85" width="3" height="32" rx="1.5" fill="#FF8C82"/>
+      <rect x="68" y="89" width="3" height="24" rx="1.5" fill="#FF8C82"/>
+      <rect x="76" y="95" width="3" height="12" rx="1.5"/>
+      <rect x="84" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="92" y="94" width="3" height="14" rx="1.5"/>
+      <rect x="100" y="97" width="3" height="8" rx="1.5"/>
+      <rect x="108" y="93" width="3" height="16" rx="1.5"/>
+      <rect x="116" y="95" width="3" height="12" rx="1.5"/>
+      <rect x="124" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="132" y="96" width="3" height="10" rx="1.5"/>
+    </g>
+    <text x="232" y="104" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#FF8C82">&lt;hapyp&gt;</text>
+
+    <text x="18" y="146" font-family="ui-monospace, monospace" font-size="11.5" fill="#FF9E96">Markup leak in audio</text>
+    <text x="18" y="170" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#D5D8E8">"Less than happy, greater</text>
+    <text x="18" y="188" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#D5D8E8">than..." spoken literally.</text>
+    <rect x="18" y="206" width="224" height="24" rx="8" fill="#2A2029"/>
+    <text x="130" y="222" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#F59B88">FIX: TAG SANITIZER (L1)</text>
   </g>
 
-  <!-- Specimen 4 -->
-  <g transform="translate(891, 86)">
-    <rect width="260" height="220" rx="18" fill="#1F212E" stroke="#36394D"/>
-    <rect x="20" y="20" width="76" height="22" rx="6" fill="#463519"/>
-    <text x="58" y="35" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#F6C16C">REVIEW</text>
-    <text x="20" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-ABBR-EN</text>
-    <text x="20" y="96" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#A9ADC4">Codemix casing/spacing</text>
-    <text x="20" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#F6C16C">AccountEnding 0042</text>
-    <line x1="20" y1="138" x2="240" y2="138" stroke="#313447"/>
-    <text x="20" y="162" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">"fifty THOUSAND Rupees</text>
-    <text x="20" y="180" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#D5D8E8">To AccountEnding..."</text>
-    <text x="20" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#7D829E">BULBUL V3 ARTIFACT</text>
+  <!-- Finding 2: ADV-DATE-SLASH-EN -->
+  <g transform="translate(330, 110)">
+    <rect width="260" height="244" rx="16" fill="#1C1E29" stroke="#4D292C" stroke-width="1.3"/>
+    <rect x="18" y="18" width="56" height="22" rx="6" fill="#4A2124"/>
+    <text x="46" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FF8C82">FAIL</text>
+    <text x="242" y="33" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#8A8FA8">en-IN</text>
+    <text x="18" y="64" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-DATE-SLASH-EN</text>
+
+    <rect x="18" y="78" width="224" height="44" rx="8" fill="#14151C"/>
+    <g fill="#6D728C">
+      <rect x="28" y="95" width="3" height="12" rx="1.5"/>
+      <rect x="36" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="44" y="96" width="3" height="10" rx="1.5"/>
+      <rect x="52" y="93" width="3" height="16" rx="1.5"/>
+      <rect x="60" y="94" width="3" height="14" rx="1.5"/>
+      <rect x="68" y="86" width="3" height="30" rx="1.5" fill="#FF8C82"/>
+      <rect x="76" y="88" width="3" height="26" rx="1.5" fill="#FF8C82"/>
+      <rect x="84" y="90" width="3" height="22" rx="1.5" fill="#FF8C82"/>
+      <rect x="92" y="95" width="3" height="12" rx="1.5"/>
+      <rect x="100" y="93" width="3" height="16" rx="1.5"/>
+      <rect x="108" y="96" width="3" height="10" rx="1.5"/>
+      <rect x="116" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="124" y="95" width="3" height="12" rx="1.5"/>
+    </g>
+    <text x="232" y="104" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#FF8C82">3/11 -&gt; frac</text>
+
+    <text x="18" y="146" font-family="ui-monospace, monospace" font-size="11.5" fill="#FF9E96">Fraction date read</text>
+    <text x="18" y="170" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#D5D8E8">Spoken as "three by eleven"</text>
+    <text x="18" y="188" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#D5D8E8">instead of "3 November".</text>
+    <rect x="18" y="206" width="224" height="24" rx="8" fill="#2A2029"/>
+    <text x="130" y="222" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#F59B88">FIX: 8-SCRIPT DATE GUARD</text>
+  </g>
+
+  <!-- Finding 3: ADV-IFSC-EN -->
+  <g transform="translate(610, 110)">
+    <rect width="260" height="244" rx="16" fill="#1C1E29" stroke="#4D3D23" stroke-width="1.3"/>
+    <rect x="18" y="18" width="72" height="22" rx="6" fill="#463519"/>
+    <text x="54" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#F6C16C">REVIEW</text>
+    <text x="242" y="33" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#8A8FA8">en-IN</text>
+    <text x="18" y="64" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-IFSC-EN</text>
+
+    <rect x="18" y="78" width="224" height="44" rx="8" fill="#14151C"/>
+    <g fill="#6D728C">
+      <rect x="28" y="94" width="3" height="14" rx="1.5"/>
+      <rect x="36" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="44" y="95" width="3" height="12" rx="1.5"/>
+      <rect x="52" y="88" width="3" height="26" rx="1.5" fill="#F6C16C"/>
+      <rect x="60" y="90" width="3" height="22" rx="1.5" fill="#F6C16C"/>
+      <rect x="68" y="94" width="3" height="14" rx="1.5"/>
+      <rect x="76" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="84" y="95" width="3" height="12" rx="1.5"/>
+      <rect x="92" y="93" width="3" height="16" rx="1.5"/>
+      <rect x="100" y="96" width="3" height="10" rx="1.5"/>
+      <rect x="108" y="91" width="3" height="20" rx="1.5"/>
+    </g>
+    <text x="232" y="104" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#F6C16C">000 vs 0000</text>
+
+    <text x="18" y="146" font-family="ui-monospace, monospace" font-size="11.5" fill="#F6C16C">Dual STT disagreement</text>
+    <text x="18" y="170" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#D5D8E8">Verbatim heard 3 zeros;</text>
+    <text x="18" y="188" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#D5D8E8">codemix inserted a 4th.</text>
+    <rect x="18" y="206" width="224" height="24" rx="8" fill="#2A2419"/>
+    <text x="130" y="222" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#F6C16C">FIX: SAARAS KEYTERMS</text>
+  </g>
+
+  <!-- Finding 4: ADV-ABBR-EN -->
+  <g transform="translate(890, 110)">
+    <rect width="260" height="244" rx="16" fill="#1C1E29" stroke="#4D3D23" stroke-width="1.3"/>
+    <rect x="18" y="18" width="72" height="22" rx="6" fill="#463519"/>
+    <text x="54" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#F6C16C">REVIEW</text>
+    <text x="242" y="33" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#8A8FA8">bulbul:v3</text>
+    <text x="18" y="64" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">ADV-ABBR-EN</text>
+
+    <rect x="18" y="78" width="224" height="44" rx="8" fill="#14151C"/>
+    <g fill="#6D728C">
+      <rect x="28" y="95" width="3" height="12" rx="1.5"/>
+      <rect x="36" y="93" width="3" height="16" rx="1.5"/>
+      <rect x="44" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="52" y="96" width="3" height="10" rx="1.5"/>
+      <rect x="60" y="91" width="3" height="20" rx="1.5" fill="#F6C16C"/>
+      <rect x="68" y="88" width="3" height="26" rx="1.5" fill="#F6C16C"/>
+      <rect x="76" y="93" width="3" height="16" rx="1.5"/>
+      <rect x="84" y="95" width="3" height="12" rx="1.5"/>
+      <rect x="92" y="92" width="3" height="18" rx="1.5"/>
+      <rect x="100" y="96" width="3" height="10" rx="1.5"/>
+    </g>
+    <text x="232" y="104" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#F6C16C">AcctEnd 0042</text>
+
+    <text x="18" y="146" font-family="ui-monospace, monospace" font-size="11.5" fill="#F6C16C">Codemix casing/spacing</text>
+    <text x="18" y="170" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#D5D8E8">"fifty THOUSAND Rupees</text>
+    <text x="18" y="188" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#D5D8E8">To AccountEnding..."</text>
+    <rect x="18" y="206" width="224" height="24" rx="8" fill="#2A2419"/>
+    <text x="130" y="222" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#F6C16C">STATUS: HUMAN REVIEWED</text>
   </g>
 </svg>

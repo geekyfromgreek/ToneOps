@@ -1,52 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Three pastel art-print triptych showing Indian voice agent failures in Banking, Railways, and Healthcare">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="1200" height="390" role="img" aria-label="Three distinct domain artifact specimens showing why low aggregate WER hides fatal voice errors in Banking, Railways, and Healthcare">
   <defs>
-    <filter id="cardLift" x="-8%" y="-8%" width="116%" height="124%">
-      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#221D2E" flood-opacity="0.06"/>
+    <filter id="paperDrop" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1B1926" flood-opacity="0.10"/>
     </filter>
   </defs>
 
-  <rect width="1200" height="360" rx="26" fill="#FFFFFF" stroke="#EBE7F2" stroke-width="1"/>
-  <text x="48" y="46" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#6D6580">THE SILENT FAILURE TRIPTYCH  /  WHY AGGREGATE WER HIDES REAL RISK</text>
+  <!-- Crisp studio white backdrop with subtle dot grid -->
+  <rect width="1200" height="390" rx="26" fill="#FBF9F5" stroke="#E7E1D7" stroke-width="1.2"/>
+  <text x="48" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="2.3" fill="#7D6F5D">WHY AGGREGATE WER LIES  ·  HIGH-STAKES ARTIFACT SPECIMENS</text>
 
-  <!-- Card 1: Banking (Soft Coral) -->
-  <g transform="translate(48, 70)" filter="url(#cardLift)">
-    <rect width="344" height="248" rx="22" fill="#FDEEE9" stroke="#F4D3C8"/>
-    <circle cx="292" cy="54" r="34" fill="#E3644B" fill-opacity="0.14"/>
-    <text x="26" y="38" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#B9402C">01  ·  BANKING</text>
-    <text x="26" y="102" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" fill="#2B1C19">&#8377;1,840</text>
-    <text x="26" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#9E3728">Currency comma &amp; zero drop</text>
-    <line x1="26" y1="150" x2="318" y2="150" stroke="#EAC8BD" stroke-width="1"/>
-    <text x="26" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#5D423C">Expected: "one thousand eight forty"</text>
-    <text x="26" y="200" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#5D423C">Risk: single dropped digit ruins payment</text>
-    <rect x="26" y="214" width="118" height="22" rx="11" fill="#E3644B" fill-opacity="0.16"/>
-    <text x="85" y="229" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#A63522">EXACT AMOUNT</text>
+  <!-- Deceptive WER Meter Pill on Top Right -->
+  <g transform="translate(884, 22)">
+    <rect width="268" height="36" rx="18" fill="#1F1C2C"/>
+    <circle cx="22" cy="18" r="6" fill="#58D6A4"/>
+    <text x="38" y="22" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FFFFFF">AVG WER: 4.0%</text>
+    <text x="252" y="22" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" fill="#F59B88">3 FATAL ERRORS</text>
   </g>
 
-  <!-- Card 2: Railways (Warm Saffron) -->
-  <g transform="translate(428, 70)" filter="url(#cardLift)">
-    <rect width="344" height="248" rx="22" fill="#FDF4E3" stroke="#F0DFBC"/>
-    <rect x="262" y="24" width="56" height="56" rx="14" fill="#D98A1F" fill-opacity="0.12" transform="rotate(14 290 52)"/>
-    <text x="26" y="38" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#9A5D10">02  ·  RAILWAYS</text>
-    <text x="26" y="102" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" fill="#2A2215">PNR 10-d</text>
-    <text x="26" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#8C530D">Alphanumeric code truncation</text>
-    <line x1="26" y1="150" x2="318" y2="150" stroke="#EAD7B0" stroke-width="1"/>
-    <text x="26" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#5B492D">IFSC, PNR, and OTP require digit parity.</text>
-    <text x="26" y="200" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#5B492D">One extra zero breaks ticket lookup.</text>
-    <rect x="26" y="214" width="124" height="22" rx="11" fill="#D98A1F" fill-opacity="0.18"/>
-    <text x="88" y="229" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#8A510B">SEQUENCE CHECK</text>
+  <!-- Artifact 1: Bank Receipt Silhouette (angled slightly left) -->
+  <g transform="translate(56, 86) rotate(-1.5)" filter="url(#paperDrop)">
+    <polygon points="0,0 326,0 326,246 310,236 294,246 278,236 262,246 246,236 230,246 214,236 198,246 182,236 166,246 150,236 134,246 118,236 102,246 86,236 70,246 54,236 38,246 22,236 0,246" fill="#FFFDFB" stroke="#E8C9BF" stroke-width="1.4"/>
+    <rect x="0" y="0" width="326" height="44" fill="#FDECE6"/>
+    <text x="22" y="27" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#B9402C">01 · BANKING RECEIPT</text>
+    <text x="304" y="27" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#A14F3D">EMI ALERT</text>
+    <text x="22" y="96" font-family="Georgia, serif" font-size="42" font-weight="700" fill="#2B1914">&#8377;1,840</text>
+    <line x1="22" y1="114" x2="304" y2="114" stroke="#EBD0C7" stroke-dasharray="4 4"/>
+    <text x="22" y="138" font-family="ui-monospace, monospace" font-size="10.5" fill="#7D5E56">EXPECT:</text>
+    <text x="90" y="138" font-family="ui-sans-serif, sans-serif" font-size="12.5" font-weight="600" fill="#1E1B2E">INR 1,840 due 3 Nov</text>
+    <text x="22" y="162" font-family="ui-monospace, monospace" font-size="10.5" fill="#B9402C">HEARD :</text>
+    <text x="90" y="162" font-family="ui-sans-serif, sans-serif" font-size="12.5" font-weight="600" fill="#B9402C">Dropped zero / "3 by 11"</text>
+    <rect x="22" y="186" width="138" height="26" rx="13" fill="#FDECE6" stroke="#E8B7A9"/>
+    <text x="91" y="203" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#B9402C">EXACT AMOUNT</text>
   </g>
 
-  <!-- Card 3: Healthcare (Sage Mint) -->
-  <g transform="translate(808, 70)" filter="url(#cardLift)">
-    <rect width="344" height="248" rx="22" fill="#EAF6F0" stroke="#C5E5D5"/>
-    <circle cx="288" cy="196" r="44" fill="#1F7A55" fill-opacity="0.09"/>
-    <text x="26" y="38" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#196A49">03  ·  HEALTHCARE</text>
-    <text x="26" y="102" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" fill="#162921">2.5 mg</text>
-    <text x="26" y="130" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#186646">Decimal &amp; unit safety risk</text>
-    <line x1="26" y1="150" x2="318" y2="150" stroke="#C5E2D3" stroke-width="1"/>
-    <text x="26" y="178" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#2F5243">2.5 mg misread as 25 mg is a 10x error.</text>
-    <text x="26" y="200" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#2F5243">Decimal point verified before sign-off.</text>
-    <rect x="26" y="214" width="122" height="22" rx="11" fill="#1F7A55" fill-opacity="0.16"/>
-    <text x="87" y="229" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#165F41">DOSAGE GUARD</text>
+  <!-- Artifact 2: Perforated Railway Ticket Silhouette (center, straight) -->
+  <g transform="translate(437, 82)" filter="url(#paperDrop)">
+    <rect width="326" height="248" rx="14" fill="#FFF9EC" stroke="#E5C98E" stroke-width="1.5"/>
+    <!-- Side notches -->
+    <circle cx="0" cy="124" r="14" fill="#FBF9F5" stroke="#E5C98E" stroke-width="1.5"/>
+    <circle cx="326" cy="124" r="14" fill="#FBF9F5" stroke="#E5C98E" stroke-width="1.5"/>
+    <rect x="0" y="0" width="326" height="44" rx="14" fill="#F7E6BE"/>
+    <rect x="0" y="26" width="326" height="18" fill="#F7E6BE"/>
+    <text x="24" y="27" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#8C530D">02 · RAILWAYS TICKET</text>
+    <text x="302" y="27" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#9E6A28">10-DIGIT</text>
+
+    <text x="24" y="92" font-family="ui-monospace, monospace" font-size="28" font-weight="700" fill="#2B2110">PNR 009080</text>
+    <text x="24" y="114" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#7D6239">IFSC · OTP · Booking Codes</text>
+
+    <!-- Perforation line -->
+    <line x1="20" y1="126" x2="306" y2="126" stroke="#D9BA7B" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <text x="24" y="156" font-family="ui-sans-serif, sans-serif" font-size="12.5" fill="#4D3D23">One extra or missing zero breaks</text>
+    <text x="24" y="176" font-family="ui-sans-serif, sans-serif" font-size="12.5" fill="#4D3D23">lookup &amp; bank transfers instantly.</text>
+
+    <!-- Barcode graphic -->
+    <g transform="translate(24, 194)" fill="#8C530D" opacity="0.72">
+      <rect x="0" width="3" height="28"/>
+      <rect x="6" width="1.5" height="28"/>
+      <rect x="10" width="4" height="28"/>
+      <rect x="17" width="2" height="28"/>
+      <rect x="22" width="1.5" height="28"/>
+      <rect x="26" width="5" height="28"/>
+      <rect x="34" width="2" height="28"/>
+      <rect x="39" width="3" height="28"/>
+      <rect x="45" width="1.5" height="28"/>
+      <rect x="50" width="4" height="28"/>
+      <rect x="57" width="2" height="28"/>
+      <rect x="63" width="3" height="28"/>
+    </g>
+    <rect x="150" y="196" width="152" height="26" rx="13" fill="#F7E6BE" stroke="#DFBE79"/>
+    <text x="226" y="213" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#8C530D">DIGIT PARITY CHECK</text>
   </g>
+
+  <!-- Artifact 3: Clinical Rx Label Silhouette (angled slightly right) -->
+  <g transform="translate(818, 90) rotate(1.5)" filter="url(#paperDrop)">
+    <rect width="326" height="242" rx="18" fill="#F2FBF6" stroke="#A6D9BE" stroke-width="1.5"/>
+    <rect x="0" y="0" width="326" height="44" rx="18" fill="#DDF3E7"/>
+    <rect x="0" y="26" width="326" height="18" fill="#DDF3E7"/>
+    <!-- Medical cross icon -->
+    <rect x="20" y="15" width="14" height="4" rx="1" fill="#196A49"/>
+    <rect x="25" y="10" width="4" height="14" rx="1" fill="#196A49"/>
+    <text x="42" y="27" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#196A49">03 · CLINICAL RX</text>
+    <text x="304" y="27" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#2A7A58">10X RISK</text>
+
+    <text x="24" y="96" font-family="Georgia, serif" font-size="42" font-weight="700" fill="#132920">2.5 mg</text>
+    <text x="190" y="92" font-family="ui-monospace, monospace" font-size="16" font-weight="700" fill="#C2412D">!= 25 mg</text>
+    <line x1="24" y1="114" x2="302" y2="114" stroke="#B6DFC9" stroke-width="1.2"/>
+
+    <text x="24" y="142" font-family="ui-sans-serif, sans-serif" font-size="12.5" fill="#2A4D3E">Decimal drop turns 0.05 mg into</text>
+    <text x="24" y="162" font-family="ui-sans-serif, sans-serif" font-size="12.5" fill="#2A4D3E">0.5 mg with almost zero WER impact.</text>
+
+    <rect x="24" y="186" width="146" height="26" rx="13" fill="#DDF3E7" stroke="#9ED3B7"/>
+    <text x="97" y="203" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#165F41">DOSAGE DECIMAL</text>
+    <rect x="180" y="186" width="122" height="26" rx="13" fill="#FFFFFF" stroke="#B6DFC9"/>
+    <text x="241" y="203" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#196A49">ZERO-DROP GUARD</text>
+  </g>
+
+  <!-- Subtle bottom caption arc connecting all 3 to ToneOps -->
+  <text x="600" y="368" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#6F6556">ToneOps flags entity failures independently of average WER across all 11 Indian locales.</text>
 </svg>
