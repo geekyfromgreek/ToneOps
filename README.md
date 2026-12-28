@@ -12,21 +12,24 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-App_Router-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic" />
-  <img src="https://img.shields.io/badge/Sarvam_AI-6_Core_SDKs-6750B9?style=flat-square&logo=soundcharts&logoColor=white" alt="Sarvam AI" />
-  <img src="https://img.shields.io/badge/PRAMA--5L-Safety_Protocol-4B3B96?style=flat-square&logo=shield&logoColor=white" alt="PRAMA-5L" />
-  <img src="https://img.shields.io/badge/LangGraph-StateGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/LangChain-Typed_Parsers-1C3C3C?style=flat-square&logo=langchain&logoColor=white" alt="LangChain" />
-  <img src="https://img.shields.io/badge/Redis-Upstash_TLS-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis" />
-  <img src="https://img.shields.io/badge/Langfuse-OpenTelemetry_v5-19191B?style=flat-square&logo=opentelemetry&logoColor=white" alt="Langfuse OpenTelemetry" />
-  <img src="https://img.shields.io/badge/SQLite-Persistence-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
-  <img src="https://img.shields.io/badge/GitHub_Actions-CI_Gate-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions" />
-  <img src="https://img.shields.io/badge/toneops_CLI-8_Commands-1F7A55?style=flat-square&logo=gnubash&logoColor=white" alt="toneops CLI" />
+  <img src="https://img.shields.io/badge/Next.js-App_Router-334155?style=flat-square&amp;labelColor=0F172A&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js App Router" />
+  <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&amp;labelColor=0F172A&amp;logo=typescript&amp;logoColor=white" alt="TypeScript 5.7" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-0284C7?style=flat-square&amp;labelColor=0F172A&amp;logo=tailwindcss&amp;logoColor=white" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/FastAPI-REST_API-009688?style=flat-square&amp;labelColor=0F172A&amp;logo=fastapi&amp;logoColor=white" alt="FastAPI REST API" />
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&amp;labelColor=0F172A&amp;logo=python&amp;logoColor=white" alt="Python 3.12" />
+  <br />
+  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&amp;labelColor=0F172A&amp;logo=pydantic&amp;logoColor=white" alt="Pydantic v2" />
+  <img src="https://img.shields.io/badge/Sarvam_AI-6_Core_Integrations-6750B9?style=flat-square&amp;labelColor=0F172A&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI%2BPGxpbmUgeDE9IjQiIHkxPSIxMCIgeDI9IjQiIHkyPSIxNCIvPjxsaW5lIHgxPSI4IiB5MT0iNiIgeDI9IjgiIHkyPSIxOCIvPjxsaW5lIHgxPSIxMiIgeTE9IjMiIHgyPSIxMiIgeTI9IjIxIi8%2BPGxpbmUgeDE9IjE2IiB5MT0iNyIgeDI9IjE2IiB5Mj0iMTciLz48bGluZSB4MT0iMjAiIHkxPSIxMCIgeDI9IjIwIiB5Mj0iMTQiLz48L3N2Zz4%3D" alt="Sarvam AI 6 Core Integrations" />
+  <img src="https://img.shields.io/badge/PRAMA--5L-Safety_Protocol-4B3B96?style=flat-square&amp;labelColor=0F172A&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI%2BPHBhdGggZD0iTTEyIDIyczgtNCA4LTEwVjVsLTgtMy04IDN2N2MwIDYgOCAxMCA4IDEweiIvPjxwYXRoIGQ9Im05IDEyIDIgMiA0LTQiLz48L3N2Zz4%3D" alt="PRAMA-5L Safety Protocol" />
+  <img src="https://img.shields.io/badge/LangGraph-StateGraph-1C3C3C?style=flat-square&amp;labelColor=0F172A&amp;logo=langgraph&amp;logoColor=white" alt="LangGraph StateGraph" />
+  <img src="https://img.shields.io/badge/LangChain-Typed_Parsers-2A5454?style=flat-square&amp;labelColor=0F172A&amp;logo=langchain&amp;logoColor=white" alt="LangChain Typed Parsers" />
+  <br />
+  <img src="https://img.shields.io/badge/Redis-Upstash_TLS-DC382D?style=flat-square&amp;labelColor=0F172A&amp;logo=redis&amp;logoColor=white" alt="Redis Upstash TLS" />
+  <img src="https://img.shields.io/badge/Langfuse-OpenTelemetry_v5-334155?style=flat-square&amp;labelColor=0F172A&amp;logo=opentelemetry&amp;logoColor=white" alt="Langfuse OpenTelemetry v5" />
+  <img src="https://img.shields.io/badge/SQLite-Persistence-0F5C8E?style=flat-square&amp;labelColor=0F172A&amp;logo=sqlite&amp;logoColor=white" alt="SQLite Persistence" />
+  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&amp;labelColor=0F172A&amp;logo=docker&amp;logoColor=white" alt="Docker Containerized" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-CI_Gate-2088FF?style=flat-square&amp;labelColor=0F172A&amp;logo=githubactions&amp;logoColor=white" alt="GitHub Actions CI Gate" />
+  <img src="https://img.shields.io/badge/toneops_CLI-8_Commands-5B46A8?style=flat-square&amp;labelColor=0F172A&amp;logo=gnubash&amp;logoColor=white" alt="toneops CLI 8 Commands" />
 </p>
 
 **ToneOps** is a 5-layer voice safety harness for Indian multilingual voice agents, powered by Sarvam. Stress-test voice models (or audit spoken outputs) with **`PRAMA-5L`** to catch high-risk errors (`3/11` slash dates, `<hapyp>` tag leaks, `₹` amounts, PNRs, IFSC codes, and clinical dosages) before callers hear them, then close the loop with a controlled one-retry repair and human-verified sign-off.
@@ -328,4 +331,4 @@ Detailed architecture notes live in [`docs/explained/`](docs/explained/):
 | **Caching & Storage** | Upstash Redis TLS cache proxy (keyed by text, language, speaker, model, `dict_id`, sample rate, codec) with in-memory LRU fallback, SQLite run/WAV persistence |
 | **Observability** | Langfuse Cloud v5 OpenTelemetry tracing (`start_as_current_observation` + structured Trust Score/verdict scores), token telemetry, dynamic model Scorecard |
 | **Security & External Audit** | 5-layer SSRF-safe webhook fetcher, `SecretStr` memory-only auth tokens, redirect blocking, `10 MB` cap, audio magic-byte validation |
-| **CLI & Delivery** | Packaged `toneops` CLI (`lint`, `audit`, `gate`, `status`, `scorecard`, `runs`, `methodology`, `doctor`), Docker, Vercel proxy, GitHub Actions CI (`pytest`, `ruff`, `tsc --noEmit`) |
+| **CLI & Delivery** | Packaged `toneops` CLI (`lint`, `audit`, `gate`, `status`, `scorecard`, `runs`, `methodology`, `doctor`), Docker, Render, Vercel proxy, GitHub Actions CI (`pytest`, `ruff`, `tsc --noEmit`, `scripts/ci_gate.py`) |
