@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/geekyfromgreek/ToneOps/releases/tag/v2.1"><img src="https://img.shields.io/badge/Release-v2.1-D97757?style=flat-square" alt="Release v2.1" /></a>
+  <a href="https://github.com/geekyfromgreek/ToneOps/releases/tag/v2.2"><img src="https://img.shields.io/badge/Release-v2.2-D97757?style=flat-square" alt="Release v2.2" /></a>
   <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Web_App-toneops.vercel.app-6750B9?style=flat-square" alt="ToneOps Web App" /></a>
   <a href="https://toneops.onrender.com/docs"><img src="https://img.shields.io/badge/OpenAPI-Reference-1F7A55?style=flat-square" alt="OpenAPI Reference" /></a>
   <a href="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml"><img src="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -36,18 +36,18 @@
 
 ---
 
-## Demo Video (v2.0 Animated Story · 1:34)
+## Demo Video (v2.2 UI + Features · 1:03)
 
 <p align="center">
-  <a href="https://toneops.vercel.app/videos/toneops-v2-story-demo.mp4">
-    <img src="frontend/public/images/showcase-hero-poster.jpg" alt="Watch ToneOps v2.0 animated storytelling demo video" width="88%" />
+  <a href="https://toneops.vercel.app/videos/toneops-v22-demo.mp4">
+    <img src="frontend/public/images/v22-demo-poster.jpg" alt="Watch ToneOps v2.2 artistic UI and features demo video" width="88%" />
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://toneops.vercel.app/videos/toneops-v2-story-demo.mp4">Watch the ToneOps v2.0 Animated Story Demo (1:34 MP4)</a></strong>
-  &nbsp;·&nbsp;
-  Also see the <a href="https://toneops.vercel.app/videos/toneops-release-demo.mp4">UI Walkthrough (1:46 MP4)</a>.
+  <strong><a href="https://toneops.vercel.app/videos/toneops-v22-demo.mp4">Watch ToneOps v2.2 Demo (1:03 MP4)</a></strong>
+  <br />
+  <sub>Previous videos: <a href="https://toneops.vercel.app/videos/toneops-v2-story-demo.mp4">v2.0 Story Demo (1:34)</a> · <a href="https://toneops.vercel.app/videos/toneops-release-demo.mp4">v1.0 UI Walkthrough (1:46)</a></sub>
 </p>
 
 ---
