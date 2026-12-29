@@ -201,3 +201,15 @@ def test_spoken_english_currency_and_spaced_brand_pass_with_aligned_words() -> N
     )
     assert decimal_refund.status == "pass"
     assert decimal_refund.entity_f1 == 1.0
+
+
+def test_spoken_digits_times_currency_and_slash_date_distinction() -> None:
+    from toneops.checkers import _extract_digit_sequences, _is_spoken_equivalent
+
+    assert "0042" in _extract_digit_sequences("AccountEnding Zero Zero Four Two")
+    assert "004190" in _extract_digit_sequences("zero zero four one nine zero")
+    assert _is_spoken_equivalent("account ending 0042.", "AccountEnding Zero Zero Four Two") is True
+    assert _is_spoken_equivalent("10:05", "ten o five") is True
+    assert _is_spoken_equivalent("₹50K", "fifty THOUSAND Rupees") is True
+    # Only actual slash-date fraction reads must NOT be treated as equivalent.
+    assert _is_spoken_equivalent("3/11", "three by eleven") is False

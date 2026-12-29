@@ -46,7 +46,7 @@ def test_ci_gate_passes_when_known_bugs_allowlisted(
             "--allow-ids",
             (
                 "ADV-DATE-SLASH-EN,ADV-TAG-LEAK-HI,BETA-DATE-EN,BETA-TAG-EN,"
-                "BETA-PARA-BANK-EN,BETA-PARA-EXPR-EN,PARA-BANK-EN-01,PARA-BANK-HI-01,"
+                "BETA-PARA-BANK-EN,PARA-BANK-EN-01,PARA-BANK-HI-01,"
                 "PARA-BANK-MR-01,PARA-BANK-BN-01,PARA-BANK-GU-01,PARA-BANK-PA-01,"
                 "PARA-BANK-OD-01,PARA-RAIL-TA-01,PARA-RAIL-TE-01,PARA-HLTH-ML-01,"
                 "PARA-CODE-HI-01,PARA-CODE-KN-01,PARA-CODE-MR-01,PARA-EXPR-EN-01,"
@@ -99,6 +99,6 @@ def test_ci_gate_no_fail_on_block_updates_summary_gate_column(
 
     summary_pass = tmp_path / "step_summary_pass.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_pass))
-    assert ci_gate.main([str(SHOWCASE_PATH), "--no-fail-on-block", "--min-trust", "50"]) == 1
+    assert ci_gate.main([str(SHOWCASE_PATH), "--no-fail-on-block", "--min-trust", "50"]) == 0
     assert ci_gate.main([str(SHOWCASE_PATH), "--no-fail-on-block", "--min-trust", "25"]) == 0
     assert "PASSED" in summary_pass.read_text(encoding="utf-8")

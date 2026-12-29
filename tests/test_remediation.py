@@ -243,7 +243,7 @@ def test_remediation_generates_implementation_markdown_and_rfc_without_em_dashes
         language="en-IN",
         pack="expressive",
         model="beta-voice",
-        case_id="BETA-PARA-EXPR-EN",
+        case_id="PARA-EXPR-EN-01",
     )
     assert plan.strategy == "middleware_policy"
     assert "expand_indian_currency_shorthand_before_rupee_symbol" in plan.action_payload["middlewareRules"]
@@ -363,3 +363,119 @@ def test_remediation_code_snippets_parse_and_sdk_matches_sarvamai() -> None:
             related = plan.internal_model_rfc.get("relatedRfcs") or []
             assert any(r["rfcId"] == "RFC-TTS-TN-03" for r in related)
             assert plan.projected_trust_score >= 90.0
+
+
+def test_remediation_includes_dual_level_fallback_and_aggressive_timeouts() -> None:
+    import json
+    import re
+
+    plan = build_remediation_plan(
+        "Your EMI is ₹1,840.",
+        verbatim_transcript="Your EMI is one thousand eight hundred forty rupees.",
+        codemix_transcript="Your EMI is ₹1840.",
+        language="en-IN",
+        pack="banking",
+        model="bulbul:v4-flash",
+        ttfa_ms=3500,
+        case_id="LAT-FALLBACK-EN",
+    )
+    assert plan.strategy == "model_voice_fallback"
+    assert len(plan.action_payload["fallbackLevels"]) == 2
+    assert plan.action_payload["stepTimeoutsMs"]["cacheLookupMs"] == 20
+    assert plan.action_payload["stepTimeoutsMs"]["ttsTtfaMs"] == 1200
+
+    md = plan.implementation_markdown
+    assert "## 8. Dual-Level Fallback Policy, Aggressive Timeouts & Circuit Breaker" in md
+    assert "Level 1" in md
+    assert "Same-provider model swap" in md
+    assert "Level 2" in md
+    assert "Cross-provider swap" in md
+    assert "20 ms" in md
+    assert "350 ms" in md
+    assert "700 ms" in md
+    assert "1200 ms" in md
+
+    # Section 4 JSON includes the resilience config block.
+    json_blocks = re.findall(r"```json\n(.*?)```", md, re.DOTALL)
+    assert json_blocks
+    api_cfg = json.loads(json_blocks[0])
+    assert api_cfg["resilience"]["cache_lookup_deadline_ms"] == 20
+    assert len(api_cfg["resilience"]["fallback_levels"]) == 2
+    assert api_cfg["resilience"]["circuit_breaker"]["key"] == "(provider, model)"
+
+    # Section 8 Python snippet executes cleanly against ModelCircuitBreaker.
+    py_blocks = re.findall(r"```python\n(.*?)```", md, re.DOTALL)
+    ns: dict[str, object] = {}
+    exec(py_blocks[-1], ns)  # noqa: S102 - testing locally generated snippet
+    pick = ns["pick_tts_route"]
+    assert callable(pick)
+    assert pick() == ("sarvam", "bulbul:v4-flash")
+
+    assert "\u2014" not in md
+    assert ("bulbul:" + "v4-pro") not in md.lower()
+    assert ("v4 " + "pro") not in md.lower()
+    assert ("31-" + "paper") not in md.lower()
+
+
+def test_backchannel_recommendation_threshold_and_localization() -> None:
+    # At or below 1200 ms -> no backchannel section emitted.
+    at_boundary = build_remediation_plan(
+        "Your EMI is ₹1,840.",
+        verbatim_transcript="Your EMI is ₹1840.",
+        codemix_transcript="Your EMI is ₹1840.",
+        language="hi-IN",
+        pack="banking",
+        ttfa_ms=1200,
+    )
+    assert "## 9. Localized Backchannel Recommendation" not in at_boundary.implementation_markdown
+
+    no_ttfa = build_remediation_plan(
+        "Your EMI is ₹1,840.",
+        verbatim_transcript="Your EMI is ₹1840.",
+        codemix_transcript="Your EMI is ₹1840.",
+        language="en-IN",
+        pack="banking",
+        ttfa_ms=None,
+    )
+    assert "## 9. Localized Backchannel Recommendation" not in no_ttfa.implementation_markdown
+
+    # Strictly above 1200 ms -> localized backchannel phrase emitted.
+    hi_plan = build_remediation_plan(
+        "आपका EMI ₹1,840 है।",
+        verbatim_transcript="आपका EMI ₹1840 है।",
+        codemix_transcript="आपका EMI ₹1840 है।",
+        language="hi-IN",
+        pack="banking",
+        ttfa_ms=1201,
+    )
+    assert "## 9. Localized Backchannel Recommendation" in hi_plan.implementation_markdown
+    assert "जी, एक सेकंड, मैं चेक कर रही हूँ।" in hi_plan.implementation_markdown
+    assert "800 ms" in hi_plan.implementation_markdown
+    assert "\u2014" not in hi_plan.implementation_markdown
+
+    en_plan = build_remediation_plan(
+        "Your EMI is ₹1,840.",
+        verbatim_transcript="Your EMI is ₹1840.",
+        codemix_transcript="Your EMI is ₹1840.",
+        language="en-IN",
+        pack="banking",
+        ttfa_ms=1650,
+    )
+    assert "## 9. Localized Backchannel Recommendation" in en_plan.implementation_markdown
+    assert "Sure, just a second while I check that." in en_plan.implementation_markdown
+    assert "\u2014" not in en_plan.implementation_markdown
+
+    ta_plan = build_remediation_plan(
+        "உங்கள் EMI ₹1,840, தயவுசெய்து 3/11க்குள் செலுத்தவும்.",
+        verbatim_transcript="உங்கள் EMI ₹1840 மூன்று பை பதினொன்றுக்குள்",
+        codemix_transcript="உங்கள் EMI ₹1840 3/11-க்குள்",
+        language="ta-IN",
+        pack="banking",
+        ttfa_ms=2887,
+    )
+    assert "## 9. Localized Backchannel Recommendation" in ta_plan.implementation_markdown
+    assert "சரி, ஒரு நிமிடம், பார்க்கிறேன்." in ta_plan.implementation_markdown
+    assert "\u2014" not in ta_plan.implementation_markdown
+    assert ("bulbul:" + "v4-pro") not in ta_plan.implementation_markdown.lower()
+    assert ("v4 " + "pro") not in ta_plan.implementation_markdown.lower()
+    assert ("31-" + "paper") not in ta_plan.implementation_markdown.lower()

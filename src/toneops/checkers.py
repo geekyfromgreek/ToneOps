@@ -278,15 +278,246 @@ def _extract_dosage_values(text: str) -> set[str]:
     return values
 
 
+_SPOKEN_SINGLE_DIGITS: dict[str, str] = {
+    "zero": "0",
+    "oh": "0",
+    "o": "0",
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    # Devanagari (hi / mr)
+    "शून्य": "0",
+    "जीरो": "0",
+    "एक": "1",
+    "दो": "2",
+    "दोन": "2",
+    "तीन": "3",
+    "चार": "4",
+    "पाँच": "5",
+    "पांच": "5",
+    "पाच": "5",
+    "छह": "6",
+    "सहा": "6",
+    "सात": "7",
+    "आठ": "8",
+    "नौ": "9",
+    "नऊ": "9",
+}
+
+_CURRENCY_SHORTHAND_VAL_RE = re.compile(
+    r"(?:₹|rs\.?|inr)\s*([0-9]+(?:\.[0-9]+)?)\s*(k|l|lakh|lakhs|cr|crore|crores)\b",
+    re.IGNORECASE,
+)
+_SHORTHAND_MULTS: dict[str, int] = {
+    "k": 1_000,
+    "l": 100_000,
+    "lakh": 100_000,
+    "lakhs": 100_000,
+    "cr": 10_000_000,
+    "crore": 10_000_000,
+    "crores": 10_000_000,
+}
+
+
+def _extract_spoken_digit_sequences(text: str) -> set[str]:
+    """Convert spoken digit-word runs (e.g. 'Zero Zero Four Two') into digit strings ('0042')."""
+    tokens = re.findall(r"[^\s,.;:!?()]+", text.lower())
+    found: set[str] = set()
+    run: list[str] = []
+
+    def _flush() -> None:
+        if 4 <= len(run) <= 16:
+            found.add("".join(run))
+        elif len(run) > 16:
+            # Also keep trailing/sliding contiguous 4-16 runs if needed
+            found.add("".join(run[:16]))
+        run.clear()
+
+    idx = 0
+    while idx < len(tokens):
+        tok = tokens[idx]
+        if tok in {"double", "triple"} and idx + 1 < len(tokens):
+            nxt = tokens[idx + 1]
+            if nxt in _SPOKEN_SINGLE_DIGITS:
+                mult = 2 if tok == "double" else 3
+                run.extend([_SPOKEN_SINGLE_DIGITS[nxt]] * mult)
+                idx += 2
+                continue
+        if tok in _SPOKEN_SINGLE_DIGITS:
+            run.append(_SPOKEN_SINGLE_DIGITS[tok])
+        elif tok.isdigit() and len(tok) == 1:
+            run.append(tok)
+        else:
+            if run:
+                _flush()
+        idx += 1
+    if run:
+        _flush()
+    return found
+
+
+def _expand_spoken_letters_and_digits(text: str) -> str:
+    """Collapse spoken alphanumeric code runs like 'S B I N zero zero zero one two three four'."""
+    tokens = re.findall(r"[^\s,.;:!?()]+", text)
+    out: list[str] = []
+    for tok in tokens:
+        low = tok.lower()
+        if low in _SPOKEN_SINGLE_DIGITS:
+            out.append(_SPOKEN_SINGLE_DIGITS[low])
+        elif len(tok) == 1 and tok.isalpha():
+            out.append(low)
+        else:
+            out.append(low)
+    return "".join(out)
+
+
+def _spoken_clock_digits(text: str) -> str | None:
+    """Convert spoken clock phrasing like 'ten o five' -> '1005'."""
+    toks = re.findall(r"[a-z0-9]+", text.lower())
+    nums: list[str] = []
+    for tok in toks:
+        if tok in {"am", "pm", "a", "p", "m"}:
+            continue
+        if tok in _EN_UNITS:
+            nums.append(str(_EN_UNITS[tok]))
+        elif tok in {"o", "oh", "zero"}:
+            nums.append("0")
+        elif tok.isdigit():
+            nums.append(tok)
+        else:
+            return None
+    if len(nums) >= 2:
+        joined = "".join(nums)
+        if 3 <= len(joined) <= 4:
+            return joined
+    return None
+
+
+def _is_spoken_equivalent(expected_phrase: str, heard_phrase: str) -> bool:
+    """Return True when heard words faithfully pronounce the expected text/digits/amount/time."""
+    if not expected_phrase.strip() or not heard_phrase.strip():
+        return False
+    # NEVER treat fraction-date reads like "3/11" -> "three by eleven" as equivalent!
+    if re.fullmatch(r"\d{1,2}/\d{1,2}", expected_phrase.strip()) and re.search(
+        r"\b(by|upon|over)\b", heard_phrase.lower()
+    ):
+        return False
+
+    # Space- and case-insensitive match (handles "AccountEnding" == "account ending", "ToneOps" == "Tone Ops")
+    exp_compact = re.sub(r"[\s,.\-_:;!?]+", "", normalize_digits(expected_phrase).lower())
+    heard_compact = re.sub(r"[\s,.\-_:;!?]+", "", normalize_digits(heard_phrase).lower())
+    if exp_compact and exp_compact == heard_compact:
+        return True
+
+    # Spoken digits/letters inside a phrase (e.g. "account ending 0042." == "AccountEnding Zero Zero Four Two")
+    heard_collapsed = _expand_spoken_letters_and_digits(heard_phrase)
+    if exp_compact and exp_compact == heard_collapsed:
+        return True
+    # Also strip trailing punctuation tokens from expected
+    if re.sub(r"[^a-z0-9]", "", exp_compact) and (
+        re.sub(r"[^a-z0-9]", "", exp_compact) == re.sub(r"[^a-z0-9]", "", heard_collapsed)
+    ):
+        return True
+
+    # Clock times: "10:05" == "ten o five"
+    m_time = re.fullmatch(
+        r"(\d{1,2}):(\d{2})(?:\s*(?:am|pm|a\.m\.|p\.m\.))?\.?",
+        expected_phrase.strip(),
+        re.IGNORECASE,
+    )
+    if m_time:
+        hh = str(int(m_time.group(1)))
+        mm = m_time.group(2)
+        exp_clock = f"{hh}{mm}"
+        heard_clock = _spoken_clock_digits(heard_phrase)
+        if heard_clock and (heard_clock == exp_clock or heard_clock == f"{m_time.group(1)}{mm}"):
+            return True
+
+    # Currency shorthand / numeric amount spoken in words (e.g. "₹50K" == "fifty THOUSAND Rupees")
+    sh = _CURRENCY_SHORTHAND_VAL_RE.search(normalize_digits(expected_phrase))
+    if sh:
+        target = normalize_number_str(str(float(sh.group(1)) * _SHORTHAND_MULTS[sh.group(2).lower()]))
+        heard_nums = _extract_spoken_english_numbers(heard_phrase) | _extract_currency_values(heard_phrase)
+        if target in heard_nums:
+            return True
+    exp_curr = _extract_currency_values(expected_phrase)
+    if exp_curr:
+        heard_curr = _extract_currency_values(heard_phrase) | _extract_spoken_english_numbers(heard_phrase)
+        if exp_curr & heard_curr:
+            return True
+
+    # Dosages: "2.5 mg" == "two point five milligram"
+    exp_dose = _extract_dosage_values(expected_phrase)
+    if exp_dose:
+        heard_dose = _extract_dosage_values(heard_phrase)
+        if exp_dose & heard_dose:
+            return True
+
+    # Plain digit sequence: "0042" == "Zero Zero Four Two"
+    exp_digits = re.sub(r"[^0-9]", "", normalize_digits(expected_phrase))
+    return len(exp_digits) >= 4 and exp_digits in _extract_digit_sequences(heard_phrase)
+
+
+def collapse_spoken_digit_runs(text: str) -> str:
+    """Replace contiguous runs of 4+ spoken digit words with ASCII digits for fair similarity."""
+    tokens = text.split()
+    out: list[str] = []
+    run: list[str] = []
+    raw_run: list[str] = []
+
+    def _flush() -> None:
+        if len(run) >= 4:
+            out.append("".join(run))
+        else:
+            out.extend(raw_run)
+        run.clear()
+        raw_run.clear()
+
+    idx = 0
+    while idx < len(tokens):
+        clean = re.sub(r"[,.;:!?()\"'।]+", "", tokens[idx]).lower()
+        if clean in {"double", "triple"} and idx + 1 < len(tokens):
+            nxt = re.sub(r"[,.;:!?()\"'।]+", "", tokens[idx + 1]).lower()
+            if nxt in _SPOKEN_SINGLE_DIGITS:
+                mult = 2 if clean == "double" else 3
+                run.extend([_SPOKEN_SINGLE_DIGITS[nxt]] * mult)
+                raw_run.extend([tokens[idx], tokens[idx + 1]])
+                idx += 2
+                continue
+        if clean in _SPOKEN_SINGLE_DIGITS:
+            run.append(_SPOKEN_SINGLE_DIGITS[clean])
+            raw_run.append(tokens[idx])
+        elif clean.isdigit() and len(clean) == 1:
+            run.append(clean)
+            raw_run.append(tokens[idx])
+        else:
+            if run:
+                _flush()
+            out.append(tokens[idx])
+        idx += 1
+    if run:
+        _flush()
+    return " ".join(out)
+
+
 def _extract_digit_sequences(text: str) -> set[str]:
-    """Extract contiguous 4-16 digit codes, also collapsing spaced PNR/OTP digits."""
+    """Extract contiguous 4-16 digit codes, collapsing spaced digits and spoken digit words."""
     norm = normalize_digits(text).replace("-", " ")
     found = {m.group(1) for m in _SEQUENCE_RE.finditer(norm)}
 
-    # Also catch digit-by-digit spoken sequences like "4 8 2 1 9 5 0 3 1 7"
+    # Catch digit-by-digit numeric sequences like "4 8 2 1 9 5 0 3 1 7"
     compact_runs = re.findall(r"(?:\b[0-9]\s+){3,15}[0-9]\b", norm)
     for run in compact_runs:
         found.add(re.sub(r"\s+", "", run))
+
+    # Catch spoken digit words like "Zero Zero Four Two" -> "0042"
+    found |= _extract_spoken_digit_sequences(text)
     return found
 
 
@@ -474,24 +705,41 @@ def align_words(
         elif tag in ("replace", "delete"):
             exp_chunk = exp_tokens[i1:i2]
             heard_chunk = heard_tokens[j1:j2]
+            exp_phrase = " ".join(exp_chunk)
             heard_phrase = " ".join(heard_chunk)
             exp_phrase_norm = _normalize_token("".join(exp_chunk))
-            matched_fail = next(
-                (
-                    f
-                    for f in failed_fields
-                    if _normalize_token(f.expected_value)
-                    and (
-                        _normalize_token(f.expected_value) in exp_phrase_norm
-                        or exp_phrase_norm in _normalize_token(f.expected_value)
-                    )
-                ),
-                None,
-            )
-            match_kind: Literal["exact", "variant", "mismatch"] = (
-                "mismatch" if matched_fail is not None else "variant"
-            )
-            field_id = matched_fail.id if matched_fail is not None else None
+            # Check exact spoken equivalence first (digits as words, clock times, ₹ amounts, camel-join)
+            is_equiv = _is_spoken_equivalent(exp_phrase, heard_phrase)
+            matched_fail = None
+            if not is_equiv:
+                matched_fail = next(
+                    (
+                        f
+                        for f in failed_fields
+                        if (
+                            (_normalize_token(f.expected_value) and (
+                                _normalize_token(f.expected_value) in exp_phrase_norm
+                                or exp_phrase_norm in _normalize_token(f.expected_value)
+                            ))
+                            # Match date failure descriptions like "3 November (from 3/11)" against "3/11"
+                            or (
+                                exp_phrase_norm
+                                and len(exp_phrase_norm) >= 3
+                                and exp_phrase_norm in _normalize_token(f.expected_value)
+                            )
+                        )
+                    ),
+                    None,
+                )
+            if is_equiv:
+                match_kind: Literal["exact", "variant", "mismatch"] = "exact"
+                field_id = None
+            elif matched_fail is not None:
+                match_kind = "mismatch"
+                field_id = matched_fail.id
+            else:
+                match_kind = "variant"
+                field_id = None
             start_sec = (
                 round(word_timestamps[j1].start_sec, 3)
                 if word_timestamps and j1 < len(word_timestamps)

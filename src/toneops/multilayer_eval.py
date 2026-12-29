@@ -22,6 +22,7 @@ from toneops.checkers import (
     _extract_digit_sequences,
     _extract_dosage_values,
     _extract_spoken_english_numbers,
+    collapse_spoken_digit_runs,
     extract_entities_from_text,
     normalize_digits,
     normalize_number_str,
@@ -1059,8 +1060,8 @@ def _run_layer_3(
     # Compute SequenceMatcher similarity between verbatim and codemix transcripts.
     sim: float | None = None
     if verbatim_transcript.strip() and codemix_transcript.strip():
-        norm_v = normalize_digits(verbatim_transcript).lower().strip()
-        norm_c = normalize_digits(codemix_transcript).lower().strip()
+        norm_v = collapse_spoken_digit_runs(normalize_digits(verbatim_transcript)).lower().strip()
+        norm_c = collapse_spoken_digit_runs(normalize_digits(codemix_transcript)).lower().strip()
         sim = round(difflib.SequenceMatcher(None, norm_v, norm_c).ratio(), 4)
         compact_v = _compact_alnum(verbatim_transcript)
         compact_c = _compact_alnum(codemix_transcript)

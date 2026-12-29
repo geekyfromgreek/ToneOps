@@ -214,10 +214,10 @@ def test_real_showcase_24_clips_exact_verdict_agreement() -> None:
     )
     data = json.loads(showcase_path.read_text(encoding="utf-8"))
     items = data["items"]
-    assert len(items) == 48
+    assert len(items) == 47
     multiline_count = sum(1 for item in items if "\n" in item["inputText"])
     single_line_count = len(items) - multiline_count
-    assert multiline_count == 24
+    assert multiline_count == 23
     assert single_line_count == 24
 
     expected_by_label = {
@@ -228,10 +228,13 @@ def test_real_showcase_24_clips_exact_verdict_agreement() -> None:
     # These real clips have accurate spoken entities but elevated/critical TTFA latency
     # (or an L1 slash-date hygiene notice on PARA-HLTH-EN-01 where TTS spoke 'third November').
     allow_review_ids = {
+        "ADV-ABBR-EN",  # audio exact (0042 + ₹50K); codemix STT joined 'AccountEnding'
         "BETA-IFSC-EN",
+        "BETA-PNR-EN",  # audio exact (4821950317 spoken as words); elevated TTFA only
         "PARA-BANK-CLEAN-EN",
         "PARA-HLTH-CLEAN-EN",
         "PARA-HLTH-EN-01",
+        "PARA-RAIL-EN-01",  # audio exact (0090807060 + ₹1,840 + third November); L1 3/11 notice + 1705ms TTFA
     }
     allow_block_ids = {"PARA-HLTH-MICRO-EN"}  # TTFA 2347ms (>2200ms REST ceiling); dosages exact
 

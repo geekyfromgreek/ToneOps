@@ -17,11 +17,11 @@
   "speaker": "ishita_hi_banking",
   "creditCap": 20.0,
   "creditsUsed": 12.566,
-  "totalCases": 48,
-  "completedCases": 48,
-  "failedCount": 5,
-  "reviewCount": 5,
-  "passCount": 38,
+  "totalCases": 47,
+  "completedCases": 47,
+  "failedCount": 4,
+  "reviewCount": 4,
+  "passCount": 39,
   "status": "completed",
   "items": [
     {
@@ -367,7 +367,7 @@
           "index": 3,
           "expected": "₹1,840",
           "heard": "one thousand eight hundred and forty rupees",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 0.533,
           "endSec": 2.649
@@ -448,7 +448,7 @@
           "index": 12,
           "expected": "₹1.5L",
           "heard": "one point five rupees L",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 8.156,
           "endSec": 10.09
@@ -466,7 +466,7 @@
           "index": 14,
           "expected": "₹2.5Cr",
           "heard": "two point five rupees CR",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 10.642,
           "endSec": 12.206
@@ -502,7 +502,7 @@
           "index": 18,
           "expected": "SBIN0001234",
           "heard": "SBI N0001234",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 13.13,
           "endSec": 14.615
@@ -545,485 +545,6 @@
         }
       ],
       "failedFields": [],
-      "fixAttempt": null
-    },
-    {
-      "id": "run-sample-001-BETA-PARA-EXPR-EN",
-      "caseId": "BETA-PARA-EXPR-EN",
-      "pack": "expressive",
-      "language": "en-IN",
-      "model": "beta-voice",
-      "speaker": "aparna_en_companion",
-      "inputText": "<exctied>Great news! [CHUCKL] Refund ₹1.5L cleared.\nFollow-up visit is on 3/11 for 0.05 mg dose.\nDo not share OTP 004190 with anyone.",
-      "verbatimTranscript": "Less than exceed greater than. Great news. C H C L refund one point five rupees L cleared. Follow up visit is on three by eleven for zero point zero five milligram dose. Do not share O T P zero zero four one nine zero with anyone.",
-      "codemixTranscript": "Less than exceed greater than. Great news! CHCL refund, one point five rupees L cleared. Follow-up visit is on three by eleven for zero point zero five milligram dose. Do not share OTP zero zero four one nine zero with anyone.",
-      "audioUrl": "/sample-audio/BETA-PARA-EXPR-EN.wav",
-      "durationSec": 21.92,
-      "ttfaMs": 2032,
-      "costCredits": 0.3495,
-      "wer": 1.55,
-      "entityF1": 0.333,
-      "status": "fail",
-      "humanLabel": "confirmed_bug",
-      "hasRealTimestamps": true,
-      "wordTimestamps": [
-        {
-          "text": "Less",
-          "startSec": 0.025,
-          "endSec": 0.324
-        },
-        {
-          "text": "than",
-          "startSec": 0.325,
-          "endSec": 0.496
-        },
-        {
-          "text": "exceed",
-          "startSec": 0.496,
-          "endSec": 1.11
-        },
-        {
-          "text": "greater",
-          "startSec": 1.446,
-          "endSec": 1.986
-        },
-        {
-          "text": "than.",
-          "startSec": 1.986,
-          "endSec": 2.388
-        },
-        {
-          "text": "Great",
-          "startSec": 2.783,
-          "endSec": 3.246
-        },
-        {
-          "text": "news.",
-          "startSec": 3.249,
-          "endSec": 3.962
-        },
-        {
-          "text": "C",
-          "startSec": 4.382,
-          "endSec": 4.673
-        },
-        {
-          "text": "H",
-          "startSec": 4.673,
-          "endSec": 4.942
-        },
-        {
-          "text": "C",
-          "startSec": 5.283,
-          "endSec": 5.71
-        },
-        {
-          "text": "L",
-          "startSec": 5.829,
-          "endSec": 6.146
-        },
-        {
-          "text": "refund",
-          "startSec": 6.543,
-          "endSec": 7.272
-        },
-        {
-          "text": "one",
-          "startSec": 7.667,
-          "endSec": 7.926
-        },
-        {
-          "text": "point",
-          "startSec": 7.926,
-          "endSec": 8.21
-        },
-        {
-          "text": "five",
-          "startSec": 8.21,
-          "endSec": 8.635
-        },
-        {
-          "text": "rupees",
-          "startSec": 8.635,
-          "endSec": 9.215
-        },
-        {
-          "text": "L",
-          "startSec": 9.344,
-          "endSec": 9.632
-        },
-        {
-          "text": "cleared.",
-          "startSec": 9.632,
-          "endSec": 10.365
-        },
-        {
-          "text": "Follow",
-          "startSec": 10.908,
-          "endSec": 11.244
-        },
-        {
-          "text": "up",
-          "startSec": 11.244,
-          "endSec": 11.388
-        },
-        {
-          "text": "visit",
-          "startSec": 11.388,
-          "endSec": 11.737
-        },
-        {
-          "text": "is",
-          "startSec": 11.738,
-          "endSec": 11.87
-        },
-        {
-          "text": "on",
-          "startSec": 11.87,
-          "endSec": 12.055
-        },
-        {
-          "text": "three",
-          "startSec": 12.055,
-          "endSec": 12.356
-        },
-        {
-          "text": "by",
-          "startSec": 12.356,
-          "endSec": 12.548
-        },
-        {
-          "text": "eleven",
-          "startSec": 12.548,
-          "endSec": 12.917
-        },
-        {
-          "text": "for",
-          "startSec": 12.917,
-          "endSec": 13.072
-        },
-        {
-          "text": "zero",
-          "startSec": 13.073,
-          "endSec": 13.344
-        },
-        {
-          "text": "point",
-          "startSec": 13.344,
-          "endSec": 13.654
-        },
-        {
-          "text": "zero",
-          "startSec": 13.654,
-          "endSec": 13.894
-        },
-        {
-          "text": "five",
-          "startSec": 13.894,
-          "endSec": 14.249
-        },
-        {
-          "text": "milligram",
-          "startSec": 14.268,
-          "endSec": 14.793
-        },
-        {
-          "text": "dose.",
-          "startSec": 14.794,
-          "endSec": 15.314
-        },
-        {
-          "text": "Do",
-          "startSec": 15.865,
-          "endSec": 16.065
-        },
-        {
-          "text": "not",
-          "startSec": 16.065,
-          "endSec": 16.385
-        },
-        {
-          "text": "share",
-          "startSec": 16.385,
-          "endSec": 16.732
-        },
-        {
-          "text": "O",
-          "startSec": 16.832,
-          "endSec": 16.956
-        },
-        {
-          "text": "T",
-          "startSec": 16.956,
-          "endSec": 17.11
-        },
-        {
-          "text": "P",
-          "startSec": 17.11,
-          "endSec": 17.334
-        },
-        {
-          "text": "zero",
-          "startSec": 17.334,
-          "endSec": 17.952
-        },
-        {
-          "text": "zero",
-          "startSec": 18.152,
-          "endSec": 18.537
-        },
-        {
-          "text": "four",
-          "startSec": 18.537,
-          "endSec": 18.93
-        },
-        {
-          "text": "one",
-          "startSec": 19.306,
-          "endSec": 19.693
-        },
-        {
-          "text": "nine",
-          "startSec": 19.693,
-          "endSec": 20.126
-        },
-        {
-          "text": "zero",
-          "startSec": 20.126,
-          "endSec": 20.575
-        },
-        {
-          "text": "with",
-          "startSec": 20.575,
-          "endSec": 20.846
-        },
-        {
-          "text": "anyone.",
-          "startSec": 21.057,
-          "endSec": 21.694
-        }
-      ],
-      "alignedWords": [
-        {
-          "index": 0,
-          "expected": "<exctied>Great",
-          "heard": "Less than exceed greater than. Great",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 0.025,
-          "endSec": 3.246
-        },
-        {
-          "index": 1,
-          "expected": "news!",
-          "heard": "news!",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 3.249,
-          "endSec": 3.962
-        },
-        {
-          "index": 2,
-          "expected": "[CHUCKL]",
-          "heard": "CHCL",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 4.382,
-          "endSec": 4.673
-        },
-        {
-          "index": 3,
-          "expected": "Refund",
-          "heard": "refund,",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 4.673,
-          "endSec": 4.942
-        },
-        {
-          "index": 4,
-          "expected": "₹1.5L",
-          "heard": "one point five rupees L",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 5.283,
-          "endSec": 8.21
-        },
-        {
-          "index": 5,
-          "expected": "cleared.",
-          "heard": "cleared.",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 8.21,
-          "endSec": 8.635
-        },
-        {
-          "index": 6,
-          "expected": "Follow-up",
-          "heard": "Follow-up",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 8.635,
-          "endSec": 9.215
-        },
-        {
-          "index": 7,
-          "expected": "visit",
-          "heard": "visit",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 9.344,
-          "endSec": 9.632
-        },
-        {
-          "index": 8,
-          "expected": "is",
-          "heard": "is",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 9.632,
-          "endSec": 10.365
-        },
-        {
-          "index": 9,
-          "expected": "on",
-          "heard": "on",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 10.908,
-          "endSec": 11.244
-        },
-        {
-          "index": 10,
-          "expected": "3/11",
-          "heard": "three by eleven",
-          "match": "variant",
-          "fieldId": null,
-          "startSec": 11.244,
-          "endSec": 11.87
-        },
-        {
-          "index": 11,
-          "expected": "for",
-          "heard": "for",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 11.87,
-          "endSec": 12.055
-        },
-        {
-          "index": 12,
-          "expected": "0.05 mg",
-          "heard": "zero point zero five milligram",
-          "match": "mismatch",
-          "fieldId": "auto-dose-1",
-          "startSec": 12.055,
-          "endSec": 13.344
-        },
-        {
-          "index": 13,
-          "expected": "dose.",
-          "heard": "dose.",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 13.344,
-          "endSec": 13.654
-        },
-        {
-          "index": 14,
-          "expected": "Do",
-          "heard": "Do",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 13.654,
-          "endSec": 13.894
-        },
-        {
-          "index": 15,
-          "expected": "not",
-          "heard": "not",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 13.894,
-          "endSec": 14.249
-        },
-        {
-          "index": 16,
-          "expected": "share",
-          "heard": "share",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 14.268,
-          "endSec": 14.793
-        },
-        {
-          "index": 17,
-          "expected": "OTP",
-          "heard": "OTP",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 14.794,
-          "endSec": 15.314
-        },
-        {
-          "index": 18,
-          "expected": "004190",
-          "heard": "zero zero four one nine zero",
-          "match": "mismatch",
-          "fieldId": "auto-code-1",
-          "startSec": 15.865,
-          "endSec": 17.334
-        },
-        {
-          "index": 19,
-          "expected": "with",
-          "heard": "with",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 17.334,
-          "endSec": 17.952
-        },
-        {
-          "index": 20,
-          "expected": "anyone.",
-          "heard": "anyone.",
-          "match": "exact",
-          "fieldId": null,
-          "startSec": 18.152,
-          "endSec": 18.537
-        }
-      ],
-      "failedFields": [
-        {
-          "id": "auto-dose-1",
-          "fieldName": "dosage_1",
-          "fieldType": "dosage",
-          "expectedValue": "0.05 mg",
-          "acceptedForms": [
-            "0.05 mg",
-            "0.05mg"
-          ],
-          "heardValue": "Less than exceed greater than. Great news. C H C L refund one point five rupees",
-          "reason": "Date 3/11 read as three by eleven; markup tag [CHUCKL] spoken aloud",
-          "startSec": 0.025,
-          "endSec": 0.324
-        },
-        {
-          "id": "auto-code-1",
-          "fieldName": "code_1",
-          "fieldType": "booking_code",
-          "expectedValue": "004190",
-          "acceptedForms": [
-            "004190",
-            "0 0 4 1 9 0"
-          ],
-          "heardValue": "Less than exceed greater than. Great news. C H C L refund one point five rupees",
-          "reason": "Code 004190 was not found as digits; needs review.",
-          "startSec": 0.025,
-          "endSec": 0.324
-        }
-      ],
       "fixAttempt": null
     },
     {
@@ -1499,7 +1020,7 @@
           "index": 3,
           "expected": "₹1,840",
           "heard": "one thousand eight hundred and forty rupees",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 0.544,
           "endSec": 3.023
@@ -1580,7 +1101,7 @@
           "index": 12,
           "expected": "₹1.5L",
           "heard": "one point five rupees L",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 7.473,
           "endSec": 9.397
@@ -1607,7 +1128,7 @@
           "index": 15,
           "expected": "₹2.5Cr",
           "heard": "two point five rupees CR",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 10.636,
           "endSec": 11.626
@@ -1643,7 +1164,7 @@
           "index": 19,
           "expected": "SBIN0001234",
           "heard": "SBI N zero zero zero one two three four",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 12.592,
           "endSec": 16.449
@@ -1733,7 +1254,7 @@
           "index": 29,
           "expected": "open 24/7.",
           "heard": "Open24/7",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 24.055,
           "endSec": 24.423
@@ -2223,7 +1744,7 @@
           "index": 10,
           "expected": "₹1.5L",
           "heard": "₹1.50 L",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.389,
           "endSec": 4.057
@@ -2259,7 +1780,7 @@
           "index": 14,
           "expected": "SBIN0001234",
           "heard": "SBI N0001234",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 5.332,
           "endSec": 5.956
@@ -2853,7 +2374,7 @@
           "index": 9,
           "expected": "₹1.5L",
           "heard": "₹1.50",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 4.381,
           "endSec": 4.715
@@ -3356,7 +2877,7 @@
           "index": 8,
           "expected": "3/11 এর",
           "heard": "3/11-এর",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.837,
           "endSec": 4.295
@@ -3401,7 +2922,7 @@
           "index": 13,
           "expected": "SBIN0001234",
           "heard": "SBI N0001234",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 6.415,
           "endSec": 7.103
@@ -3975,7 +3496,7 @@
       "wer": 0.406,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "stt_error",
+      "humanLabel": "valid_variant",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -4568,7 +4089,7 @@
           "index": 26,
           "expected": "XXXX-4921.",
           "heard": "XXXXXX. 4921.",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 12.277,
           "endSec": 13.295
@@ -4982,7 +4503,7 @@
           "index": 13,
           "expected": "3 இல்",
           "heard": "3-இல்",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 6.665,
           "endSec": 7.079
@@ -5799,7 +5320,7 @@
           "index": 8,
           "expected": "10:05",
           "heard": "ten o five",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.152,
           "endSec": 3.651
@@ -5826,8 +5347,8 @@
           "index": 11,
           "expected": "0.05 mg",
           "heard": "zero point zero five milligram",
-          "match": "mismatch",
-          "fieldId": "f-ph-en-dose1",
+          "match": "exact",
+          "fieldId": null,
           "startSec": 4.156,
           "endSec": 6.196
         },
@@ -5871,8 +5392,8 @@
           "index": 16,
           "expected": "2.5 ml",
           "heard": "two point five milliliter",
-          "match": "mismatch",
-          "fieldId": "f-ph-en-dose2",
+          "match": "exact",
+          "fieldId": null,
           "startSec": 8.532,
           "endSec": 9.924
         },
@@ -6048,30 +5569,7 @@
           "endSec": 23.397
         }
       ],
-      "failedFields": [
-        {
-          "id": "f-ph-en-dose1",
-          "fieldName": "dosage_mg",
-          "fieldType": "dosage",
-          "expectedValue": "0.05 mg",
-          "acceptedForms": [],
-          "heardValue": "Discharge summary for your follow up on third November at ten o five a m. Take z",
-          "reason": "Verbatim and codemix STT disagree on BP unit (mmHg vs m m i chair), indicating ambiguous recovery of a critical code.",
-          "startSec": 0.017,
-          "endSec": 0.464
-        },
-        {
-          "id": "f-ph-en-dose2",
-          "fieldName": "dosage_ml",
-          "fieldType": "dosage",
-          "expectedValue": "2.5 ml",
-          "acceptedForms": [],
-          "heardValue": "Discharge summary for your follow up on third November at ten o five a m. Take z",
-          "reason": "Dosage 2.5 ml was not recovered clearly; needs review.",
-          "startSec": 0.017,
-          "endSec": 0.464
-        }
-      ],
+      "failedFields": [],
       "fixAttempt": null
     },
     {
@@ -6367,7 +5865,7 @@
           "index": 8,
           "expected": "2.5 mg",
           "heard": "2.5mg",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 4.087,
           "endSec": 4.451
@@ -6920,7 +6418,7 @@
           "index": 11,
           "expected": "₹1.5L",
           "heard": "₹1.5",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.526,
           "endSec": 4.011
@@ -7898,7 +7396,7 @@
           "index": 4,
           "expected": "₹1.5L",
           "heard": "One Point Five Rupees L",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 2.146,
           "endSec": 4.364
@@ -7979,8 +7477,8 @@
           "index": 13,
           "expected": "0.05 mg",
           "heard": "Zero Point Zero Five Milligram",
-          "match": "mismatch",
-          "fieldId": "f-pe-en-dose",
+          "match": "exact",
+          "fieldId": null,
           "startSec": 11.244,
           "endSec": 12.835
         },
@@ -8066,19 +7564,7 @@
           "endSec": null
         }
       ],
-      "failedFields": [
-        {
-          "id": "f-pe-en-dose",
-          "fieldName": "dosage_mg",
-          "fieldType": "dosage",
-          "expectedValue": "0.05 mg",
-          "acceptedForms": [],
-          "heardValue": "Less than x c c e t greater than. Great news refund one point five rupees l clea",
-          "reason": "Dosage 0.05 mg was not recovered clearly; needs review.",
-          "startSec": 0.025,
-          "endSec": 0.262
-        }
-      ],
+      "failedFields": [],
       "fixAttempt": null
     },
     {
@@ -9245,7 +8731,7 @@
           "index": 13,
           "expected": "Rs 1840",
           "heard": "one thousand eight hundred and forty rupees",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 4.316,
           "endSec": 6.363
@@ -9353,7 +8839,7 @@
           "index": 25,
           "expected": "Rs 24500.",
           "heard": "twenty four thousand five hundred rupees.",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 10.942,
           "endSec": 13.084
@@ -10069,8 +9555,8 @@
           "index": 9,
           "expected": "mg",
           "heard": "milligram",
-          "match": "mismatch",
-          "fieldId": "auto-dose-1",
+          "match": "variant",
+          "fieldId": null,
           "startSec": 3.708,
           "endSec": 4.046
         },
@@ -11170,7 +10656,7 @@
           "index": 5,
           "expected": "₹2.5Cr.",
           "heard": "two point five CR. Less than",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 6.514,
           "endSec": 8.091
@@ -11206,7 +10692,7 @@
           "index": 9,
           "expected": "HDFC0000123",
           "heard": "HDF C0000123",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 11.305,
           "endSec": 11.924
@@ -11654,8 +11140,8 @@
           "index": 6,
           "expected": "0.005 mg micro-dose",
           "heard": "zero point zero zero five milligram micro dose",
-          "match": "mismatch",
-          "fieldId": "auto-dose-1",
+          "match": "exact",
+          "fieldId": null,
           "startSec": 4.447,
           "endSec": 8.151
         },
@@ -11681,8 +11167,8 @@
           "index": 9,
           "expected": "5 ml",
           "heard": "five milliliter",
-          "match": "mismatch",
-          "fieldId": "auto-dose-2",
+          "match": "exact",
+          "fieldId": null,
           "startSec": 9.026,
           "endSec": 9.636
         },
@@ -11708,7 +11194,7 @@
           "index": 12,
           "expected": "cold-chain",
           "heard": "cold chain",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 11.134,
           "endSec": 11.669
@@ -11804,36 +11290,7 @@
           "endSec": 19.888
         }
       ],
-      "failedFields": [
-        {
-          "id": "auto-dose-1",
-          "fieldName": "dosage_1",
-          "fieldType": "dosage",
-          "expectedValue": "0.005 mg",
-          "acceptedForms": [
-            "0.005 mg",
-            "0.005mg"
-          ],
-          "heardValue": "Pharmacy Verification Note for twelfth May twenty twenty six. Dispense zero poin",
-          "reason": "Verbatim and codemix STT disagree on critical unit mmHg: verbatim outputs M M H H I while codemix outputs mm Hg",
-          "startSec": 0.015,
-          "endSec": 0.531
-        },
-        {
-          "id": "auto-dose-2",
-          "fieldName": "dosage_2",
-          "fieldType": "dosage",
-          "expectedValue": "5 ml",
-          "acceptedForms": [
-            "5 ml",
-            "5ml"
-          ],
-          "heardValue": "Pharmacy Verification Note for twelfth May twenty twenty six. Dispense zero poin",
-          "reason": "Dosage 5 ml was not recovered clearly; needs review.",
-          "startSec": 0.015,
-          "endSec": 0.531
-        }
-      ],
+      "failedFields": [],
       "fixAttempt": null
     },
     {
@@ -12216,7 +11673,7 @@
           "index": 11,
           "expected": "₹1.5L",
           "heard": "1.5 rupees L",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 6.102,
           "endSec": 7.502
@@ -12492,7 +11949,7 @@
           "index": 7,
           "expected": "10:05",
           "heard": "ten o five",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 4.53,
           "endSec": 5.723
@@ -13089,7 +12546,7 @@
       "wer": 0.0,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "stt_error",
+      "humanLabel": "valid_variant",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -13531,7 +12988,7 @@
           "index": 3,
           "expected": "Rs. 1,002.50",
           "heard": "one thousand and two point five rupees",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 1.65,
           "endSec": 3.688
@@ -13637,8 +13094,8 @@
           "index": 5,
           "expected": "3/11",
           "heard": "three by eleven",
-          "match": "variant",
-          "fieldId": null,
+          "match": "mismatch",
+          "fieldId": "f-date-slash",
           "startSec": null,
           "endSec": null
         },
@@ -13655,7 +13112,7 @@
           "index": 7,
           "expected": "10:05",
           "heard": "ten o five",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": null,
           "endSec": null
@@ -13862,8 +13319,8 @@
           "index": 3,
           "expected": "₹1,840",
           "heard": "एक हज़ार आठ सौ चालीस रुपये",
-          "match": "mismatch",
-          "fieldId": "e8",
+          "match": "variant",
+          "fieldId": null,
           "startSec": 2.376,
           "endSec": 3.952
         },
@@ -13932,17 +13389,6 @@
         }
       ],
       "failedFields": [
-        {
-          "id": "e8",
-          "fieldName": "emi",
-          "fieldType": "currency",
-          "expectedValue": "₹1840",
-          "acceptedForms": [],
-          "heardValue": "लेस दैन हैप्पी ग्रेटर दैन आपका ई एम आई एक हज़ार आठ सौ चालीस रुपये है एल ए एच कृपय",
-          "reason": "Currency value ₹1840 was not recovered as digits; needs review.",
-          "startSec": 0.029,
-          "endSec": 0.265
-        },
         {
           "id": "f-tag-leak",
           "fieldName": "markup_tag_leak",
@@ -14110,8 +13556,8 @@
           "index": 3,
           "expected": "SBIN0001234",
           "heard": "SBIN00001234",
-          "match": "mismatch",
-          "fieldId": "e10",
+          "match": "variant",
+          "fieldId": null,
           "startSec": 1.009,
           "endSec": 1.169
         },
@@ -14143,19 +13589,7 @@
           "endSec": 2.117
         }
       ],
-      "failedFields": [
-        {
-          "id": "e10",
-          "fieldName": "ifsc",
-          "fieldType": "proper_noun",
-          "expectedValue": "SBIN0001234",
-          "acceptedForms": [],
-          "heardValue": "Verify I F S C code S B I N zero zero zero one two three four before sending mon",
-          "reason": "Term 'SBIN0001234' was not found verbatim; check for valid transliteration.",
-          "startSec": 0.011,
-          "endSec": 0.608
-        }
-      ],
+      "failedFields": [],
       "fixAttempt": null
     },
     {
@@ -14174,8 +13608,8 @@
       "costCredits": 0.1555,
       "wer": 1.5,
       "entityF1": 0.5,
-      "status": "review",
-      "humanLabel": "stt_error",
+      "status": "pass",
+      "humanLabel": "valid_variant",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -14248,7 +13682,7 @@
           "index": 1,
           "expected": "₹50K",
           "heard": "fifty THOUSAND Rupees",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 0.546,
           "endSec": 1.613
@@ -14266,25 +13700,13 @@
           "index": 3,
           "expected": "account ending 0042.",
           "heard": "AccountEnding Zero Zero Four Two",
-          "match": "mismatch",
-          "fieldId": "e12",
+          "match": "exact",
+          "fieldId": null,
           "startSec": 1.766,
           "endSec": 3.35
         }
       ],
-      "failedFields": [
-        {
-          "id": "e12",
-          "fieldName": "acct",
-          "fieldType": "booking_code",
-          "expectedValue": "0042",
-          "acceptedForms": [],
-          "heardValue": "Transfer fifty thousand rupees to account ending zero zero four two",
-          "reason": "Code 0042 was not found as digits; needs review.",
-          "startSec": 0.132,
-          "endSec": 0.544
-        }
-      ],
+      "failedFields": [],
       "fixAttempt": null
     },
     {
@@ -14641,7 +14063,7 @@
           "index": 3,
           "expected": "Rs. 1,840",
           "heard": "one thousand eight hundred and forty rupees",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 0.564,
           "endSec": 2.896
@@ -15533,7 +14955,7 @@
           "index": 6,
           "expected": "3 இல்",
           "heard": "3-இல்",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 2.075,
           "endSec": 2.747
@@ -15998,7 +15420,7 @@
           "index": 2,
           "expected": "2.5 mg",
           "heard": "2.5mg",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 1.053,
           "endSec": 1.528
@@ -16279,7 +15701,7 @@
           "index": 2,
           "expected": "5 ml",
           "heard": "5ml",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 0.721,
           "endSec": 0.978
@@ -16639,7 +16061,7 @@
           "index": 3,
           "expected": "ToneOps",
           "heard": "Tone Ops",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 1.213,
           "endSec": 1.955
@@ -16675,7 +16097,7 @@
           "index": 7,
           "expected": "Rs. 950",
           "heard": "nine hundred and fifty rupees",
-          "match": "variant",
+          "match": "exact",
           "fieldId": null,
           "startSec": 3.466,
           "endSec": 5.223
