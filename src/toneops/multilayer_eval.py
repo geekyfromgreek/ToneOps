@@ -534,7 +534,12 @@ def _expand_slash_dates(text: str) -> str:
         year = match.group(3)
         if 1 <= first <= 31 and 1 <= second <= 12:
             month_name = _EN_MONTH_NAMES[second]
-            return f"{first} {month_name} {year}" if year else f"{first} {month_name}"
+            expanded = f"{first} {month_name} {year}" if year else f"{first} {month_name}"
+            if match.start() > 0 and "\u0900" <= text[match.start() - 1] <= "\u0d7f":
+                expanded = f" {expanded}"
+            if match.end() < len(text) and "\u0900" <= text[match.end()] <= "\u0d7f":
+                expanded = f"{expanded} "
+            return expanded
         return match.group(0)
 
     return _SLASH_DATE_RE.sub(_replace, text)

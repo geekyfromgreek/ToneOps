@@ -408,7 +408,13 @@ def deterministic_rewrite_fallback(text: str) -> str:
     def _expand_date(match: re.Match[str]) -> str:
         day, mon = int(match.group(1)), int(match.group(2))
         if 1 <= day <= 31 and 1 <= mon <= 12:
-            return f"{day} {months[mon]}"
+            expanded = f"{day} {months[mon]}"
+            src = match.string
+            if match.start() > 0 and "\u0900" <= src[match.start() - 1] <= "\u0d7f":
+                expanded = f" {expanded}"
+            if match.end() < len(src) and "\u0900" <= src[match.end()] <= "\u0d7f":
+                expanded = f"{expanded} "
+            return expanded
         return match.group(0)
 
     rewritten = re.sub(r"<[^>]+>|\[[A-Z]+\]", " ", text)

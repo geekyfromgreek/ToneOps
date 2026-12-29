@@ -373,3 +373,29 @@ def test_tamil_agglutinative_slash_date_and_boundary_negative_controls() -> None
             pack="banking",
         )
         assert neg.layers[0].status == "pass", f"Unexpected L1 flag for {text}"
+
+
+def test_expand_slash_dates_preserves_indic_whitespace_boundary() -> None:
+    from toneops.multilayer_eval import _expand_slash_dates
+    from toneops.pipeline import deterministic_rewrite_fallback
+
+    assert _expand_slash_dates("தயவுசெய்து 3/11க்குள் செலுத்தவும்.") == (
+        "தயவுசெய்து 3 November க்குள் செலுத்தவும்."
+    )
+    assert _expand_slash_dates("ദയവായി 3/11-നകം അടയ്ക്കുക.") == (
+        "ദയവായി 3 November-നകം അടയ്ക്കുക."
+    )
+    assert _expand_slash_dates("Due on 3/11.") == "Due on 3 November."
+    assert _expand_slash_dates("दिनांक3/11तक") == "दिनांक 3 November तक"
+
+    ta_rewritten = deterministic_rewrite_fallback("தயவுசெய்து 3/11க்குள் செலுத்தவும்.")
+    assert "3 November க்குள்" in ta_rewritten
+    # Rewritten Tamil text must pass L1 with no mixed-script glue warning.
+    ta_after = evaluate_multilayer(
+        ta_rewritten,
+        verbatim_transcript=ta_rewritten,
+        codemix_transcript=ta_rewritten,
+        language="ta-IN",
+        pack="banking",
+    )
+    assert ta_after.layers[0].status == "pass"

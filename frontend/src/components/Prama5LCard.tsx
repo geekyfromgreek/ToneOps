@@ -189,11 +189,13 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
   const [showPolicyJson, setShowPolicyJson] = useState(false);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
   const remediateReqId = useRef(0);
+  const clipVersionRef = useRef(0);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let active = true;
     remediateReqId.current += 1;
+    clipVersionRef.current += 1;
     setLoading(true);
     setError(null);
     setPlan(null);
@@ -243,6 +245,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
     return () => {
       active = false;
       remediateReqId.current += 1;
+      clipVersionRef.current += 1;
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current);
         copyTimerRef.current = null;
@@ -305,6 +308,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
 
   async function handleCopyPolicy() {
     if (!plan) return;
+    const clipVersion = clipVersionRef.current;
     const text = JSON.stringify(plan.policyExport, null, 2);
     try {
       if (navigator.clipboard?.writeText) {
@@ -321,13 +325,17 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
         document.body.removeChild(ta);
         if (!ok) throw new Error("Copy unsupported");
       }
+      if (clipVersionRef.current !== clipVersion) return;
       setCopyStatus("copied");
     } catch {
+      if (clipVersionRef.current !== clipVersion) return;
       setCopyStatus("error");
     }
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => {
-      setCopyStatus("idle");
+      if (clipVersionRef.current === clipVersion) {
+        setCopyStatus("idle");
+      }
       copyTimerRef.current = null;
     }, 2200);
   }
@@ -348,7 +356,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   const verdict = report ? VERDICT_META[report.verdict] : null;
@@ -723,6 +731,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
                           </button>
                           <button
                             type="button"
+                            aria-expanded={showPolicyJson}
                             onClick={() => setShowPolicyJson((prev) => !prev)}
                             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                           >

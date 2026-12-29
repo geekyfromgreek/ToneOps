@@ -110,4 +110,123 @@ def test_tamil_agglutinative_slash_date_remediation() -> None:
     assert plan.attribution == "template_ambiguity"
     assert plan.strategy == "middleware_policy"
     assert "expand_indian_dd_mm_slash_dates" in plan.action_payload["middlewareRules"]
+    # Expansion must insert space before Tamil suffix so Layer 1 passes without mixed-script glue.
+    assert "3 November க்குள்" in (plan.suggested_rewrite or "")
+    # Latency penalty (ttfa_ms=2887 -> L4 fail, -5.25 trust score) must be preserved in projection.
+    assert plan.projected_trust_score == 94.75
+    assert plan.projected_verdict == "block"
+    assert plan.trust_score_delta == 21.5
+
+
+def test_tts_bug_with_currency_and_booking_code_builds_pronunciation_dict() -> None:
+    plan = build_remediation_plan(
+        "Your EMI is ₹1,840 and PNR 0090807060.",
+        verbatim_transcript="Your EMI is wrong and PNR wrong.",
+        codemix_transcript="Your EMI is wrong and PNR wrong.",
+        language="en-IN",
+        pack="banking",
+        case_id="REG-TTS-BUG",
+    )
+    assert plan.attribution == "tts_bug"
+    assert plan.strategy == "pronunciation_dict"
+    assert plan.preserves_original_input is True
+    assert plan.action_payload["entries"]["en-IN"]["0090807060"] == "0 0 9 0 8 0 7 0 6 0"
     assert plan.projected_trust_score > plan.before_trust_score
+
+
+def test_stt_slip_with_currency_and_booking_code_extracts_keyterms() -> None:
+    plan = build_remediation_plan(
+        "Your EMI is ₹1,840 and PNR 0090807060.",
+        verbatim_transcript="Your EMI is ₹1840 and PNR 0090807060.",
+        codemix_transcript="Your EMI is ₹1840 and PNR 90807060.",
+        language="en-IN",
+        pack="banking",
+        case_id="REG-STT-SLIP",
+    )
+    assert plan.attribution == "stt_slip"
+    assert plan.strategy == "keyterms_stt"
+    assert "₹1840" in plan.action_payload["keyterms"]
+    assert "0090807060" in plan.action_payload["keyterms"]
+
+
+def test_remediate_api_validates_nulls_and_invalid_types(tmp_path) -> None:
+    app = create_app(
+        settings=Settings(SARVAM_API_KEY="", TONEOPS_SESSION_CREDIT_CAP=10.0),
+        audio_root=tmp_path / "audio",
+    )
+    with TestClient(app) as client:
+        # Null optional transcripts must not coerce to "None" or crash with HTTP 500.
+        ok_null = client.post(
+            "/v1/remediate",
+            json={
+                "caseId": None,
+                "inputText": "Your EMI is Rs 1840.",
+                "verbatimTranscript": None,
+                "codemixTranscript": None,
+                "language": None,
+                "pack": None,
+                "model": None,
+            },
+        )
+        assert ok_null.status_code == 200
+        body = ok_null.json()
+        assert body["caseId"] == "ADHOC"
+        assert body["strategy"] == "none"
+
+        # Bad numeric types / negative values must return HTTP 422, not 500.
+        bad_ttfa = client.post(
+            "/v1/remediate",
+            json={"inputText": "Your EMI is Rs 1840.", "ttfaMs": "abc"},
+        )
+        assert bad_ttfa.status_code == 422
+
+        neg_ttfa = client.post(
+            "/v1/remediate",
+            json={"inputText": "Your EMI is Rs 1840.", "ttfaMs": -5},
+        )
+        assert neg_ttfa.status_code == 422
+
+        # Real tts_bug over HTTP must return 200, not 500.
+        tts_err = client.post(
+            "/v1/remediate",
+            json={
+                "caseId": "BANK-EN-01",
+                "inputText": "Your EMI is ₹1,840 and PNR 0090807060.",
+                "verbatimTranscript": "wrong",
+                "codemixTranscript": "wrong",
+                "language": "en-IN",
+                "pack": "banking",
+            },
+        )
+        assert tts_err.status_code == 200
+        assert tts_err.json()["strategy"] == "pronunciation_dict"
+
+
+def test_valid_variant_non_ship_does_not_fall_through_to_middleware() -> None:
+    from toneops.multilayer_eval import LAYER_NAMES, LayerResult, MultiLayerReport
+
+    synthetic = MultiLayerReport(
+        verdict="review",
+        trust_score=82.0,
+        primary_attribution="valid_variant",
+        duration_ms=0.5,
+        layers=[
+            LayerResult(
+                layer=1,
+                name=LAYER_NAMES[0],
+                status="pass",
+                score=100.0,
+                findings=[],
+                attribution="none",
+            ),
+        ],
+    )
+    plan = build_remediation_plan(
+        "Your EMI is ₹1,840.",
+        language="en-IN",
+        pack="banking",
+        report=synthetic,
+    )
+    assert plan.strategy == "none"
+    assert plan.preserves_original_input is True
+    assert plan.policy_export["action"] == "review"

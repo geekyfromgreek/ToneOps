@@ -43,6 +43,20 @@ _SLASH_DATE_RE = re.compile(
 )
 
 
+class RemediationRequest(CamelModel):
+    """Validated request payload for POST /v1/remediate."""
+
+    input_text: str = Field(min_length=1, max_length=2000)
+    verbatim_transcript: str | None = Field(default=None, max_length=2000)
+    codemix_transcript: str | None = Field(default=None, max_length=2000)
+    language: str | None = Field(default=None, max_length=16)
+    pack: str | None = Field(default=None, max_length=40)
+    model: str | None = Field(default=None, max_length=64)
+    case_id: str | None = Field(default=None, max_length=128)
+    ttfa_ms: int | None = Field(default=None, ge=0)
+    duration_sec: float | None = Field(default=None, ge=0.0)
+
+
 class RemediationPlan(CamelModel):
     """Actionable, exportable remediation strategy tied to PRAMA-5L attribution."""
 
@@ -72,7 +86,7 @@ def _extract_keyterms(input_text: str) -> list[str]:
         terms.append("IFSC")
         terms.append(code)
     for ent in extract_entities_from_text(input_text):
-        val = ent.value.strip()
+        val = ent.expected_value.strip()
         if val and val not in terms:
             terms.append(val)
     for acr in _ACRONYM_RE.findall(input_text):
@@ -97,8 +111,9 @@ def _build_dict_entries(input_text: str, language: str) -> dict[str, dict[str, s
         spaced = " ".join(code)
         entries[code] = spaced
     for ent in extract_entities_from_text(input_text):
-        if ent.kind in {"pnr", "otp", "id", "code"} and ent.value.isdigit() and len(ent.value) >= 4:
-            entries[ent.value] = " ".join(ent.value)
+        val = ent.expected_value.strip()
+        if ent.field_type == "booking_code" and val.isdigit() and len(val) >= 4:
+            entries[val] = " ".join(val)
     if not entries:
         for acr in _ACRONYM_RE.findall(input_text):
             if acr not in {"THE", "AND", "FOR", "NOT", "YOU", "DUE", "PAY"}:
@@ -137,15 +152,28 @@ def build_remediation_plan(
     )
     attr = before.primary_attribution
 
-    if attr in {"none", "valid_variant"} and before.verdict == "ship":
+    if attr in {"none", "valid_variant"}:
+        if before.verdict == "ship":
+            headline = "No remediation required"
+            summary = "All PRAMA-5L checks passed. This clip is safe to ship as-is."
+            rec = "None needed; baseline verified clean."
+            action = "ship"
+        else:
+            headline = "Manual review recommended (no deterministic rule)"
+            summary = (
+                "No deterministic rewrite or runtime override matched this clip's findings; "
+                "route for quick human review before release."
+            )
+            rec = "No automated upstream change identified for this finding."
+            action = "review"
         return RemediationPlan(
             case_id=case_id,
             language=language,
             model=model,
             attribution=attr,
             strategy="none",
-            headline="No remediation required",
-            summary="All PRAMA-5L checks passed. This clip is safe to ship as-is.",
+            headline=headline,
+            summary=summary,
             why_not_simple_rewrite="The original input and audio already preserve critical entities.",
             preserves_original_input=True,
             before_verdict=before.verdict,
@@ -155,8 +183,8 @@ def build_remediation_plan(
             trust_score_delta=0.0,
             suggested_rewrite=None,
             action_payload={},
-            upstream_model_recommendation="None needed; baseline verified clean.",
-            policy_export={"caseId": case_id, "strategy": "none", "action": "ship"},
+            upstream_model_recommendation=rec,
+            policy_export={"caseId": case_id, "strategy": "none", "action": action},
         )
 
     if attr == "stt_slip":
@@ -300,6 +328,8 @@ def build_remediation_plan(
         repaired,
         verbatim_transcript=repaired,
         codemix_transcript=repaired,
+        ttfa_ms=ttfa_ms,
+        duration_sec=duration_sec,
         language=language,
         pack=pack,
     )

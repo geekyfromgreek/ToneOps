@@ -49,6 +49,7 @@ from toneops.pipeline import (
     evaluate_case,
     repair_case_once,
 )
+from toneops.remediation import RemediationRequest, build_remediation_plan
 from toneops.schemas import (
     SPEAKERS_BY_MODEL,
     BenchmarkRun,
@@ -271,28 +272,24 @@ def create_app(
 
     @app.post("/v1/remediate", tags=["eval"])
     async def run_remediation_plan(
-        payload: dict[str, object],
+        payload: RemediationRequest,
         request: Request,
     ) -> dict[str, object]:
         """Return a root-cause remediation plan beyond simple input rewriting (zero-credit)."""
-        from toneops.remediation import build_remediation_plan
-
-        input_text = str(payload.get("inputText", "")).strip()
+        input_text = payload.input_text.strip()
         if not input_text:
             raise HTTPException(status_code=422, detail="Provide inputText to remediate.")
 
         plan = build_remediation_plan(
             input_text,
-            verbatim_transcript=str(payload.get("verbatimTranscript", "")),
-            codemix_transcript=str(payload.get("codemixTranscript", "")),
-            language=str(payload.get("language", "en-IN")),
-            pack=str(payload.get("pack", "banking")),
-            model=str(payload.get("model", "bulbul:v4-flash")),
-            case_id=str(payload.get("caseId", "ADHOC")),
-            ttfa_ms=int(payload["ttfaMs"]) if payload.get("ttfaMs") is not None else None,
-            duration_sec=(
-                float(payload["durationSec"]) if payload.get("durationSec") is not None else None
-            ),
+            verbatim_transcript=payload.verbatim_transcript or "",
+            codemix_transcript=payload.codemix_transcript or "",
+            language=payload.language or "en-IN",
+            pack=payload.pack or "banking",
+            model=payload.model or "bulbul:v4-flash",
+            case_id=payload.case_id or "ADHOC",
+            ttfa_ms=payload.ttfa_ms,
+            duration_sec=payload.duration_sec,
         )
         tracer: ToneOpsTracer = request.app.state.tracer
         tracer.record_eval(
