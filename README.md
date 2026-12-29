@@ -23,12 +23,11 @@
   <img src="https://img.shields.io/badge/toneops_CLI-8_Commands-5B46A8?style=flat-square&amp;labelColor=0F172A&amp;logo=gnubash&amp;logoColor=white" alt="toneops CLI 8 Commands" />
 </p>
 
-**ToneOps** catches the expensive mistakes voice agents make before real callers hear them. It audits Indian multilingual calls across **5 deterministic-first verification layers (`PRAMA-5L`)** for errors like `3/11` spoken as `"three by eleven"`, leaked `<hapyp>` tags, wrong `₹` amounts, misread PNRs/IFSC codes, and clinical dosages, then recommends a **root-cause fix** (not just a one-off prompt tweak) with before/after audio proof.
+**ToneOps** is a five-layer voice safety harness and root-cause remediation engine for Indian multilingual voice agents. Powered by Sarvam AI and our original **`PRAMA-5L`** protocol (*Probabilistic and Rule-Anchored Multimodal Audit*), it catches the silent mistakes fluent speech hides (`3/11` spoken as `"three by eleven"`, leaked `<hapyp>` / `<happy>` tags, split `₹1.5L` amounts, misread PNRs, IFSC codes, and clinical dosages), isolates whether the voice model, STT decoder, or prompt template is at fault, and generates an implementation-ready **`.md` remediation playbook** with before/after audio proof and a CI regression gate.
 
 <p align="center">
   <sub>
     <a href="#toneops-launch-demo-1080p--153">Demo Video</a> ·
-    <a href="#whats-new-in-v30">What's New (v3.0)</a> ·
     <a href="#prama-5l-our-original-5-layer-evaluation-protocol">PRAMA-5L</a> ·
     <a href="#root-cause-remediation-beyond-rewriting-input">Remediation</a> ·
     <a href="#real-adversarial-findings-24-recorded-clips">Findings</a> ·
@@ -55,20 +54,6 @@
   <br />
   <sub>Previous videos: <a href="https://toneops.vercel.app/videos/toneops-launch-v3.mp4">v3 Kinetic Cut (0:42 · fixed 48 kHz audio)</a> · <a href="https://toneops.vercel.app/videos/toneops-v22-demo.mp4">v2.2 UI + Features (1:03)</a> · <a href="https://toneops.vercel.app/videos/toneops-v2-story-demo.mp4">v2.0 Story Demo (1:34)</a> · <a href="https://toneops.vercel.app/videos/toneops-release-demo.mp4">v1.0 UI Walkthrough (1:46)</a></sub>
 </p>
-
----
-
-## What's New in v3.0
-
-Everything shipped on Day 5 (Dec 29, 2026), verified live on Vercel + Render (`109 passed`, `ruff` clean, `tsc --noEmit` exit 0):
-
-| Area | Highlight |
-| --- | --- |
-| **6-Language Slash-Date Sweep** | Tested `3/11` across `en-IN`, `gu-IN`, `ta-IN`, `te-IN`, `kn-IN`, and `ml-IN` on `beta-voice`: **6/6 languages** spoke `3/11` as `"three by eleven"`, and on **5/5 Indic scripts** `saaras:v4` `codemix` silently converted it back to `3/11` (hiding the bug from `codemix`-only pipelines). |
-| **Root-Cause Remediation UI** | Live `POST /v1/remediate` panel directly inside `Prama5LCard.tsx` with **View / Copy / Download Policy JSON**, projected Trust Score delta, and upstream model recommendations. |
-| **5 Real Remediation Fixes** | Resolved `CriticalEntity` `AttributeError` (`HTTP 500`), added Pydantic `RemediationRequest` validation, forwarded latency into projected Trust Score, fixed Tamil agglutinative spacing (`3/11க்குள்` -> `3 November க்குள்`), and fixed `valid_variant` non-`ship` handling. Verified live on Render. |
-| **Full UI & Navigation Rework** | Reorganized 16 files in `frontend/src/`: moved `External / Custom Agent` into **Test your voice agent**, grouped the `Tools` menu (`launcher`, `studio`, `platform`), removed the duplicate desktop hero CTA, added live-mode guards, a scrollable 24-clip queue rail, error banners, live `targetRunId` on Scorecard, and accessibility fixes. |
-| **42s Launch Demo & CLI Docs** | Added `toneops-launch-v3.mp4` + poster and copy-paste `uv` / `pip` setup steps for the 8-command `toneops` CLI. |
 
 ---
 
