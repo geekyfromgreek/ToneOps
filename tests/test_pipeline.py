@@ -184,6 +184,76 @@ def test_split_wav_chunks_splits_long_pcm_and_preserves_short(tmp_path: Path) ->
             t.unlink(missing_ok=True)
 
 
+def test_split_wav_chunks_snaps_to_silence_boundary(tmp_path: Path) -> None:
+    import struct
+    import wave
+
+    from toneops.pipeline import split_wav_chunks
+
+    sample_rate = 8000
+    wav_path = tmp_path / "speech_with_pause.wav"
+    # 30s of loud tone except a 0.3s pure-silence pause at [22.2s, 22.5s].
+    samples = []
+    for i in range(sample_rate * 30):
+        t = i / float(sample_rate)
+        samples.append(0 if 22.2 <= t <= 22.5 else 6000)
+    with wave.open(str(wav_path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sample_rate)
+        w.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+    chunks, temps = split_wav_chunks(wav_path, max_chunk_sec=25.0)
+    try:
+        assert len(chunks) == 2
+        assert chunks[0][1] == 0.0
+        assert 22.1 <= chunks[1][1] <= 22.6
+    finally:
+        for t in temps:
+            t.unlink(missing_ok=True)
+
+
+def test_live_transcribe_dual_stitches_chunks_with_timestamp_offsets(tmp_path: Path) -> None:
+    import wave
+    from types import SimpleNamespace
+
+    from toneops.pipeline import LiveSarvamVoiceClient
+
+    sample_rate = 8000
+    long_wav = tmp_path / "long_stitch.wav"
+    with wave.open(str(long_wav), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sample_rate)
+        w.writeframes(b"\x00\x00" * (sample_rate * 30))
+
+    class FakeSTT:
+        def __init__(self) -> None:
+            self.calls: list[str] = []
+
+        def transcribe(self, **kwargs):
+            mode = kwargs["mode"]
+            self.calls.append(mode)
+            chunk_idx = sum(1 for m in self.calls if m == mode)
+            if mode == "verbatim":
+                return SimpleNamespace(
+                    transcript=f"verb{chunk_idx}",
+                    words=[SimpleNamespace(text=f"w{chunk_idx}", start=0.5, end=1.0)],
+                )
+            return SimpleNamespace(transcript=f"mix{chunk_idx}", words=None)
+
+    client = LiveSarvamVoiceClient.__new__(LiveSarvamVoiceClient)
+    client._client = SimpleNamespace(speech_to_text=FakeSTT())
+    client._stt_model = "saaras:v4"
+    result = client.transcribe_dual(audio_path=long_wav, language_code="en-IN")
+    assert result.verbatim == "verb1 verb2"
+    assert result.codemix == "mix1 mix2"
+    assert result.word_timestamps is not None
+    assert len(result.word_timestamps) == 2
+    assert result.word_timestamps[0].start_sec == 0.5
+    assert result.word_timestamps[1].start_sec == 25.5
+
+
 def test_execute_run_marks_failed_on_unexpected_exception_and_keeps_partial(tmp_path: Path) -> None:
     class FailingSecondClient(FakeSarvamClient):
         def synthesize(self, *, text, language_code, model, speaker, dict_id=None):

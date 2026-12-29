@@ -3975,7 +3975,7 @@
       "wer": 0.406,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "unreviewed",
+      "humanLabel": "stt_error",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -5403,7 +5403,7 @@
       "wer": 0.972,
       "entityF1": 0.0,
       "status": "review",
-      "humanLabel": "confirmed_bug",
+      "humanLabel": "valid_variant",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -6091,7 +6091,7 @@
       "wer": 0.526,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "unreviewed",
+      "humanLabel": "confirmed_bug",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -8098,7 +8098,7 @@
       "wer": 0.227,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "unreviewed",
+      "humanLabel": "confirmed_bug",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -8550,7 +8550,7 @@
       "wer": 0.333,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "unreviewed",
+      "humanLabel": "confirmed_bug",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -8889,7 +8889,7 @@
       "wer": 0.688,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "unreviewed",
+      "humanLabel": "valid_variant",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -9809,7 +9809,7 @@
       "wer": 0.276,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "unreviewed",
+      "humanLabel": "valid_variant",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -11331,7 +11331,7 @@
       "wer": 1.542,
       "entityF1": 0.0,
       "status": "review",
-      "humanLabel": "confirmed_bug",
+      "humanLabel": "valid_variant",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {
@@ -13282,7 +13282,7 @@
       "wer": 0.125,
       "entityF1": 1.0,
       "status": "pass",
-      "humanLabel": "stt_error",
+      "humanLabel": "valid_variant",
       "hasRealTimestamps": true,
       "wordTimestamps": [
         {

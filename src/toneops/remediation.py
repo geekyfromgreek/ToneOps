@@ -189,7 +189,7 @@ def _build_internal_model_rfc(
         }
 
     if attribution == "markup_leak" or (rules and "validate_and_strip_unknown_angle_tags" in rules):
-        return {
+        primary_rfc: dict[str, Any] = {
             "rfcId": "RFC-TTS-MARKUP-02",
             "targetComponent": f"{model} pre-tokenizer control-tag lexer & paralinguistic parser",
             "problemStatement": (
@@ -213,6 +213,25 @@ def _build_internal_model_rfc(
                 "100% of stripped/resolved tags recorded in response.warnings.",
             ],
         }
+        if rules and any(
+            r in rules
+            for r in (
+                "expand_indian_dd_mm_slash_dates",
+                "expand_indian_currency_shorthand_before_rupee_symbol",
+            )
+        ):
+            primary_rfc["relatedRfcs"] = [
+                {
+                    "rfcId": "RFC-TTS-TN-03",
+                    "targetComponent": f"{model} multilingual text normalization (TN) front-end ({language})",
+                    "summary": (
+                        "Pair the control-tag lexer fix with atomic Indian currency shorthand parsing "
+                        "(₹k/₹L/₹Cr as one span) and context-conditioned DD/MM slash-date disambiguation "
+                        "(Ro et al., 2022, arXiv:2202.00153; Joint TN/POS/Homograph, arXiv:2401.06321)."
+                    ),
+                }
+            ]
+        return primary_rfc
 
     if attribution == "template_ambiguity" or strategy == "middleware_policy":
         return {
@@ -353,24 +372,30 @@ def transcribe_with_keyterms(audio_path: Path, language_code: str = "{language}"
 ```"""
 
     if strategy == "pronunciation_dict":
-        entries_json = json.dumps(action_payload.get("entries", {}), ensure_ascii=False, indent=2)
+        entries_json = json.dumps(
+            {"pronunciations": action_payload.get("entries", {})},
+            ensure_ascii=False,
+            indent=2,
+        )
         dict_name = action_payload.get("dictName", f"toneops_{pack}")
         fallbacks = json.dumps(action_payload.get("fallbackModels", ["bulbul:v4-flash", "bulbul:v3"]))
         return f"""```python
 import base64
+import io
+import json
 from sarvamai import SarvamAI
 
 client = SarvamAI(api_subscription_key="YOUR_SARVAM_API_KEY")
 
-# 1. Create or reuse a persistent pronunciation dictionary (limit: 10 dicts, 100 words/dict)
-DICT_NAME = "{dict_name}"
-PRONUNCIATION_MAP = {entries_json}
+# 1. Upload a JSON pronunciation dictionary (limit: 10 dicts, 100 words/dict, 1 MB)
+DICT_FILENAME = "{dict_name}.json"
+PRONUNCIATION_PAYLOAD = {entries_json}
 
+raw_json = io.BytesIO(json.dumps(PRONUNCIATION_PAYLOAD, ensure_ascii=False).encode("utf-8"))
 dict_resp = client.pronunciation_dictionary.create(
-    name=DICT_NAME,
-    data=PRONUNCIATION_MAP,
+    file=(DICT_FILENAME, raw_json, "application/json"),
 )
-dict_id = dict_resp.dict_id
+dict_id = dict_resp.dictionary_id
 
 # 2. Synthesize original text untouched with dict_id + automatic model fallback
 def synthesize_safe(text: str, speaker: str, language_code: str = "{language}") -> bytes:
@@ -442,21 +467,28 @@ MONTHS = (
     "", "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
 )
-VALID_EMOTION_TAGS = {{"happy", "sad", "angry", "whisper", "excited", "calm", "neutral", "gentle"}}
-VALID_BRACKET_TAGS = {{"LAUGH", "CHUCKLE", "SIGH", "GASP", "PAUSE", "SHORT_PAUSE", "LONG_PAUSE"}}
+VALID_EMOTION_TAGS = {{
+    "happy", "sad", "angry", "fear", "whisper", "excited",
+    "calm", "empathetic", "neutral", "serious", "surprised", "gentle", "urgent",
+}}
+VALID_BRACKET_TAGS = {{
+    "LAUGH", "CHUCKLE", "SIGH", "GASP", "PAUSE", "SHORT_PAUSE",
+    "LONG_PAUSE", "COUGH", "CRY", "YAWN", "CLEAR_THROAT", "BREATH",
+}}
 
 def normalize_for_indic_tts(text: str) -> str:
     \"\"\"Reusable pre-TTS guardrail middleware for Indian voice pipelines.\"\"\"
-    # 1. Strip unknown <angle>/HTML/SSML tags and invalid [BRACKET] sound tags
+    # 1. Strip closing/unknown <angle>/HTML/SSML tags and invalid [BRACKET] sound tags
     def _clean_angle(m: re.Match[str]) -> str:
-        tag = m.group(1).strip().lower()
-        return m.group(0) if tag in VALID_EMOTION_TAGS else " "
+        is_close = m.group(1) == "/"
+        tag = m.group(2).strip().lower()
+        return m.group(0) if (not is_close and tag in VALID_EMOTION_TAGS) else " "
 
     def _clean_bracket(m: re.Match[str]) -> str:
-        tag = m.group(1).strip().upper()
+        tag = m.group(1).strip().upper().replace(" ", "_")
         return m.group(0) if tag in VALID_BRACKET_TAGS else " "
 
-    out = re.sub(r"<\\s*/?\\s*([a-zA-Z_][a-zA-Z0-9_-]*)(?:\\s[^>]*)?/?>", _clean_angle, text)
+    out = re.sub(r"<\\s*(/?)\\s*([a-zA-Z_][a-zA-Z0-9_-]*)(?:\\s[^>]*)?/?>", _clean_angle, text)
     out = re.sub(r"\\[([A-Za-z_ ]+)\\]", _clean_bracket, out)
 
     # 2. Expand DD/MM slash dates in Indian order (never rewrite 24/7 or BP 120/80)
@@ -548,6 +580,17 @@ def _render_implementation_markdown(
     proposals_md = "\n".join(f"- {p}" for p in rfc.get("architecturalProposal", []))
     citations_md = "\n".join(f"- {c}" for c in rfc.get("researchCitations", []))
     metrics_md = "\n".join(f"- {m}" for m in rfc.get("acceptanceMetrics", []))
+    related_rfcs = rfc.get("relatedRfcs") or []
+    related_md = (
+        "\n**Co-occurring model-level RFCs:**\n"
+        + "\n".join(
+            f"- **`{r['rfcId']}`** (`{r['targetComponent']}`): {r['summary']}"
+            for r in related_rfcs
+        )
+        + "\n"
+        if related_rfcs
+        else ""
+    )
     rewrite_block = (
         f"\n**Suggested pre-TTS normalized preview:**\n```text\n{suggested_rewrite}\n```\n"
         if suggested_rewrite
@@ -555,8 +598,16 @@ def _render_implementation_markdown(
     )
     verbatim_display = verbatim_transcript.strip() or "(not provided)"
     codemix_display = codemix_transcript.strip() or "(not provided)"
-    min_trust_gate = max(70, int(min(90, projected_trust_score - 5)))
-    safe_case = re.sub(r"[^a-zA-Z0-9_-]+", "_", case_id).lower() or "case"
+    # Never generate a regression threshold higher than the real projected score itself.
+    min_trust_gate = max(
+        0,
+        int(min(90, projected_trust_score - 5)),
+    )
+    if min_trust_gate > projected_trust_score:
+        min_trust_gate = int(projected_trust_score)
+    safe_case = re.sub(r"[^a-zA-Z0-9_]+", "_", case_id).strip("_").lower() or "case"
+    if safe_case[0].isdigit():
+        safe_case = f"c_{safe_case}"
     api_config = {
         "tts": {
             "model": model,
@@ -639,7 +690,7 @@ def _render_implementation_markdown(
 
 **RFC acceptance criteria:**
 {metrics_md}
-
+{related_md}
 ## 6. CI Regression Gate Snippet
 
 Add this check to GitHub Actions (`.github/workflows/ci.yml`) and your pytest suite so this failure class cannot silently reappear:

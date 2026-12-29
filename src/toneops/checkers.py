@@ -58,9 +58,30 @@ _CURRENCY_RE = re.compile(
 )
 
 _DOSAGE_RE = re.compile(
-    r"\b([0-9]+(?:\.[0-9]+)?)\s*(mg|ml|mcg|g|kg|iu|tablet(?:s)?|cap(?:sule)?s?)\b",
+    r"\b([0-9]+(?:\.[0-9]+)?)\s*"
+    r"(milligrams?|milliliters?|millilitres?|micrograms?|kilograms?|grams?|"
+    r"mg|ml|mcg|kg|g|iu|tablet(?:s)?|cap(?:sule)?s?)\b",
     re.IGNORECASE,
 )
+
+_DOSAGE_UNIT_ALIASES: dict[str, str] = {
+    "milligram": "mg",
+    "milligrams": "mg",
+    "milliliter": "ml",
+    "milliliters": "ml",
+    "millilitre": "ml",
+    "millilitres": "ml",
+    "microgram": "mcg",
+    "micrograms": "mcg",
+    "kilogram": "kg",
+    "kilograms": "kg",
+    "gram": "g",
+    "grams": "g",
+    "capsule": "cap",
+    "capsules": "cap",
+    "tablet": "tablet",
+    "tablets": "tablet",
+}
 
 _SEQUENCE_RE = re.compile(r"\b([0-9]{4,16})\b")
 
@@ -212,15 +233,48 @@ def _extract_currency_values(text: str) -> set[str]:
     return values
 
 
+def _canonical_dosage_unit(raw_unit: str) -> str:
+    low = raw_unit.lower()
+    return _DOSAGE_UNIT_ALIASES.get(low, low.rstrip("s"))
+
+
 def _extract_dosage_values(text: str) -> set[str]:
     norm = normalize_digits(text)
     values: set[str] = set()
     for match in _DOSAGE_RE.finditer(norm):
         amount = normalize_number_str(match.group(1))
-        unit = match.group(2).lower().rstrip("s")
-        if unit == "capsule":
-            unit = "cap"
+        unit = _canonical_dosage_unit(match.group(2))
         values.add(f"{amount}{unit}")
+
+    # Also match spoken English number/decimal phrases directly before a dosage unit
+    # (e.g. "zero point zero zero five milligram" -> "0.005mg", "five milliliter" -> "5ml").
+    unit_pattern = (
+        r"\b(milligrams?|milliliters?|millilitres?|micrograms?|kilograms?|grams?|"
+        r"mg|ml|mcg|kg|g|iu)\b"
+    )
+    tokens = re.findall(r"[a-z]+", norm.lower())
+    for idx, tok in enumerate(tokens):
+        if not re.fullmatch(unit_pattern, tok):
+            continue
+        # Walk backwards over contiguous spoken number tokens ("zero", "point", "five", ...).
+        start = idx
+        while start > 0 and (
+            tokens[start - 1] in _EN_UNITS
+            or tokens[start - 1] in _EN_SCALES
+            or tokens[start - 1] == "point"
+            or (
+                tokens[start - 1] == "and"
+                and start - 2 >= 0
+                and (tokens[start - 2] in _EN_UNITS or tokens[start - 2] in _EN_SCALES)
+            )
+        ):
+            start -= 1
+        if start < idx:
+            phrase = " ".join(tokens[start:idx])
+            nums = _extract_spoken_english_numbers(phrase)
+            unit = _canonical_dosage_unit(tok)
+            for num in nums:
+                values.add(f"{normalize_number_str(num)}{unit}")
     return values
 
 

@@ -114,13 +114,61 @@ def _estimate_wav_duration(audio_bytes: bytes, default_sec: float = 3.5) -> floa
     return round(max(0.5, (len(audio_bytes) - 44) / 44100.0), 2)
 
 
+def _find_silence_split_frame(
+    raw_window: bytes,
+    *,
+    nchannels: int,
+    sampwidth: int,
+    framerate: int,
+    window_start_frame: int,
+) -> int:
+    """Return the frame index of the quietest 100ms slice inside raw_window.
+
+    Supports 16-bit PCM directly via stdlib `struct`. On all-silent or unsupported
+    PCM formats, returns the end of the window so callers keep the full chunk budget.
+    """
+    bytes_per_frame = max(1, nchannels * sampwidth)
+    total_frames = len(raw_window) // bytes_per_frame
+    if sampwidth != 2 or total_frames <= 0 or framerate <= 0:
+        return window_start_frame + total_frames
+
+    step_frames = max(1, int(framerate * 0.1))  # 100 ms energy window
+    best_offset = total_frames
+    best_energy: float | None = None
+    # Iterate from the end backwards so ties prefer the longest chunk (and exact cap on silence).
+    offset = max(0, total_frames - step_frames)
+    while offset >= 0:
+        byte_start = offset * bytes_per_frame
+        byte_end = min(len(raw_window), (offset + step_frames) * bytes_per_frame)
+        chunk = raw_window[byte_start:byte_end]
+        sample_count = len(chunk) // 2
+        if sample_count > 0:
+            samples = struct.unpack(f"<{sample_count}h", chunk[: sample_count * 2])
+            energy = sum(abs(s) for s in samples) / float(sample_count)
+            if best_energy is None or energy < best_energy:
+                best_energy = energy
+                best_offset = min(total_frames, offset + step_frames // 2)
+                if energy == 0.0:
+                    # Keep the end boundary only if the whole tail is pure zero silence.
+                    if offset + step_frames >= total_frames:
+                        best_offset = total_frames
+                    break
+        if offset == 0:
+            break
+        offset = max(0, offset - step_frames)
+    return window_start_frame + best_offset
+
+
 def split_wav_chunks(
     audio_path: Path,
     *,
     max_chunk_sec: float = 25.0,
+    silence_lookback_sec: float = 5.0,
 ) -> tuple[list[tuple[Path, float]], list[Path]]:
     """Split a PCM WAV file longer than max_chunk_sec into sequential WAV chunks.
 
+    Prefers splitting at the quietest 100ms pause inside the last silence_lookback_sec
+    before max_chunk_sec (for 16-bit PCM) so spoken digit sequences are not cut mid-token.
     Returns (chunks, temp_paths) where each chunk is (path, offset_sec).
     Falls back to [(audio_path, 0.0)] when the file fits inside max_chunk_sec
     or is not a standard PCM WAV readable by Python's wave module.
@@ -134,11 +182,29 @@ def split_wav_chunks(
             if total_sec <= max_chunk_sec:
                 return [(audio_path, 0.0)], []
             frames_per_chunk = max(1, int(params.framerate * max_chunk_sec))
+            lookback_frames = max(0, int(params.framerate * max(0.0, silence_lookback_sec)))
+            min_chunk_frames = max(1, frames_per_chunk - lookback_frames)
             chunks: list[tuple[Path, float]] = []
             temp_paths: list[Path] = []
             frame_offset = 0
             while frame_offset < params.nframes:
-                frames_to_read = min(frames_per_chunk, params.nframes - frame_offset)
+                remaining = params.nframes - frame_offset
+                if remaining <= frames_per_chunk:
+                    frames_to_read = remaining
+                elif lookback_frames > 0 and params.sampwidth == 2:
+                    reader.setpos(frame_offset + min_chunk_frames)
+                    raw_win = reader.readframes(frames_per_chunk - min_chunk_frames)
+                    split_frame = _find_silence_split_frame(
+                        raw_win,
+                        nchannels=params.nchannels,
+                        sampwidth=params.sampwidth,
+                        framerate=params.framerate,
+                        window_start_frame=frame_offset + min_chunk_frames,
+                    )
+                    frames_to_read = max(min_chunk_frames, split_frame - frame_offset)
+                    reader.setpos(frame_offset)
+                else:
+                    frames_to_read = frames_per_chunk
                 raw = reader.readframes(frames_to_read)
                 if not raw:
                     break

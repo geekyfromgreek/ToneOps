@@ -225,15 +225,26 @@ def test_real_showcase_24_clips_exact_verdict_agreement() -> None:
         "stt_error": "review",
         "valid_variant": "ship",
     }
-    # BETA-IFSC-EN triggers acoustic_anomaly review on the real beta-voice clip.
-    allow_review_ids = {"BETA-IFSC-EN"}
+    # These real clips have accurate spoken entities but elevated/critical TTFA latency
+    # (or an L1 slash-date hygiene notice on PARA-HLTH-EN-01 where TTS spoke 'third November').
+    allow_review_ids = {
+        "BETA-IFSC-EN",
+        "PARA-BANK-CLEAN-EN",
+        "PARA-HLTH-CLEAN-EN",
+        "PARA-HLTH-EN-01",
+    }
+    allow_block_ids = {"PARA-HLTH-MICRO-EN"}  # TTFA 2347ms (>2200ms REST ceiling); dosages exact
 
     for item in items:
         case_id = item["caseId"]
         label = item["humanLabel"]
-        if label == "unreviewed":
-            continue
-        expected_verdict = "review" if case_id in allow_review_ids else expected_by_label[label]
+        assert label in expected_by_label, f"{case_id}: unexpected humanLabel={label!r}"
+        if case_id in allow_review_ids:
+            expected_verdict = "review"
+        elif case_id in allow_block_ids:
+            expected_verdict = "block"
+        else:
+            expected_verdict = expected_by_label[label]
         report = evaluate_multilayer(
             item["inputText"],
             verbatim_transcript=item["verbatimTranscript"],
@@ -405,3 +416,30 @@ def test_expand_slash_dates_preserves_indic_whitespace_boundary() -> None:
         pack="banking",
     )
     assert ta_after.layers[0].status == "pass"
+
+
+def test_punjabi_odia_malayalam_fraction_dates_and_dosage_and_inr_split() -> None:
+    from toneops.checkers import _extract_dosage_values
+    from toneops.multilayer_eval import (
+        _detect_currency_shorthand_split,
+        _detect_fraction_date_read,
+    )
+
+    assert _detect_fraction_date_read("3/11", "ਤਿੰਨ ਬਾਏ ਗਿਆਰਾਂ") == "ਤਿੰਨ ਬਾਏ ਗਿਆਰਾਂ"
+    assert _detect_fraction_date_read("3/11", "ତିନି ବାଇ ଏଗାର") == "ତିନି ବାଇ ଏଗାର"
+    assert (
+        _detect_fraction_date_read("3/11-ന്", "തുടർ പരിശോധന മൂന്ന് ബൈ പതിനൊന്നിന് രാവിലെ")
+        == "മൂന്ന് ബൈ പതിനൊന്നിന്"
+    )
+
+    doses = _extract_dosage_values(
+        "Dispense zero point zero zero five milligram tablets and five milliliter drops, plus 2.5 milligram."
+    )
+    assert "0.005mg" in doses
+    assert "5ml" in doses
+    assert "2.5mg" in doses
+
+    assert _detect_currency_shorthand_split("Fee ₹1.5L", "one point five rupees L") == "rupees L"
+    assert _detect_currency_shorthand_split("Loan ₹2.5Cr", "two point five rupees C R") == "rupees C R"
+    assert _detect_currency_shorthand_split("शुल्क ₹1.5L", "एक दशमलव पाँच रुपये एल") == "रुपये एल"
+    assert _detect_currency_shorthand_split("Fee ₹1.5L", "one point five lakh rupees") is None

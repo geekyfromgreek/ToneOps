@@ -390,10 +390,46 @@ _NUM_WORD_MAP: dict[str, int] = {
     "പതിനഞ്ച്": 15,
     "ഇരുപത്": 20,
     "മുപ്പത്": 30,
+    # Punjabi (Gurmukhi: pa-IN): 0-12 + 15, 20, 30
+    "ਸਿਫਰ": 0,
+    "ਸਿਫ਼ਰ": 0,
+    "ਇੱਕ": 1,
+    "ਦੋ": 2,
+    "ਤਿੰਨ": 3,
+    "ਚਾਰ": 4,
+    "ਪੰਜ": 5,
+    "ਛੇ": 6,
+    "ਸੱਤ": 7,
+    "ਅੱਠ": 8,
+    "ਨੌਂ": 9,
+    "ਦਸ": 10,
+    "ਗਿਆਰਾਂ": 11,
+    "ਬਾਰਾਂ": 12,
+    "ਪੰਦਰਾਂ": 15,
+    "ਵੀਹ": 20,
+    "ਤੀਹ": 30,
+    # Odia (od-IN): 0-12 + 15, 20, 30
+    "ଶୂନ୍ୟ": 0,
+    "ଶୂନ": 0,
+    "ଏକ": 1,
+    "ଦୁଇ": 2,
+    "ତିନି": 3,
+    "ଚାରି": 4,
+    "ପାଞ୍ଚ": 5,
+    "ଛଅ": 6,
+    "ସାତ": 7,
+    "ଆଠ": 8,
+    "ନଅ": 9,
+    "ଦଶ": 10,
+    "ଏଗାର": 11,
+    "ବାର": 12,
+    "ପନ୍ଦର": 15,
+    "କୋଡ଼ିଏ": 20,
+    "ତିରିଶ": 30,
 }
 
 _FRACTION_BY_RE = re.compile(
-    r"(?<!\S)([^\s,.;:!?()]+)\s+(?:by|बाय|বাই|બાય|బై|பை|ಬೈ|ബൈ)\s+([^\s,.;:!?()]+)",
+    r"(?<!\S)([^\s,.;:!?()]+)\s+(?:by|बाय|বাই|બાય|ਬਾਏ|ବାଇ|బై|பை|ಬೈ|ബൈ)\s+([^\s,.;:!?()]+)",
     re.IGNORECASE,
 )
 _CURRENCY_SHORTHAND_RE = re.compile(
@@ -550,13 +586,16 @@ def _extract_ifsc_codes(text: str) -> list[str]:
     return list(dict.fromkeys(_IFSC_RE.findall(normalize_digits(text).upper())))
 
 
+_INDIC_VIRAMAS = "्্્୍்్್്"
 _INDIC_NUM_WORDS_BY_LEN: tuple[tuple[str, int], ...] = tuple(
     sorted(
-        (
-            (word, val)
+        {
+            stem: val
             for word, val in _NUM_WORD_MAP.items()
             if len(word) >= 3 and any(ord(ch) > 127 for ch in word)
-        ),
+            for stem in (word, word.rstrip(_INDIC_VIRAMAS))
+            if len(stem) >= 3
+        }.items(),
         key=lambda kv: len(kv[0]),
         reverse=True,
     )
@@ -649,12 +688,14 @@ def _run_layer_1(input_text: str) -> tuple[LayerResult, list[str]]:
             status = "fail"
             attribution = "markup_leak"
 
-    # Check slash dates like 3/11.
-    slash_dates = _SLASH_DATE_RE.findall(normalize_digits(input_text))
+    # Check short slash dates like 3/11 (no year). Full DD/MM/YYYY dates do not trigger fraction reads.
+    slash_dates = [
+        (d, mo, yr)
+        for d, mo, yr in _SLASH_DATE_RE.findall(normalize_digits(input_text))
+        if not yr
+    ]
     if slash_dates:
-        samples = ", ".join(
-            f"{d}/{mo}" + (f"/{yr}" if yr else "") for d, mo, yr in slash_dates
-        )
+        samples = ", ".join(f"{d}/{mo}" for d, mo, _ in slash_dates)
         findings.append(
             f"Ambiguous slash date detected ({samples}); TTS may read it as a fraction (e.g. 'by')."
         )
@@ -790,13 +831,17 @@ def _run_layer_2(
 
     verb = verbatim_transcript
     cm = codemix_transcript
+    # Expand valid Indian currency shorthand (e.g. "Rs. 1.5 lakh" -> "Rs. 150000") consistently
+    # across input and transcripts so clean rewritten amounts match canonical rupee values.
+    verb_for_entity = _expand_currency_shorthand(verb) if verb.strip() else verb
+    cm_for_entity = _expand_currency_shorthand(cm) if cm.strip() else cm
     both_provided = bool(verb.strip() and cm.strip())
     indic_context = _is_indic_context(language, input_text, verb)
 
     for entity in detected_entities:
         total_checks += 1
-        m_verb = _match_entity_single_transcript(entity, verb) if verb.strip() else False
-        m_cm = _match_entity_single_transcript(entity, cm) if cm.strip() else False
+        m_verb = _match_entity_single_transcript(entity, verb_for_entity) if verb.strip() else False
+        m_cm = _match_entity_single_transcript(entity, cm_for_entity) if cm.strip() else False
 
         if both_provided:
             if m_verb and m_cm:
@@ -905,6 +950,23 @@ def _run_layer_2(
     )
 
 
+_CURRENCY_SPLIT_SPEECH_RE = re.compile(
+    r"(?:rupees?|रुपये|रुपया|रुपीज|रुपीज़|रुपीस|ਰੁਪੀਸ|ରୁପିସ୍|রুপিস|రూపీస్|ருப்பீஸ்|ರುಪೀಸ್|റുപ്പീസ്)"
+    r"\s+(?:c\s*\.?\s*r\.?|l|एल|எல்|ఎల్|ಎಲ್|എൽ|सी\s*आर)(?![A-Za-z0-9\u0900-\u0D7F])",
+    re.IGNORECASE,
+)
+
+
+def _detect_currency_shorthand_split(input_text: str, transcript: str) -> str | None:
+    """Detect Indian currency shorthand split aloud (e.g. ₹1.5L -> 'rupees L', ₹2.5Cr -> 'rupees C R')."""
+    if not transcript.strip():
+        return None
+    if not _CURRENCY_SHORTHAND_RE.search(normalize_digits(input_text)):
+        return None
+    match = _CURRENCY_SPLIT_SPEECH_RE.search(transcript)
+    return match.group(0).strip() if match else None
+
+
 def _run_layer_3(
     input_text: str,
     verbatim_transcript: str,
@@ -961,6 +1023,26 @@ def _run_layer_3(
     if frac_hit:
         findings.append(
             f"Slash date appears to have been verbalized as fraction '{frac_hit}'."
+        )
+        return (
+            LayerResult(
+                layer=3,
+                name=LAYER_NAMES[2],
+                status="fail",
+                score=25.0,
+                findings=findings,
+                attribution="template_ambiguity",
+            ),
+            None,
+        )
+
+    # Check Indian currency shorthand split (e.g. ₹1.5L -> "rupees L", ₹2.5Cr -> "rupees C R").
+    inr_split_hit = _detect_currency_shorthand_split(input_text, verbatim_transcript) or (
+        _detect_currency_shorthand_split(input_text, codemix_transcript)
+    )
+    if inr_split_hit:
+        findings.append(
+            f"Indian currency shorthand was split during normalization ('{inr_split_hit}' instead of lakh/crore)."
         )
         return (
             LayerResult(

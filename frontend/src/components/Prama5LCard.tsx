@@ -30,6 +30,12 @@ type RemediationStrategy =
   | "middleware_policy"
   | "none";
 
+interface RelatedModelRfc {
+  rfcId: string;
+  targetComponent: string;
+  summary: string;
+}
+
 interface InternalModelRfc {
   rfcId?: string;
   targetComponent?: string;
@@ -37,6 +43,7 @@ interface InternalModelRfc {
   architecturalProposal?: string[];
   researchCitations?: string[];
   acceptanceMetrics?: string[];
+  relatedRfcs?: RelatedModelRfc[];
 }
 
 interface RemediationPlan {
@@ -776,6 +783,22 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
                                 </li>
                               ))}
                             </ul>
+                          ) : null}
+                          {plan.internalModelRfc?.relatedRfcs &&
+                          plan.internalModelRfc.relatedRfcs.length > 0 ? (
+                            <div className="text-[11px] text-[var(--text)] pt-1 border-t border-[#6750B9]/20 space-y-1">
+                              <strong className="text-[#593DB8] dark:text-[#C4B5FD]">
+                                Co-occurring RFCs:
+                              </strong>
+                              {plan.internalModelRfc.relatedRfcs.map((rel) => (
+                                <div key={rel.rfcId} className="leading-snug">
+                                  <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 mr-1.5 rounded border border-[#6750B9]/40 bg-[var(--surface)] text-[#593DB8] dark:text-[#C4B5FD]">
+                                    {rel.rfcId}
+                                  </span>
+                                  <span className="text-[var(--text-muted)]">{rel.summary}</span>
+                                </div>
+                              ))}
+                            </div>
                           ) : null}
                           {plan.internalModelRfc?.researchCitations &&
                           plan.internalModelRfc.researchCitations.length > 0 ? (

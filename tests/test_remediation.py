@@ -280,3 +280,86 @@ def test_remediation_stt_slip_markdown_cites_thutmose_and_roundtrip_masking() ->
     assert "arXiv:2608.10606" in plan.implementation_markdown
     assert "SBIN0001234" in plan.implementation_markdown
     assert "\u2014" not in plan.implementation_markdown
+
+
+def test_remediation_code_snippets_parse_and_sdk_matches_sarvamai() -> None:
+    import ast
+    import re
+
+    scenarios = [
+        (
+            "keyterms_stt",
+            "Verify IFSC SBIN0001234.",
+            "Verify I F S C S B I N zero zero zero one two three four.",
+            "Verify IFSC SBI N 00001234.",
+            "en-IN",
+            "banking",
+        ),
+        (
+            "pronunciation_dict",
+            "Your ToneOps ID is 004190.",
+            "Your Tones ID is four one nine.",
+            "Your Tones ID is 419.",
+            "en-IN",
+            "banking",
+        ),
+        (
+            "middleware_policy",
+            "<exctied>Refund ₹1.5L cleared on 3/11. Call 24/7.",
+            "Less than exceed greater than refund one point five rupees L cleared on three by eleven.",
+            "Refund 1.5 rupees L cleared on 3/11.",
+            "en-IN",
+            "expressive",
+        ),
+        (
+            "model_voice_fallback",
+            "Your EMI is ₹1,840.",
+            "Your EMI is one thousand eight hundred forty rupees.",
+            "Your EMI is ₹1840.",
+            "en-IN",
+            "banking",
+        ),
+    ]
+    for expected_strategy, text, verb, mix, lang, pack in scenarios:
+        ttfa = 3500 if expected_strategy == "model_voice_fallback" else 400
+        plan = build_remediation_plan(
+            text,
+            verbatim_transcript=verb,
+            codemix_transcript=mix,
+            language=lang,
+            pack=pack,
+            ttfa_ms=ttfa,
+            case_id=f"TEST-{expected_strategy}",
+        )
+        assert plan.strategy == expected_strategy
+        py_blocks = re.findall(r"```python\n(.*?)```", plan.implementation_markdown, re.DOTALL)
+        assert len(py_blocks) >= 2
+        for block in py_blocks:
+            ast.parse(block)
+
+        # Ensure Section 6 assertion threshold never exceeds the real projected score.
+        m = re.search(r"assert plan\.projected_trust_score >= ([0-9.]+)", plan.implementation_markdown)
+        assert m is not None
+        assert plan.projected_trust_score >= float(m.group(1))
+
+        if expected_strategy == "pronunciation_dict":
+            code = py_blocks[0]
+            assert "file=" in code
+            assert "dictionary_id" in code
+            assert "name=" not in code
+            assert "data=" not in code
+
+        if expected_strategy == "middleware_policy":
+            ns: dict[str, object] = {}
+            exec(py_blocks[0], ns)  # noqa: S102 - testing locally generated snippet
+            fn = ns["normalize_for_indic_tts"]
+            assert callable(fn)
+            cleaned = fn("<happy>Hi</happy> <exctied>₹1.5L due 3/11, 24/7 [CHUCKL]")
+            assert "</happy>" not in cleaned
+            assert "<exctied>" not in cleaned
+            assert "Rs. 1.5 lakh" in cleaned
+            assert "3 November" in cleaned
+            assert "24 by 7" in cleaned
+            related = plan.internal_model_rfc.get("relatedRfcs") or []
+            assert any(r["rfcId"] == "RFC-TTS-TN-03" for r in related)
+            assert plan.projected_trust_score >= 90.0
