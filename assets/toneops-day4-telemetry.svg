@@ -26,7 +26,7 @@
     <circle cx="1080" cy="72" r="1.3"/><circle cx="210" cy="368" r="1.2"/><circle cx="980" cy="360" r="1.4"/>
   </g>
 
-  <text x="52" y="50" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="2.3" fill="#F6B26B">v2.1 CLOUD TELEMETRY  ·  LIVE ON RENDER</text>
+  <text x="52" y="50" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="2.3" fill="#F6B26B">v3.0 CLOUD TELEMETRY  ·  LIVE ON RENDER</text>
   <text x="1148" y="50" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#9BA6C9">UPSTASH REDIS + LANGFUSE v5 OTEL</text>
 
   <!-- Central Glow & Orbital Spokes -->
@@ -41,8 +41,8 @@
   <g transform="translate(600, 220)">
     <circle r="64" fill="#16142B" stroke="url(#telRing)" stroke-width="2.6"/>
     <text y="-14" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="2" fill="#B9A8FF">TONEOPS</text>
-    <text y="16" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#FFFFFF">v2.1</text>
-    <text y="36" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#58D6A4">97 TESTS OK</text>
+    <text y="16" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#FFFFFF">v3.0</text>
+    <text y="36" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#58D6A4">109 TESTS OK</text>
   </g>
 
   <!-- Widget 1 (Top-Left): Upstash Redis Donut Gauge -->
@@ -90,7 +90,7 @@
   <!-- Widget 4 (Bottom-Right): 8-Script Indic Date Guard Chips -->
   <g transform="translate(840, 238)">
     <rect width="308" height="118" rx="18" fill="#122724" stroke="#58D6A4" stroke-opacity="0.45"/>
-    <text x="20" y="28" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#58D6A4">8 SCRIPTS · 0-31 DAYS</text>
+    <text x="20" y="28" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#58D6A4">8 SCRIPTS · INDIC DATE GUARD</text>
     <text x="20" y="54" font-family="Georgia, serif" font-size="19" font-weight="700" fill="#FFFFFF">Indic Date Guard</text>
     <!-- 8 Locale Pill Grid -->
     <g transform="translate(20, 68)" font-family="ui-monospace, monospace" font-size="10" font-weight="700">

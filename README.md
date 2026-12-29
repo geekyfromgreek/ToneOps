@@ -114,7 +114,7 @@ Built from the ground up as **original, self-derived voice safety infrastructure
 | **L2: Dual-Mode Cross-Script Entity & Equivalence Verification** | `0.30` | Exact currency, PNR/IFSC/OTP, and decimal dosage parity across 9 Indic Unicode digit blocks and English spoken words/decimals with `delta_stt` concordance. |
 | **L3: Segment-Aligned Semantic & Word Error Decomposition** | `0.20` | Dual-STT `SequenceMatcher` similarity, literal markup leaks, 8-script fraction-date reads (`"three by eleven"` / `"மூன்று பை பதினொன்று"` / `"ત્રણ બાય અગિયાર"`), and root-cause attribution (`tts_bug`, `stt_slip`, `valid_variant`, `markup_leak`, `template_ambiguity`). |
 | **L4: Acoustic, Prosodic & Metamorphic Invariance Probe** | `0.15` | TTFA latency bands, duration-per-char speaking-rate anomalies (truncation/speedup/trailing audio), and inter-word timestamp silence gaps. |
-| **L5: Calibrated Judge Adjudication & Human-Anchor Loop** | `0.15` | Deterministic metamorphic invariants (`MR-1` comma stripping, `MR-2` tag sanitization, `MR-3` slash-date expansion, `MR-4` Indic digit idempotency), weighted **Trust Score (0-100)**, and verdict (`ship` / `review` / `block`). |
+| **L5: Calibrated Judge Adjudication, Self-Consistency & Human-Anchor Loop** | `0.15` | Deterministic metamorphic invariants (`MR-1` comma stripping, `MR-2` tag sanitization, `MR-3` slash-date expansion, `MR-4` Indic digit idempotency), weighted **Trust Score (0-100)**, and verdict (`ship` / `review` / `block`). |
 
 **Decision rules:**
 - **Root-Cause Attribution:** Every flagged clip is labeled with *why* it failed (`tts_bug`, `stt_slip`, `markup_leak`, `template_ambiguity`, `acoustic_anomaly`, or `valid_variant`).
@@ -156,7 +156,7 @@ Simply rewriting a sentence fixes **one prompt**, not the **system**. ToneOps (`
 | **Timing / latency glitch** (8 kHz spikes, cut-offs) | **`model_voice_fallback`:** Route synthesis to an alternate Bulbul model or tune `pace=0.95` | Yes |
 | **Template / markup trap** (`3/11`, `3/11க்குள்`, `<hapyp>`) | **`middleware_policy`:** Install a permanent pre-flight rule (`DD/MM` dates + tag guard) for all calls | Rewrites automatically |
 
-Verified live on Render (`POST /v1/remediate`): handles `null` optional fields (`200`), generates `pronunciation_dict` payloads for `tts_bug` (`200`), and catches Tamil agglutinative `3/11க்குள்` (`200`, `94.75 block`, projected `+21.5` lift with `3 November க்குள்`).
+Verified live on Render (`POST /v1/remediate`): handles `null` optional fields (`200`, `none`/`ship`), generates `pronunciation_dict` payloads for `tts_bug` (`BANK-EN-01`: `58.0` -> `92.0`, `+34.0`), and catches Tamil agglutinative `3/11க்குள்` (`200`, rewrite `3 November க்குள்`, `+21.5` lift: `73.25` -> `94.75 block` when `ttfaMs: 2887` retains the L4 latency flag, or `78.5 block` -> `100.0 ship` without `ttfaMs`).
 
 ---
 
@@ -168,10 +168,11 @@ Verified live on Render (`POST /v1/remediate`): handles `null` optional fields (
 
 All **24 showcase clips** in [`frontend/public/sample-audio/`](frontend/public/sample-audio/) are real synthesized WAV files across **11 Indian locales** (`18 pass | 4 fail | 2 review`; `15 bulbul:v4-flash | 7 beta-voice | 2 bulbul:v3`):
 
-- **`ADV-TAG-LEAK-HI` (`FAIL`):** Misspelled emotion tag `<hapyp>` leaked into speech as `"Less than happy, greater than..."` with no warning while `[LAUGHH]` was normalized.
+- **`ADV-TAG-LEAK-HI` (`FAIL`):** On `bulbul:v4-flash` (`hi-IN`), `<happy>` leaked literally into speech (`"Less than happy, greater than..."` in `codemix`, `"लेस दैन हैप्पी ग्रेटर दैन..."` in `verbatim`), while `[LAUGH]` was misheard as `LAH` / `एल ए एच`.
+- **`BETA-TAG-EN` (`FAIL`):** On `beta-voice` (`en-IN`), misspelled `<hapyp>` leaked aloud as `"Less than, happy, greater than."` with no typo warning, while `[LAUGHH]` was autocorrected cleanly.
 - **`ADV-DATE-SLASH-EN` (`FAIL`):** Numeric slash date `3/11` was spoken as `"three by eleven"` instead of `3 November`.
 - **`ADV-IFSC-EN` (`REVIEW`):** `verbatim` STT heard 3 zeros (`S B I N zero zero zero one two three four`), whereas `codemix` STT inserted a 4th zero (`SBIN00001234`).
-- **`ADV-ABBR-EN` (`REVIEW`):** `codemix` STT returned `"fifty THOUSAND Rupees To AccountEnding Zero Zero Four Two"` on `bulbul:v3`.
+- **`ADV-ABBR-EN` (`REVIEW`):** `codemix` STT returned `"Transfer fifty THOUSAND Rupees To AccountEnding Zero Zero Four Two"` on `bulbul:v3`.
 
 **Cross-lingual slash-date confirmation (6/6 languages tested):**
 
@@ -210,7 +211,7 @@ Because `codemix` silently converted the spoken fraction back to `3/11` on **5/5
 Audit **any** voice agent through ToneOps (also accessible in the web app under **Test your voice agent -> External / Custom Agent**):
 
 - **External HTTPS Webhook (`POST /v1/audit-webhook`):** Connect any third-party voice API with 5 security guards (SSRF blocking private/loopback/metadata IPs, memory-only `SecretStr` auth token, `follow_redirects=False`, `20s` timeout, `10 MB` cap, and audio magic-byte validation).
-- **BYO Audio Upload (`POST /v1/audit-audio`):** Upload `.wav`, `.mp3`, or `.webm` files directly from any provider to run dual `Saaras` STT + `PRAMA-5L` scoring.
+- **BYO Audio Upload (`POST /v1/audit-audio`):** Upload `.wav`, `.mp3`, `.webm`, `.ogg`, or `.flac` files directly from any provider to run dual `Saaras` STT + `PRAMA-5L` scoring.
 - **Tracing Telemetry (`GET /v1/tracing/stats`):** Live Langfuse Cloud v5 OpenTelemetry tracer status with zero secret exposure.
 - **`toneops` CLI ([`src/toneops/cli.py`](src/toneops/cli.py), packaged via [`pyproject.toml`](pyproject.toml)):** Colored terminal dashboards with `--json`, `--no-color`, `--timeout`, and `TONEOPS_API_URL` support. Exit codes: `0` (`pass`/`ship`/`ok`), `1` (`fail`/`block`/threshold violation), `2` (usage/I/O/HTTP error).
 
@@ -262,8 +263,8 @@ toneops audit --expect "Your EMI is ₹1,840" --heard "Your EMI is 1840"
 toneops audit --file clip.wav --expect "Due on 3/11" --min-trust 80
 toneops audit --webhook https://agent.example/tts --expect "Due on 3/11" --auth-env AGENT_TOKEN
 
-# CI regression gate with allowlist and GitHub Actions step summary
-toneops gate frontend/src/lib/realShowcase.json --min-trust 70 --allow-ids ADV-TAG-LEAK-HI,ADV-DATE-SLASH-EN
+# CI regression gate with allowlist matching .github/workflows/ci.yml
+toneops gate frontend/src/lib/realShowcase.json --min-trust 70 --allow-ids ADV-DATE-SLASH-EN,ADV-TAG-LEAK-HI,BETA-DATE-EN,BETA-TAG-EN
 
 # Model scorecard, recent runs, methodology, and environment diagnostics
 toneops scorecard
@@ -297,7 +298,7 @@ toneops doctor
 - **API & Health:** [toneops.onrender.com/health](https://toneops.onrender.com/health) (FastAPI in Docker with thread-safe `CreditBreaker`)
 - **OpenAPI Spec:** [toneops.onrender.com/docs](https://toneops.onrender.com/docs)
 
-**Persistence note:** On Render's free tier, the local SQLite database (`sqlite:///./data/toneops.db`) is **ephemeral** and resets on container restarts or redeploys. **Upstash Redis** (TTS/STT cache) and **Langfuse Cloud** (evaluation traces and scores) persist externally across deploys.
+**Persistence note:** On Render's free tier, the local SQLite database (`data/toneops.db`, resolved from `AUDIO_ROOT.parent / "toneops.db"`; `DATABASE_URL` in `config.py` is not currently wired to `ToneOpsStore`) is **ephemeral** and resets on container restarts or redeploys. **Upstash Redis** (TTS/STT cache) and **Langfuse Cloud** (evaluation traces and scores) persist externally across deploys.
 
 `SARVAM_API_KEY`, `TONEOPS_BETA_TTS_MODEL`, `LANGFUSE_SECRET_KEY`, and `REDIS_URL` live strictly in backend `SecretStr` / server env configuration and never reach the browser bundle.
 

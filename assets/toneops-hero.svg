@@ -36,7 +36,7 @@
   <!-- Top editorial masthead bar -->
   <circle cx="62" cy="56" r="5" fill="#6750B9"/>
   <text x="76" y="60" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.6" fill="#6750B9">TONEOPS  /  VOICE SAFETY HARNESS</text>
-  <text x="1138" y="60" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6F687D">v2.1  ·  PRAMA-5L  ·  11 INDIAN LOCALES</text>
+  <text x="1138" y="60" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6F687D">v3.0  ·  PRAMA-5L  ·  11 INDIAN LOCALES</text>
   <line x1="56" y1="78" x2="1144" y2="78" stroke="#DDD4C8" stroke-width="1"/>
 
   <!-- Left editorial headline -->
