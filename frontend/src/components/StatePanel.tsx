@@ -28,7 +28,7 @@ export function StatePanel({
       <div
         role="status"
         aria-live="polite"
-        className="border border-[var(--border)] bg-[var(--surface)] rounded p-5 space-y-3"
+        className="border border-[var(--border)] bg-[var(--surface)] rounded-2xl p-5 space-y-3"
       >
         <p className="text-sm text-[var(--text-muted)]">{loadingText}</p>
         <div className="space-y-2 animate-pulse">
@@ -42,7 +42,7 @@ export function StatePanel({
 
   if (state === "empty") {
     return (
-      <div className="border border-[var(--border)] bg-[var(--surface)] rounded p-6">
+      <div className="border border-[var(--border)] bg-[var(--surface)] rounded-2xl p-6">
         <h2 className="text-sm font-semibold text-[var(--text)]">{emptyTitle}</h2>
         <p className="mt-1 text-sm text-[var(--text-muted)]">{emptyDetail}</p>
       </div>
@@ -53,7 +53,7 @@ export function StatePanel({
     return (
       <div
         role="alert"
-        className="border border-[var(--fail)]/40 bg-[var(--fail-bg)] rounded p-5 flex flex-wrap items-center justify-between gap-3"
+        className="border border-[var(--fail)]/40 bg-[var(--fail-bg)] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3"
       >
         <div>
           <p className="text-sm font-semibold text-[var(--fail)]">Could not load view</p>
@@ -63,7 +63,7 @@ export function StatePanel({
           <button
             type="button"
             onClick={onRetry}
-            className="px-3 py-1.5 text-sm font-medium rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-subtle)]"
+            className="px-4 py-1.5 text-sm font-medium rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-subtle)] cursor-pointer"
           >
             Retry
           </button>
@@ -77,7 +77,7 @@ export function StatePanel({
       {state === "partial" ? (
         <div
           role="status"
-          className="border border-[var(--review)]/40 bg-[var(--review-bg)] rounded px-3.5 py-2.5 text-sm text-[var(--text)]"
+          className="border border-[var(--review)]/40 bg-[var(--review-bg)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--text)]"
         >
           <span className="font-semibold text-[var(--review)]">Partial data: </span>
           {partialBannerText}

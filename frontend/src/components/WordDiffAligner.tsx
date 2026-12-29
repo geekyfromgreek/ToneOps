@@ -92,7 +92,7 @@ export function WordDiffAligner({
                     )
                   }
                   aria-expanded={isSelected}
-                  className={`text-left px-2.5 py-1.5 rounded border transition-colors duration-150 ${containerClass}`}
+                  className={`text-left px-2.5 py-1.5 rounded-lg border transition-colors duration-150 cursor-pointer ${containerClass}`}
                 >
                   <div className="text-sm font-medium text-[var(--text)]">{word.expected}</div>
                   <div className="mt-1 pt-1 border-t border-[var(--fail)]/30 text-sm font-semibold text-[var(--fail)]">
@@ -105,7 +105,7 @@ export function WordDiffAligner({
             return (
               <div
                 key={`${word.index}-${word.expected}`}
-                className={`px-2.5 py-1.5 rounded border transition-colors duration-150 ${containerClass}`}
+                className={`px-2.5 py-1.5 rounded-lg border transition-colors duration-150 ${containerClass}`}
               >
                 <div className="text-sm font-medium text-[var(--text)]">{word.expected}</div>
                 <div className="mt-1 pt-1 border-t border-[var(--border)] text-sm text-[var(--text-muted)]">
@@ -127,13 +127,13 @@ export function WordDiffAligner({
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="overflow-hidden"
           >
-            <div className="border border-[var(--fail)]/40 bg-[var(--fail-bg)] rounded p-3.5 space-y-2">
+            <div className="border border-[var(--fail)]/40 bg-[var(--fail-bg)] rounded-xl p-3.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold text-[var(--fail)]">
                     Failed field: {selectedField.fieldName}
                   </span>
-                  <span className="text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
+                  <span className="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
                     {selectedField.fieldType}
                   </span>
                 </div>
@@ -141,7 +141,7 @@ export function WordDiffAligner({
                   <button
                     type="button"
                     onClick={() => onSelectField(selectedField.id, selectedField.startSec)}
-                    className="text-xs font-medium text-[var(--action)] hover:underline tabular-nums"
+                    className="text-xs font-medium text-[#593DB8] dark:text-[#C4B5FD] hover:underline tabular-nums cursor-pointer"
                   >
                     Jump to {selectedField.startSec.toFixed(2)}s
                   </button>

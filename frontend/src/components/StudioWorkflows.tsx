@@ -52,6 +52,7 @@ const STUDIO_TABS: Array<{ id: StudioTab; label: string }> = [
 ];
 
 export function StudioWorkflows({
+  dataMode = "sample",
   liveAvailable,
   betaVoiceConfigured,
   onRunCreated,
@@ -59,6 +60,7 @@ export function StudioWorkflows({
   onTabChange,
   onSwitchToLive,
 }: {
+  dataMode?: "live" | "sample";
   liveAvailable: boolean;
   betaVoiceConfigured: boolean;
   onRunCreated?: (runId: string) => void;
@@ -86,6 +88,7 @@ export function StudioWorkflows({
   const [useBeta, setUseBeta] = useState(true);
   const [lastRunId, setLastRunId] = useState<string | null>(null);
   const [lastSummary, setLastSummary] = useState<string | null>(null);
+  const [lastSummaryTab, setLastSummaryTab] = useState<StudioTab | null>(null);
 
   // Tab 2: Doc -> Test Suite (text + file upload)
   const [docText, setDocText] = useState(
@@ -178,6 +181,7 @@ export function StudioWorkflows({
       );
       const executed = await executeRun(created.data.id);
       setLastRunId(executed.data.id);
+      setLastSummaryTab(tab);
       setLastSummary(
         `Audited ${executed.data.completedCases} case(s) with ${model} | ${executed.data.failedCount} fail · ${executed.data.reviewCount} review · ${executed.data.passCount} pass | ${executed.data.creditsUsed.toFixed(2)} cr`,
       );
@@ -205,6 +209,7 @@ export function StudioWorkflows({
         translateModel: "mayura:v1",
       });
       setLastRunId(run.id);
+      setLastSummaryTab("translate");
       const first = run.items[0];
       setLastSummary(
         first
@@ -332,12 +337,16 @@ export function StudioWorkflows({
   const liveNotice =
     !liveAvailable && tab !== "studio" ? (
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-xs text-[var(--text-muted)]">
-        <span>Requires a connected Live Sarvam backend to run this workflow.</span>
-        {onSwitchToLive ? (
+        <span>
+          {dataMode === "live"
+            ? "Live backend Sarvam API key is not configured on this server."
+            : "Requires a connected Live Sarvam backend to run this workflow."}
+        </span>
+        {dataMode === "sample" && onSwitchToLive ? (
           <button
             type="button"
             onClick={onSwitchToLive}
-            className="font-semibold text-[var(--accent)] dark:text-[#C4B5FD] hover:underline cursor-pointer"
+            className="font-semibold text-[#593DB8] dark:text-[#C4B5FD] hover:underline cursor-pointer"
           >
             Switch to Live
           </button>
@@ -370,9 +379,11 @@ export function StudioWorkflows({
             return (
               <button
                 key={item.id}
+                id={`studio-tab-${item.id}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls={`studio-panel-${item.id}`}
                 onClick={() => setTab(item.id)}
                 className={`px-3.5 py-1.5 rounded-full font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   active
@@ -390,7 +401,12 @@ export function StudioWorkflows({
       {liveNotice}
 
       {tab === "translate" ? (
-        <div className="space-y-3">
+        <div
+          id="studio-panel-translate"
+          role="tabpanel"
+          aria-labelledby="studio-tab-translate"
+          className="space-y-3"
+        >
           <textarea
             rows={2}
             value={srcText}
@@ -417,7 +433,7 @@ export function StudioWorkflows({
             </div>
             <button
               type="button"
-              disabled={!liveAvailable || busy}
+              disabled={!liveAvailable || busy || !srcText.trim()}
               onClick={handleTranslateAudit}
               className="pixgro-cta px-5 py-2 text-xs font-semibold rounded-full text-white disabled:opacity-50 disabled:shadow-none disabled:transform-none cursor-pointer disabled:cursor-not-allowed"
             >
@@ -428,7 +444,12 @@ export function StudioWorkflows({
       ) : null}
 
       {tab === "doc" ? (
-        <div className="space-y-3">
+        <div
+          id="studio-panel-doc"
+          role="tabpanel"
+          aria-labelledby="studio-tab-doc"
+          className="space-y-3"
+        >
           <textarea
             rows={3}
             value={docText}
@@ -454,15 +475,17 @@ export function StudioWorkflows({
               </select>
 
               <label
-                className={`px-3.5 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] transition-colors ${
-                  busy ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-[var(--accent)]"
+                className={`px-3.5 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] transition-colors focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-offset-2 ${
+                  !liveAvailable || busy
+                    ? "opacity-50 cursor-not-allowed"
+                    : "cursor-pointer hover:border-[var(--accent)]"
                 }`}
               >
                 Upload .txt / .csv / .pdf
                 <input
                   type="file"
                   accept=".txt,.csv,.md,.json,.pdf,text/plain,application/pdf"
-                  disabled={busy}
+                  disabled={!liveAvailable || busy}
                   className="sr-only"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
@@ -473,15 +496,15 @@ export function StudioWorkflows({
               </label>
 
               <label
-                className={`px-3.5 py-2 text-xs font-medium rounded-full border border-[var(--accent)]/45 bg-[var(--accent-soft)] text-[#593DB8] dark:text-[#C4B5FD] transition-opacity ${
-                  busy ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:opacity-90"
+                className={`px-3.5 py-2 text-xs font-medium rounded-full border border-[var(--accent)]/45 bg-[var(--accent-soft)] text-[#593DB8] dark:text-[#C4B5FD] transition-opacity focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-offset-2 ${
+                  !liveAvailable || busy ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:opacity-90"
                 }`}
               >
                 Parse with Document AI
                 <input
                   type="file"
                   accept=".pdf,.png,.jpg,.jpeg,.webp"
-                  disabled={busy}
+                  disabled={!liveAvailable || busy}
                   className="sr-only"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
@@ -494,7 +517,7 @@ export function StudioWorkflows({
 
             <button
               type="button"
-              disabled={!liveAvailable || busy}
+              disabled={!liveAvailable || busy || !docText.trim()}
               onClick={handleDocExtract}
               className="pixgro-cta px-5 py-2 text-xs font-semibold rounded-full text-white disabled:opacity-50 disabled:shadow-none disabled:transform-none cursor-pointer disabled:cursor-not-allowed"
             >
@@ -574,7 +597,12 @@ export function StudioWorkflows({
       ) : null}
 
       {tab === "dictate" ? (
-        <div className="space-y-3">
+        <div
+          id="studio-panel-dictate"
+          role="tabpanel"
+          aria-labelledby="studio-tab-dictate"
+          className="space-y-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <button
@@ -590,15 +618,17 @@ export function StudioWorkflows({
                 {recording ? "Stop & Transcribe" : "Record voice note"}
               </button>
               <label
-                className={`px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] transition-colors ${
-                  busy ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-[var(--accent)]"
+                className={`px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] transition-colors focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-offset-2 ${
+                  !liveAvailable || busy
+                    ? "opacity-50 cursor-not-allowed"
+                    : "cursor-pointer hover:border-[var(--accent)]"
                 }`}
               >
                 Upload WAV / WebM
                 <input
                   type="file"
                   accept="audio/*"
-                  disabled={busy}
+                  disabled={!liveAvailable || busy}
                   className="sr-only"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
@@ -654,7 +684,7 @@ export function StudioWorkflows({
         </div>
       ) : null}
 
-      {tab !== "studio" && lastSummary ? (
+      {tab !== "studio" && lastSummary && lastSummaryTab === tab ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs text-[var(--text)]">
           <span>{lastSummary}</span>
           {lastRunId ? (
@@ -669,17 +699,27 @@ export function StudioWorkflows({
       ) : null}
 
       {tab === "studio" ? (
-        <div className="space-y-3">
+        <div
+          id="studio-panel-studio"
+          role="tabpanel"
+          aria-labelledby="studio-tab-studio"
+          className="space-y-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs text-[var(--text-muted)]">
               QA gate catalog for generated multilingual WAV assets ({assets.length}{" "}
               {assetsSource === "live" ? "live" : "showcase"} clips).
             </div>
-            <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]">
+            <div
+              role="group"
+              aria-label="Filter studio assets by QA status"
+              className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]"
+            >
               {(["all", "fail", "review", "pass"] as const).map((status) => (
                 <button
                   key={status}
                   type="button"
+                  aria-pressed={assetFilter === status}
                   onClick={() => setAssetFilter(status)}
                   className={`px-2.5 py-1 rounded-full font-medium capitalize cursor-pointer ${
                     assetFilter === status
@@ -693,56 +733,77 @@ export function StudioWorkflows({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
-            {assets
-              .filter((a) => (assetFilter === "all" ? true : a.qaStatus === assetFilter))
-              .map((asset) => {
-                const badgeClass =
-                  asset.qaStatus === "pass"
-                    ? "bg-[var(--pass-bg)] text-[var(--pass)]"
-                    : asset.qaStatus === "review"
-                      ? "bg-[var(--review-bg)] text-[var(--review)]"
-                      : "bg-[var(--fail-bg)] text-[var(--fail)]";
-                return (
-                  <div
-                    key={asset.assetId}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 space-y-2"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[var(--text)] truncate">
-                        {asset.caseId}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}`}
-                      >
-                        {asset.qaStatus}
-                      </span>
+          {(() => {
+            const filteredAssets = assets.filter((a) =>
+              assetFilter === "all" ? true : a.qaStatus === assetFilter,
+            );
+            if (filteredAssets.length === 0) {
+              return (
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-6 text-center text-xs text-[var(--text-muted)] space-y-2">
+                  <p>No clips match the &ldquo;{assetFilter}&rdquo; filter.</p>
+                  {assetFilter !== "all" ? (
+                    <button
+                      type="button"
+                      onClick={() => setAssetFilter("all")}
+                      className="font-semibold text-[#593DB8] dark:text-[#C4B5FD] hover:underline cursor-pointer"
+                    >
+                      Show all clips
+                    </button>
+                  ) : null}
+                </div>
+              );
+            }
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
+                {filteredAssets.map((asset) => {
+                  const badgeClass =
+                    asset.qaStatus === "pass"
+                      ? "bg-[var(--pass-bg)] text-[var(--pass)]"
+                      : asset.qaStatus === "review"
+                        ? "bg-[var(--review-bg)] text-[var(--review)]"
+                        : "bg-[var(--fail-bg)] text-[var(--fail)]";
+                  return (
+                    <div
+                      key={asset.assetId}
+                      className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[var(--text)] truncate">
+                          {asset.caseId}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}`}
+                        >
+                          {asset.qaStatus}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        {asset.model} · {asset.language} · {asset.pack} ·{" "}
+                        {asset.durationSec.toFixed(1)}s
+                      </div>
+                      <audio
+                        controls
+                        preload="none"
+                        src={resolveAudioUrl(asset.audioUrl)}
+                        className="w-full h-8"
+                      />
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-[var(--text-muted)]">
+                          Human: {asset.humanLabel.replace("_", " ")}
+                        </span>
+                        <Link
+                          href={`/runs/${asset.runId}`}
+                          className="text-[#593DB8] dark:text-[#C4B5FD] hover:underline font-semibold"
+                        >
+                          Inspect
+                        </Link>
+                      </div>
                     </div>
-                    <div className="text-[11px] text-[var(--text-muted)]">
-                      {asset.model} · {asset.language} · {asset.pack} ·{" "}
-                      {asset.durationSec.toFixed(1)}s
-                    </div>
-                    <audio
-                      controls
-                      preload="none"
-                      src={resolveAudioUrl(asset.audioUrl)}
-                      className="w-full h-8"
-                    />
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[var(--text-muted)]">
-                        Human: {asset.humanLabel.replace("_", " ")}
-                      </span>
-                      <Link
-                        href={`/runs/${asset.runId}`}
-                        className="text-[var(--accent)] dark:text-[#C4B5FD] hover:underline font-semibold"
-                      >
-                        Inspect
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </div>
       ) : null}
 

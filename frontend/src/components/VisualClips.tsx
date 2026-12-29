@@ -14,12 +14,17 @@ export function ScrollProductStage() {
           Live case: BANK-HI-01 (bulbul:v4-flash)
         </span>
 
-        <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5">
+        <div
+          role="group"
+          aria-label="Compare before and after fix"
+          className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5"
+        >
           <button
             type="button"
+            aria-pressed={mode === "before"}
             onClick={() => setMode("before")}
-            className={`relative px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 ${
-              mode === "before" ? "text-white" : "text-[var(--text-muted)]"
+            className={`relative px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 cursor-pointer ${
+              mode === "before" ? "text-white" : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
             {mode === "before" ? (
@@ -33,9 +38,10 @@ export function ScrollProductStage() {
           </button>
           <button
             type="button"
+            aria-pressed={mode === "after"}
             onClick={() => setMode("after")}
-            className={`relative px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 ${
-              mode === "after" ? "text-white" : "text-[var(--text-muted)]"
+            className={`relative px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 cursor-pointer ${
+              mode === "after" ? "text-white" : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
             {mode === "after" ? (

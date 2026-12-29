@@ -98,6 +98,11 @@ export function RunForm({
   const primaryModel = models[0] ?? "bulbul:v4-flash";
   const speakerOptions = SAMPLE_SPEAKERS_BY_MODEL[primaryModel];
   const [speaker, setSpeaker] = useState<string>(speakerOptions[0]);
+  useEffect(() => {
+    if (!speakerOptions.includes(speaker as never)) {
+      setSpeaker(speakerOptions[0]);
+    }
+  }, [speakerOptions, speaker]);
   const [creditCap, setCreditCap] = useState<number>(Math.min(40, maxCreditCap));
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -261,9 +266,11 @@ export function RunForm({
             return (
               <button
                 key={tabItem.id}
+                id={`launcher-tab-${tabItem.id}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls={`launcher-panel-${tabItem.id}`}
                 onClick={() => setInputMode(tabItem.id)}
                 className={`px-3.5 py-1.5 rounded-full font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                   active
@@ -279,13 +286,20 @@ export function RunForm({
 
         <span className="text-xs font-mono-tech text-[var(--text-muted)]">
           {dataMode === "live"
-            ? `Live Sarvam API · Day ${hackathonDay} cap ${maxCreditCap} cr`
+            ? liveAvailable
+              ? `Live Sarvam API · Day ${hackathonDay} cap ${maxCreditCap} cr`
+              : "Live backend key not configured"
             : "Showcase preview mode"}
         </span>
       </div>
 
       {inputMode === "external" ? (
-        <div className="space-y-4">
+        <div
+          id="launcher-panel-external"
+          role="tabpanel"
+          aria-labelledby="launcher-tab-external"
+          className="space-y-4"
+        >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1 max-w-2xl">
               <h3 className="text-sm font-semibold text-[var(--text)]">
@@ -301,10 +315,14 @@ export function RunForm({
               <button
                 type="button"
                 onClick={onSwitchToLive}
-                className="shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-full border border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)] dark:text-[#C4B5FD] hover:opacity-90 transition-opacity cursor-pointer"
+                className="shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-full border border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[#593DB8] dark:text-[#C4B5FD] hover:opacity-90 transition-opacity cursor-pointer"
               >
                 Switch to Live API
               </button>
+            ) : !externalReady && dataMode === "live" ? (
+              <span className="shrink-0 px-3 py-1 text-[11px] font-medium rounded-full border border-[var(--fail)]/35 bg-[var(--fail-bg)] text-[var(--fail)]">
+                Server API key missing
+              </span>
             ) : null}
           </div>
 
@@ -381,7 +399,9 @@ export function RunForm({
                 <span className="text-[11px] text-[var(--text-muted)]">
                   {externalReady
                     ? "SSRF-guarded POST to your endpoint."
-                    : "Requires Live API backend."}
+                    : dataMode === "live"
+                      ? "Backend Sarvam key required."
+                      : "Requires Live API backend."}
                 </span>
                 <button
                   type="button"
@@ -407,11 +427,17 @@ export function RunForm({
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  {extBusy === "upload" ? "Uploading and auditing..." : "WAV / MP3 / WebM"}
+                  {extBusy === "upload"
+                    ? "Uploading and auditing..."
+                    : externalReady
+                      ? "WAV / MP3 / WebM"
+                      : dataMode === "live"
+                        ? "Backend Sarvam key required."
+                        : "Requires Live API backend."}
                 </span>
                 <label
-                  className={`inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] transition-colors ${
-                    extBusy !== null || !extExpected.trim()
+                  className={`inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] transition-colors focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-offset-2 ${
+                    !externalReady || extBusy !== null || !extExpected.trim()
                       ? "opacity-50 cursor-not-allowed"
                       : "cursor-pointer hover:border-[var(--accent)]"
                   }`}
@@ -420,7 +446,7 @@ export function RunForm({
                   <input
                     type="file"
                     accept="audio/*"
-                    disabled={extBusy !== null || !extExpected.trim()}
+                    disabled={!externalReady || extBusy !== null || !extExpected.trim()}
                     className="sr-only"
                     onChange={(e) => {
                       const f = e.target.files?.[0];
@@ -473,7 +499,13 @@ export function RunForm({
           ) : null}
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          id={`launcher-panel-${inputMode}`}
+          role="tabpanel"
+          aria-labelledby={`launcher-tab-${inputMode}`}
+          onSubmit={handleSubmit}
+          className="space-y-4"
+        >
           {inputMode === "custom" ? (
             <div className="space-y-3">
               <label className="block space-y-1.5 text-sm">

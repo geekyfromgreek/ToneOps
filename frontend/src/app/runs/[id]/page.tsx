@@ -31,6 +31,7 @@ export default function InspectorPage() {
   const [playToggleSeq, setPlayToggleSeq] = useState(0);
   const [currentSec, setCurrentSec] = useState(0);
   const [retestingId, setRetestingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [exported, setExported] = useState(false);
 
   useEffect(() => {
@@ -82,6 +83,7 @@ export default function InspectorPage() {
     setActiveTrack("before");
     setCurrentSec(0);
     setSeekRequest(null);
+    setActionError(null);
   }, []);
 
   const flaggedItems = useMemo(
@@ -121,19 +123,27 @@ export default function InspectorPage() {
   }, [moveFailure]);
 
   const handleLabelChange = async (evalId: string, label: HumanLabel) => {
-    await submitHumanReview(evalId, label, isSampleData, run?.id);
-    setRun((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        items: prev.items.map((item) =>
-          item.id === evalId ? { ...item, humanLabel: label } : item,
-        ),
-      };
-    });
+    setActionError(null);
+    try {
+      await submitHumanReview(evalId, label, isSampleData, run?.id);
+      setRun((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          items: prev.items.map((item) =>
+            item.id === evalId ? { ...item, humanLabel: label } : item,
+          ),
+        };
+      });
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Could not save human verdict. Please retry.",
+      );
+    }
   };
 
   const handleRetest = async (evalId: string) => {
+    setActionError(null);
     setRetestingId(evalId);
     try {
       const targetItem = run?.items.find((i) => i.id === evalId);
@@ -150,6 +160,10 @@ export default function InspectorPage() {
         });
         setActiveTrack("after");
       }
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Retest with fix failed. Please check the backend.",
+      );
     } finally {
       setRetestingId(null);
     }
@@ -285,8 +299,8 @@ export default function InspectorPage() {
         {allItems.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Queue Rail */}
-            <aside className="lg:col-span-3 lg:sticky lg:top-6 rounded-[26px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-sm">
-              <div className="px-4 py-3 border-b border-[var(--border)] space-y-2.5">
+            <aside className="lg:col-span-3 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:flex lg:flex-col rounded-[26px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-sm">
+              <div className="shrink-0 px-4 py-3 border-b border-[var(--border)] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[var(--text)]">Case queue</span>
                   <span className="text-xs text-[var(--text-muted)] tabular-nums">
@@ -299,9 +313,11 @@ export default function InspectorPage() {
                   className="grid grid-cols-2 rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]"
                 >
                   <button
+                    id="queue-tab-all"
                     type="button"
                     role="tab"
                     aria-selected={filterMode === "all"}
+                    aria-controls="case-queue-list"
                     onClick={() => setFilterMode("all")}
                     className={`relative px-2.5 py-1 font-medium rounded-full transition-colors cursor-pointer ${
                       filterMode === "all"
@@ -319,9 +335,11 @@ export default function InspectorPage() {
                     <span className="relative z-10">All ({counts.total})</span>
                   </button>
                   <button
+                    id="queue-tab-flagged"
                     type="button"
                     role="tab"
                     aria-selected={filterMode === "flagged"}
+                    aria-controls="case-queue-list"
                     onClick={() => setFilterMode("flagged")}
                     className={`relative px-2.5 py-1 font-medium rounded-full transition-colors cursor-pointer ${
                       filterMode === "flagged"
@@ -340,14 +358,19 @@ export default function InspectorPage() {
                   </button>
                 </div>
               </div>
-              <div className="divide-y divide-[var(--border)]">
+              <div
+                id="case-queue-list"
+                role="tabpanel"
+                aria-labelledby={`queue-tab-${filterMode}`}
+                className="divide-y divide-[var(--border)] lg:overflow-y-auto flex-1"
+              >
                 {items.length === 0 ? (
                   <div className="px-4 py-6 text-xs text-[var(--text-muted)] text-center space-y-2">
                     <p>No flagged clips in this run.</p>
                     <button
                       type="button"
                       onClick={() => setFilterMode("all")}
-                      className="text-[var(--accent)] dark:text-[#C4B5FD] font-semibold hover:underline cursor-pointer"
+                      className="text-[#593DB8] dark:text-[#C4B5FD] font-semibold hover:underline cursor-pointer"
                     >
                       Show all clips
                     </button>
@@ -361,8 +384,9 @@ export default function InspectorPage() {
                     <button
                       key={item.id}
                       type="button"
+                      aria-current={active ? "true" : undefined}
                       onClick={() => selectCase(item)}
-                      className={`w-full text-left px-4 py-3.5 transition-colors duration-150 space-y-2 ${
+                      className={`w-full text-left px-4 py-3.5 transition-colors duration-150 space-y-2 cursor-pointer ${
                         active
                           ? "bg-[var(--accent-soft)] border-l-[3px] border-l-[var(--accent)]"
                           : "hover:bg-[var(--bg)]/60"
@@ -519,59 +543,69 @@ export default function InspectorPage() {
               ) : null}
 
               {/* Human Verdict & Repair Action Dock */}
-              <div className="rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-[var(--text-muted)] mr-1 w-full sm:w-auto">
-                    Human verdict:
-                  </span>
-                  <button
-                    type="button"
-                    aria-pressed={selectedItem.humanLabel === "confirmed_bug"}
-                    onClick={() => handleLabelChange(selectedItem.id, "confirmed_bug")}
-                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
-                      selectedItem.humanLabel === "confirmed_bug"
-                        ? "border-[var(--fail)] bg-[var(--fail-bg)] text-[var(--fail)]"
-                        : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
-                    }`}
-                  >
-                    Mark as bug
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={selectedItem.humanLabel === "stt_error"}
-                    onClick={() => handleLabelChange(selectedItem.id, "stt_error")}
-                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
-                      selectedItem.humanLabel === "stt_error"
-                        ? "border-[var(--review)] bg-[var(--review-bg)] text-[var(--review)]"
-                        : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
-                    }`}
-                  >
-                    STT misheard
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={selectedItem.humanLabel === "valid_variant"}
-                    onClick={() => handleLabelChange(selectedItem.id, "valid_variant")}
-                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
-                      selectedItem.humanLabel === "valid_variant"
-                        ? "border-[var(--pass)] bg-[var(--pass-bg)] text-[var(--pass)]"
-                        : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
-                    }`}
-                  >
-                    Valid spoken form
-                  </button>
-                </div>
+              <div className="rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 shadow-sm space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-[var(--text-muted)] mr-1 w-full sm:w-auto">
+                      Human verdict:
+                    </span>
+                    <button
+                      type="button"
+                      aria-pressed={selectedItem.humanLabel === "confirmed_bug"}
+                      onClick={() => handleLabelChange(selectedItem.id, "confirmed_bug")}
+                      className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
+                        selectedItem.humanLabel === "confirmed_bug"
+                          ? "border-[var(--fail)] bg-[var(--fail-bg)] text-[var(--fail)]"
+                          : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      Mark as bug
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={selectedItem.humanLabel === "stt_error"}
+                      onClick={() => handleLabelChange(selectedItem.id, "stt_error")}
+                      className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
+                        selectedItem.humanLabel === "stt_error"
+                          ? "border-[var(--review)] bg-[var(--review-bg)] text-[var(--review)]"
+                          : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      STT misheard
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={selectedItem.humanLabel === "valid_variant"}
+                      onClick={() => handleLabelChange(selectedItem.id, "valid_variant")}
+                      className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
+                        selectedItem.humanLabel === "valid_variant"
+                          ? "border-[var(--pass)] bg-[var(--pass-bg)] text-[var(--pass)]"
+                          : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      Valid spoken form
+                    </button>
+                  </div>
 
-                <div className="pt-3 border-t border-[var(--border)] sm:pt-0 sm:border-t-0 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleRetest(selectedItem.id)}
-                    disabled={retestingId === selectedItem.id}
-                    className="pixgro-cta w-full sm:w-auto px-5 py-2 text-xs sm:text-sm font-semibold rounded-full text-white disabled:opacity-50 cursor-pointer"
-                  >
-                    {retestingId === selectedItem.id ? "Retesting..." : "Retest with fix"}
-                  </button>
+                  <div className="pt-3 border-t border-[var(--border)] sm:pt-0 sm:border-t-0 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleRetest(selectedItem.id)}
+                      disabled={retestingId === selectedItem.id}
+                      className="pixgro-cta w-full sm:w-auto px-5 py-2 text-xs sm:text-sm font-semibold rounded-full text-white disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      {retestingId === selectedItem.id ? "Retesting..." : "Retest with fix"}
+                    </button>
+                  </div>
                 </div>
+                {actionError ? (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3.5 py-2 text-xs text-[var(--fail)]"
+                  >
+                    {actionError}
+                  </div>
+                ) : null}
               </div>
               </>
               ) : (

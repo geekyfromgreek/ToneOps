@@ -480,8 +480,9 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    aria-controls={`prama-layer-${layer.layer}`}
                     onClick={() => setExpandedLayer(isOpen ? null : layer.layer)}
-                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left"
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="shrink-0 w-7 h-7 rounded-full bg-[#6750B9]/20 border border-[#6750B9]/40 text-[#593DB8] dark:text-[#C4B5FD] text-xs font-bold inline-flex items-center justify-center">
@@ -526,6 +527,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
                   <AnimatePresence initial={false}>
                     {isOpen ? (
                       <motion.div
+                        id={`prama-layer-${layer.layer}`}
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
@@ -592,7 +594,10 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
             </div>
 
             {remediateError ? (
-              <div className="rounded-xl border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3 py-2 text-xs text-[var(--fail)]">
+              <div
+                role="alert"
+                className="rounded-xl border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3 py-2 text-xs text-[var(--fail)]"
+              >
                 {remediateError}
               </div>
             ) : null}

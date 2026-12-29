@@ -181,7 +181,7 @@ export function WaveformInspector({
             onClick={() => void handlePlayPause()}
             disabled={!isReady}
             aria-label={isPlaying ? "Pause audio" : "Play audio"}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-full bg-[var(--action)] text-white hover:bg-[var(--action-hover)] disabled:opacity-50 transition-colors duration-150"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-full bg-[var(--action)] text-white hover:bg-[var(--action-hover)] disabled:opacity-50 transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed"
           >
             {isPlaying ? (
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -210,7 +210,7 @@ export function WaveformInspector({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)] tabular-nums">
-          <label className="inline-flex items-center gap-1.5">
+          <div className="inline-flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setIsMuted((m) => !m)}
@@ -230,9 +230,9 @@ export function WaveformInspector({
                 setVolume(next);
                 if (next > 0 && isMuted) setIsMuted(false);
               }}
-              className="w-16 accent-[var(--action)]"
+              className="w-16 accent-[var(--action)] cursor-pointer"
             />
-          </label>
+          </div>
           <span>
             {currentSec.toFixed(2)}s / {durationSec > 0 ? durationSec.toFixed(2) : "--"}s
           </span>
@@ -257,7 +257,7 @@ export function WaveformInspector({
         </div>
       </div>
 
-      <div className="relative rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-2 overflow-hidden">
+      <div className="relative rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2 py-2 overflow-hidden">
         {isPlaying || currentSec > 0 ? (
           <div
             aria-hidden="true"

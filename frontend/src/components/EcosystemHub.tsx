@@ -133,7 +133,15 @@ function statusStyle(status: EcosystemProduct["status"]) {
   };
 }
 
-export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
+export function EcosystemHub({
+  dataMode = "sample",
+  liveAvailable,
+  onSwitchToLive,
+}: {
+  dataMode?: "live" | "sample";
+  liveAvailable: boolean;
+  onSwitchToLive?: () => void;
+}) {
   const [products, setProducts] = useState<EcosystemProduct[]>(FALLBACK_PRODUCTS);
   const [prompt, setPrompt] = useState("Your EMI of Rs 1,840 is due on the 5th.");
   const [targetLang, setTargetLang] = useState("hi-IN");
@@ -208,23 +216,6 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
 
   return (
     <div className="pt-4 border-t border-[var(--border)] space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-xs font-medium text-[var(--accent)]">
-            Sarvam ecosystem
-          </div>
-          <h2 className="font-display text-2xl md:text-3xl font-semibold text-[var(--text)]">
-            Full stack coverage across 11 products
-          </h2>
-          <p className="text-sm text-[var(--text-muted)]">
-            Direct API wrappers for speech, reasoning, translation, dictation, and document parsing, with honest status labels for platform roadmap items.
-          </p>
-        </div>
-        <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)]">
-          11 Products Integrated
-        </span>
-      </div>
-
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {products.map((item) => {
           const badge = statusStyle(item.status);
@@ -260,9 +251,23 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
           <h3 className="font-display text-base font-semibold text-[var(--text)]">
             Live utility console (Mayura, Language ID, Document AI)
           </h3>
-          <span className="text-xs font-mono-tech text-[var(--text-muted)]">
-            {liveAvailable ? "Connected to live backend" : "Switch to Live API to run"}
-          </span>
+          {liveAvailable ? (
+            <span className="text-xs font-mono-tech text-[var(--pass)]">
+              Connected to live backend
+            </span>
+          ) : dataMode === "sample" && onSwitchToLive ? (
+            <button
+              type="button"
+              onClick={onSwitchToLive}
+              className="text-xs font-semibold text-[#593DB8] dark:text-[#C4B5FD] hover:underline cursor-pointer"
+            >
+              Switch to Live API to run
+            </button>
+          ) : (
+            <span className="text-xs font-mono-tech text-[var(--fail)]">
+              Backend Sarvam key not configured
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -270,12 +275,14 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
             type="text"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
+            aria-label="Test prompt to translate or identify"
             placeholder="Enter a test prompt to translate or identify"
             className="md:col-span-6 px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
           />
           <select
             value={targetLang}
             onChange={(e) => setTargetLang(e.target.value)}
+            aria-label="Target language"
             className="md:col-span-3 px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
           >
             {LOCALE_OPTIONS.map((loc) => (
@@ -287,6 +294,7 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
           <select
             value={model}
             onChange={(e) => setModel(e.target.value as "mayura:v1" | "sarvam-translate:v1")}
+            aria-label="Translation model"
             className="md:col-span-3 px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
           >
             <option value="mayura:v1">mayura:v1</option>
@@ -299,7 +307,7 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
             type="button"
             disabled={!liveAvailable || busy !== null}
             onClick={handleTranslate}
-            className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--accent)] text-white disabled:opacity-50"
+            className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--accent)] text-white disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             {busy === "translate" ? "Translating..." : "Translate to spoken form"}
           </button>
@@ -307,7 +315,7 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
             type="button"
             disabled={!liveAvailable || busy !== null}
             onClick={handleIdentify}
-            className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] disabled:opacity-50"
+            className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             {busy === "id" ? "Checking..." : "Detect language"}
           </button>
@@ -315,14 +323,17 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
             type="button"
             disabled={!liveAvailable || busy !== null}
             onClick={handleDocAi}
-            className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] disabled:opacity-50"
+            className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             {busy === "docai" ? "Loading..." : "Check Document AI"}
           </button>
         </div>
 
         {toolError ? (
-          <div className="rounded-lg border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3 py-2 text-xs text-[var(--fail)]">
+          <div
+            role="alert"
+            className="rounded-lg border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3 py-2 text-xs text-[var(--fail)]"
+          >
             {toolError}
           </div>
         ) : null}

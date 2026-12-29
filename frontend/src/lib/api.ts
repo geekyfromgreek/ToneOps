@@ -125,16 +125,24 @@ export async function createRun(
   useSampleOnly = true,
 ): Promise<ApiResult<BenchmarkRun>> {
   if (useSampleOnly) {
+    const derivedPacks =
+      payload.packs.length > 0
+        ? payload.packs
+        : [payload.customCases?.[0]?.pack || "custom"];
+    const derivedTotal =
+      payload.packs.length > 0
+        ? payload.packs.length * 2
+        : Math.max(1, payload.customCases?.length ?? 1);
     const newRun: BenchmarkRun = {
       id: `run-sample-${Date.now().toString().slice(-4)}`,
       title: payload.title.trim() || "Custom sample benchmark",
       createdAt: "Just now",
-      packs: payload.packs,
+      packs: derivedPacks,
       models: payload.models,
       speaker: payload.speaker,
       creditCap: payload.creditCap,
       creditsUsed: 0,
-      totalCases: payload.packs.length * 2,
+      totalCases: derivedTotal,
       completedCases: 0,
       failedCount: 0,
       reviewCount: 0,

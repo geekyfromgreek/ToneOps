@@ -458,14 +458,14 @@ export function StorySection() {
                 TA
               </span>
             </span>
-            <span className="font-semibold text-[#6958cc]">11</span>
+            <span className="font-semibold text-[#593DB8] dark:text-[#C4B5FD]">11</span>
             <span className="text-[#57576b] dark:text-white/70">Indian Locales Guarded</span>
             <span className="hidden sm:inline text-[#d1d1e3] dark:text-white/25" aria-hidden="true">
               ·
             </span>
             <Link
               href="/#prama-5l"
-              className="px-3 py-1 rounded-full bg-[#6750B9]/15 border border-[#6750B9]/40 text-xs font-semibold text-[#6750B9] dark:text-[#D5CAFF] hover:bg-[#6750B9]/25 transition-colors"
+              className="px-3 py-1 rounded-full bg-[#6750B9]/15 border border-[#6750B9]/40 text-xs font-semibold text-[#593DB8] dark:text-[#D5CAFF] hover:bg-[#6750B9]/25 transition-colors"
             >
               PRAMA-5L · 5-Layer Safety Infra
             </Link>
@@ -597,7 +597,7 @@ export function StorySection() {
                     </span>
                     <Link
                       href="/runs/run-sample-001"
-                      className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 transition-colors"
+                      className="sm:hidden px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 transition-colors"
                     >
                       Open Diagnostics →
                     </Link>
@@ -668,7 +668,7 @@ export function StorySection() {
       <CrossedMarquee />
 
       {/* 4. #Work - RECENT AUDITS (3-COLUMN DARK #1c1b22 CARDS WITH 1:1 SQUARES) */}
-      <section id="Work" className="space-y-10">
+      <section id="Work" className="scroll-mt-24 space-y-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -837,7 +837,7 @@ export function StorySection() {
       </section>
 
       {/* 7. #FAQ - 2-COLUMN ACCORDION */}
-      <section id="FAQ" className="space-y-10">
+      <section id="FAQ" className="scroll-mt-24 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-3 text-base font-medium text-[#3d4048] dark:text-white flex items-center gap-2.5">
             <span
@@ -864,8 +864,9 @@ export function StorySection() {
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${idx}`}
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left"
+                  className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                 >
                   <span className="text-base sm:text-lg font-semibold text-[#3d4048] dark:text-white">
                     {item.q}
@@ -886,6 +887,7 @@ export function StorySection() {
                 <AnimatePresence initial={false}>
                   {isOpen ? (
                     <motion.div
+                      id={`faq-panel-${idx}`}
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}

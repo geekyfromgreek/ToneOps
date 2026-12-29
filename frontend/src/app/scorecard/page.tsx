@@ -79,6 +79,7 @@ function computeDynamicScorecard(
 export default function ScorecardPage() {
   const { viewState, setViewState } = useUiState();
   const [scorecard, setScorecard] = useState<ScorecardSummary | null>(null);
+  const [targetRunId, setTargetRunId] = useState<string>("run-sample-001");
   const [isSampleData, setIsSampleData] = useState(true);
   const [loading, setLoading] = useState(true);
 
@@ -86,10 +87,12 @@ export default function ScorecardPage() {
     let active = true;
     Promise.all([getScorecard(false), listRuns(false)]).then(([liveRes, runsRes]) => {
       if (!active) return;
-      const liveItems = runsRes.isSampleData
-        ? []
-        : runsRes.data.flatMap((r) => r.items);
+      const liveRuns = runsRes.isSampleData ? [] : runsRes.data;
+      const liveItems = liveRuns.flatMap((r) => r.items);
       if (liveItems.length > 0) {
+        const flaggedRun =
+          liveRuns.find((r) => r.items.some((i) => i.status !== "pass")) ?? liveRuns[0];
+        if (flaggedRun) setTargetRunId(flaggedRun.id);
         const computed =
           liveRes.data.modelRows && liveRes.data.modelRows.length > 0
             ? liveRes.data
@@ -104,6 +107,7 @@ export default function ScorecardPage() {
       } else {
         const showcaseItems = SAMPLE_RUNS.flatMap((r) => r.items);
         const totalCr = showcaseItems.reduce((s, i) => s + i.costCredits, 0);
+        setTargetRunId(SAMPLE_RUNS[0]?.id ?? "run-sample-001");
         setScorecard(computeDynamicScorecard(showcaseItems, totalCr, 1000, true));
         setIsSampleData(true);
       }
@@ -120,7 +124,7 @@ export default function ScorecardPage() {
     <div className="space-y-8">
       <div className="pb-6 border-b border-[var(--border)] flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-medium text-[var(--accent)]">
+          <div className="text-xs font-semibold text-[#593DB8] dark:text-[#C4B5FD]">
             Judge calibration and model audit
           </div>
           <h1 className="font-display text-3xl md:text-5xl font-semibold text-[var(--text)]">
@@ -136,7 +140,7 @@ export default function ScorecardPage() {
             {isSampleData ? "Showcase Suite" : "Live Results"}
           </span>
           <Link
-            href="/runs/run-sample-001"
+            href={`/runs/${targetRunId}`}
             className="px-4 py-2 text-xs font-semibold rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)] transition-colors whitespace-nowrap"
           >
             Open Diagnostics
@@ -169,7 +173,7 @@ export default function ScorecardPage() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="border-y border-[var(--border)] bg-[var(--border)] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px"
+              className="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--border)] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px"
             >
               <div className="bg-[var(--bg)] p-4">
                 <div className="text-xs text-[var(--text-muted)]">Credits used</div>
@@ -275,7 +279,7 @@ export default function ScorecardPage() {
               </div>
 
               {/* Desktop table */}
-              <div className="hidden md:block border-y border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+              <div className="hidden md:block rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
@@ -321,7 +325,7 @@ export default function ScorecardPage() {
               </p>
               <div className="md:col-span-3 md:text-right">
                 <Link
-                  href="/runs/run-sample-001"
+                  href={`/runs/${targetRunId}`}
                   className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-full border border-[var(--fail)]/40 bg-[var(--surface)] text-[var(--fail)] hover:bg-[var(--fail-bg)] transition-colors whitespace-nowrap"
                 >
                   Inspect failures

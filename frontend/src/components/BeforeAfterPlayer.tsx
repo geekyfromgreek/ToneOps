@@ -49,13 +49,18 @@ export function BeforeAfterPlayer({
           </span>
         </div>
 
-        <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5">
+        <div
+          role="group"
+          aria-label="Select before or after fix audio"
+          className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5"
+        >
           <button
             type="button"
+            aria-pressed={activeTrack === "before"}
             onClick={() => onSelectTrack("before")}
-            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 ${
+            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 cursor-pointer ${
               activeTrack === "before"
-                ? "bg-[var(--surface-subtle)] text-[var(--text)] border border-[var(--border)]"
+                ? "bg-[var(--accent)] text-white"
                 : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
@@ -63,10 +68,11 @@ export function BeforeAfterPlayer({
           </button>
           <button
             type="button"
+            aria-pressed={activeTrack === "after"}
             onClick={() => onSelectTrack("after")}
-            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 ${
+            className={`px-3 py-1 text-xs font-medium rounded-full transition-colors duration-150 cursor-pointer ${
               activeTrack === "after"
-                ? "bg-[var(--surface-subtle)] text-[var(--text)] border border-[var(--border)]"
+                ? "bg-[var(--accent)] text-white"
                 : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
@@ -108,7 +114,7 @@ export function BeforeAfterPlayer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="border border-[var(--border)] bg-[var(--bg)] rounded p-3 space-y-1.5"
+            className="border border-[var(--border)] bg-[var(--bg)] rounded-xl p-3.5 space-y-1.5"
           >
             <div className="text-xs text-[var(--text-muted)]">Original input sent to TTS</div>
             <p className="text-sm text-[var(--text)]">{fixAttempt.beforeText}</p>
@@ -120,7 +126,7 @@ export function BeforeAfterPlayer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="border border-[var(--pass)]/40 bg-[var(--pass-bg)] rounded p-3 space-y-2"
+            className="border border-[var(--pass)]/40 bg-[var(--pass-bg)] rounded-xl p-3.5 space-y-2"
           >
             <div>
               <div className="text-xs text-[var(--text-muted)]">Rewritten input sent on retest</div>

@@ -39,13 +39,21 @@ export default function RunsPage() {
       const hash = hashIdx >= 0 ? rawTarget.slice(hashIdx + 1) : rawTarget.replace(/^#/, "");
       if (!hash) return;
 
-      const scrollToId = (id: string) => {
-        window.requestAnimationFrame(() => {
+      const scrollToId = (id: string, delayMs = 0) => {
+        const run = () => {
           document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+        };
+        if (delayMs > 0) {
+          window.setTimeout(run, delayMs);
+        } else {
+          window.requestAnimationFrame(run);
+        }
       };
 
-      if (hash === "external-agent") {
+      if (hash === "custom-sentence") {
+        setLauncherMode("custom");
+        scrollToId("run-launcher");
+      } else if (hash === "external-agent") {
         setLauncherMode("external");
         scrollToId("run-launcher");
       } else if (hash === "benchmark-packs") {
@@ -53,6 +61,12 @@ export default function RunsPage() {
         scrollToId("run-launcher");
       } else if (hash === "run-launcher") {
         scrollToId("run-launcher");
+      } else if (hash === "prama-5l") {
+        scrollToId("prama-5l");
+      } else if (hash === "Work") {
+        scrollToId("Work");
+      } else if (hash === "FAQ") {
+        scrollToId("FAQ");
       } else if (hash === "workflow-translate") {
         setStudioTab("translate");
         scrollToId("workflows");
@@ -67,7 +81,7 @@ export default function RunsPage() {
         scrollToId("workflows");
       } else if (hash === "ecosystem") {
         setShowEcosystem(true);
-        scrollToId("ecosystem");
+        scrollToId("ecosystem", 40);
       }
     };
 
@@ -262,12 +276,16 @@ export default function RunsPage() {
                 className={`w-2 h-2 rounded-full ${
                   dataMode === "live" && health?.sarvamKeyConfigured
                     ? "bg-[var(--pass)]"
-                    : "bg-[var(--review)]"
+                    : dataMode === "live"
+                      ? "bg-[var(--fail)]"
+                      : "bg-[var(--review)]"
                 }`}
               />
               <span>
-                {dataMode === "live" && health?.sarvamKeyConfigured
-                  ? "Live API ready"
+                {dataMode === "live"
+                  ? health?.sarvamKeyConfigured
+                    ? "Live API ready"
+                    : "Live API unavailable"
                   : "Showcase preview"}
               </span>
             </span>
@@ -537,6 +555,7 @@ export default function RunsPage() {
       </section>
 
       <StudioWorkflows
+        dataMode={dataMode}
         liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)}
         betaVoiceConfigured={Boolean(health?.betaVoiceConfigured)}
         activeTab={studioTab}
@@ -573,7 +592,11 @@ export default function RunsPage() {
           </button>
         </div>
         {showEcosystem ? (
-          <EcosystemHub liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)} />
+          <EcosystemHub
+            dataMode={dataMode}
+            liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)}
+            onSwitchToLive={() => void switchMode("live")}
+          />
         ) : null}
       </section>
     </div>
