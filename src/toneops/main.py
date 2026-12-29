@@ -1,6 +1,7 @@
 """FastAPI backend for ToneOps with live Sarvam evaluation & one-retry repair."""
 
 import asyncio
+import hashlib
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
@@ -14,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import SecretStr
 
-from toneops.cache import VoiceEvalCache
+from toneops.cache import VoiceEvalCache, make_cache_key
 from toneops.checkers import extract_entities_from_text
 from toneops.config import Settings, get_settings
 from toneops.credit_breaker import CreditBreaker, CreditCapExceededError, estimate_tts_credits
@@ -31,6 +32,7 @@ from toneops.external_audit import (
     fetch_audio_from_webhook,
     validate_audio_bytes,
 )
+from toneops.model_breaker import ModelCircuitBreaker
 from toneops.multilayer_eval import (
     LintReport,
     LintRequest,
@@ -45,6 +47,7 @@ from toneops.pipeline import (
     AUDIO_ROOT,
     LiveSarvamVoiceClient,
     SarvamVoiceClient,
+    TranscriptionResult,
     deterministic_rewrite_fallback,
     evaluate_case,
     repair_case_once,
@@ -65,6 +68,7 @@ from toneops.schemas import (
     ScorecardSummary,
     TranslateRequest,
     TranslateResponse,
+    WordTimestamp,
 )
 from toneops.store import ToneOpsStore
 from toneops.tracing import ToneOpsTracer
@@ -92,7 +96,11 @@ def create_app(
     db_path = resolved_audio_root.parent / "toneops.db"
     persistence = ToneOpsStore(db_path)
     runs_store, run_meta = persistence.load_all()
-    cache = VoiceEvalCache(redis_url=cfg.redis_url)
+    cache = VoiceEvalCache(
+        redis_url=cfg.redis_url,
+        lookup_deadline_ms=cfg.cache_lookup_deadline_ms,
+    )
+    model_breaker = ModelCircuitBreaker()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -103,6 +111,7 @@ def create_app(
         _app.state.voice_client = voice_client
         _app.state.audio_root = resolved_audio_root
         _app.state.cache = cache
+        _app.state.model_breaker = model_breaker
 
         ping_task: asyncio.Task[None] | None = None
         if cfg.keepalive_url.strip():
@@ -145,6 +154,7 @@ def create_app(
     app.state.voice_client = voice_client
     app.state.audio_root = resolved_audio_root
     app.state.cache = cache
+    app.state.model_breaker = model_breaker
     app.state.tracer = ToneOpsTracer()
 
     app.add_middleware(
@@ -192,6 +202,57 @@ def create_app(
         )
         request.app.state.voice_client = client
         return client
+
+    def _transcribe_dual_cached(
+        *,
+        request: Request,
+        audio_bytes: bytes,
+        audio_path: Path,
+        language: str,
+    ) -> tuple[TranscriptionResult, bool]:
+        """Run dual STT through `app.state.cache` keyed by audio SHA-256 + language + model."""
+        eval_cache: VoiceEvalCache = request.app.state.cache
+        app_cfg: Settings = request.app.state.settings
+        audio_sha = hashlib.sha256(audio_bytes).hexdigest()
+        stt_key = make_cache_key(
+            kind="stt",
+            text=audio_sha,
+            language=language,
+            model=app_cfg.default_stt_model,
+            mode="dual",
+        )
+        cached = eval_cache.get_json(stt_key)
+        if isinstance(cached, dict) and "verbatim" in cached and "codemix" in cached:
+            raw_ts = cached.get("word_timestamps")
+            parsed_ts = (
+                [WordTimestamp.model_validate(item) for item in raw_ts]
+                if isinstance(raw_ts, list)
+                else None
+            )
+            return (
+                TranscriptionResult(
+                    verbatim=str(cached["verbatim"]),
+                    codemix=str(cached["codemix"]),
+                    word_timestamps=parsed_ts,
+                ),
+                True,
+            )
+
+        client = get_or_create_voice_client(request)
+        stt = client.transcribe_dual(audio_path=audio_path, language_code=language)
+        eval_cache.set_json(
+            stt_key,
+            {
+                "verbatim": stt.verbatim,
+                "codemix": stt.codemix,
+                "word_timestamps": (
+                    [ts.model_dump() for ts in stt.word_timestamps]
+                    if stt.word_timestamps
+                    else None
+                ),
+            },
+        )
+        return stt, False
 
     SettingsDep = Annotated[Settings, Depends(get_app_settings)]
     BreakerDep = Annotated[CreditBreaker, Depends(get_credit_breaker)]
@@ -334,9 +395,14 @@ def create_app(
         persistence.save_audio(run_id, audio_name, audio_bytes)
 
         try:
-            client = get_or_create_voice_client(request)
-            stt = client.transcribe_dual(audio_path=audio_path, language_code=language)
-            reservation.commit(est)
+            stt, cache_hit = _transcribe_dual_cached(
+                request=request,
+                audio_bytes=audio_bytes,
+                audio_path=audio_path,
+                language=language,
+            )
+            effective_cost = 0.0 if cache_hit else est
+            reservation.commit(effective_cost)
         except Exception as exc:
             reservation.release()
             raise HTTPException(status_code=502, detail=f"Audio transcription failed: {exc}") from exc
@@ -358,11 +424,12 @@ def create_app(
             verdict=report.verdict,
             trust_score=report.trust_score,
             attribution=report.primary_attribution,
-            cost_credits=est,
+            cost_credits=effective_cost,
         )
         return {
             "id": run_id,
             "source": "upload",
+            "cacheHit": cache_hit,
             "audioUrl": f"/v1/audio/{run_id}/{audio_name}",
             "verbatimTranscript": stt.verbatim,
             "codemixTranscript": stt.codemix,
@@ -419,9 +486,14 @@ def create_app(
         persistence.save_audio(run_id, audio_name, audio_bytes)
 
         try:
-            client = get_or_create_voice_client(request)
-            stt = client.transcribe_dual(audio_path=audio_path, language_code=language)
-            reservation.commit(est)
+            stt, cache_hit = _transcribe_dual_cached(
+                request=request,
+                audio_bytes=audio_bytes,
+                audio_path=audio_path,
+                language=language,
+            )
+            effective_cost = 0.0 if cache_hit else est
+            reservation.commit(effective_cost)
         except Exception as exc:
             reservation.release()
             raise HTTPException(status_code=502, detail=f"Audio transcription failed: {exc}") from exc
@@ -443,11 +515,12 @@ def create_app(
             verdict=report.verdict,
             trust_score=report.trust_score,
             attribution=report.primary_attribution,
-            cost_credits=est,
+            cost_credits=effective_cost,
         )
         return {
             "id": run_id,
             "source": "webhook",
+            "cacheHit": cache_hit,
             "audioUrl": f"/v1/audio/{run_id}/{audio_name}",
             "verbatimTranscript": stt.verbatim,
             "codemixTranscript": stt.codemix,
@@ -880,6 +953,8 @@ def create_app(
         request.app.state.run_meta[run_id] = {"specs": [spec]}
         client = get_or_create_voice_client(request)
         root: Path = request.app.state.audio_root
+        eval_cache: VoiceEvalCache = request.app.state.cache
+        m_breaker: ModelCircuitBreaker = request.app.state.model_breaker
         for model in run.models:
             speaker = pick_speaker_for_model(model, requested_speaker)
             ev = evaluate_case(
@@ -890,6 +965,8 @@ def create_app(
                 client=client,
                 breaker=cb,
                 audio_root=root,
+                cache=eval_cache,
+                model_breaker=m_breaker,
             )
             run.items.append(ev)
             run.completed_cases = len(run.items)
@@ -1011,6 +1088,8 @@ def create_app(
         specs: list[EvalCaseSpec] = meta.get("specs") or select_cases(packs=run.packs, max_cases=3)
         client = get_or_create_voice_client(request)
         root: Path = request.app.state.audio_root
+        eval_cache: VoiceEvalCache = request.app.state.cache
+        m_breaker: ModelCircuitBreaker = request.app.state.model_breaker
 
         # Reset run state cleanly when resuming a previously failed run.
         if run.status == "failed":
@@ -1034,6 +1113,8 @@ def create_app(
                             client=client,
                             breaker=cb,
                             audio_root=root,
+                            cache=eval_cache,
+                            model_breaker=m_breaker,
                         )
                     except CreditCapExceededError:
                         stopped_for_cap = True
@@ -1136,6 +1217,8 @@ def create_app(
             )
         client = get_or_create_voice_client(request)
         root: Path = request.app.state.audio_root
+        eval_cache: VoiceEvalCache = request.app.state.cache
+        m_breaker: ModelCircuitBreaker = request.app.state.model_breaker
         fix = repair_case_once(
             run_id=run_id,
             item=target,
@@ -1143,6 +1226,8 @@ def create_app(
             client=client,
             breaker=cb,
             audio_root=root,
+            cache=eval_cache,
+            model_breaker=m_breaker,
         )
         target.fix_attempt = fix
         after_name = fix.after_audio_url.rsplit("/", 1)[-1]
@@ -1224,6 +1309,8 @@ def create_app(
         )
         client = get_or_create_voice_client(request)
         root: Path = request.app.state.audio_root
+        eval_cache: VoiceEvalCache = request.app.state.cache
+        m_breaker: ModelCircuitBreaker = request.app.state.model_breaker
         fix: FixAttempt = repair_case_once(
             run_id=run_id,
             item=dummy_item,
@@ -1231,6 +1318,8 @@ def create_app(
             client=client,
             breaker=cb,
             audio_root=root,
+            cache=eval_cache,
+            model_breaker=m_breaker,
         )
         after_name = fix.after_audio_url.rsplit("/", 1)[-1]
         after_file = root / run_id / after_name

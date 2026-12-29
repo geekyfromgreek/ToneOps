@@ -49,6 +49,134 @@ _INR_SHORTHAND_RE = re.compile(
     re.IGNORECASE,
 )
 
+BACKCHANNEL_TTFA_THRESHOLD_MS = 1200
+_BACKCHANNEL_PLAY_AT_MS = 800
+
+_BACKCHANNEL_PHRASES: dict[str, dict[str, str]] = {
+    "hi-IN": {
+        "phrase": "जी, एक सेकंड, मैं चेक कर रही हूँ।",
+        "shortAck": "जी, बस एक पल।",
+        "romanized": "Ji, ek second, main check kar rahi hoon.",
+    },
+    "mr-IN": {
+        "phrase": "हो, एक सेकंद, मी तपासते.",
+        "shortAck": "हो, एक क्षण.",
+        "romanized": "Ho, ek second, mi tapaste.",
+    },
+    "bn-IN": {
+        "phrase": "হ্যাঁ, এক সেকেন্ড, আমি দেখছি।",
+        "shortAck": "একটু অপেক্ষা করুন।",
+        "romanized": "Hyan, ek second, ami dekhchi.",
+    },
+    "ta-IN": {
+        "phrase": "சரி, ஒரு நிமிடம், பார்க்கிறேன்.",
+        "shortAck": "ஒரு நிமிடம்.",
+        "romanized": "Sari, oru nimidam, paarkkiren.",
+    },
+    "te-IN": {
+        "phrase": "అవును, ఒక సెకను, చూస్తున్నాను.",
+        "shortAck": "ఒక క్షణం.",
+        "romanized": "Avunu, oka sekanu, choosthunnanu.",
+    },
+    "kn-IN": {
+        "phrase": "ಹೌದು, ಒಂದು ಕ್ಷಣ, ನೋಡುತ್ತಿದ್ದೇನೆ.",
+        "shortAck": "ಒಂದು ನಿಮಿಷ.",
+        "romanized": "Haudu, ondu kshana, noduttiddene.",
+    },
+    "ml-IN": {
+        "phrase": "ശരി, ഒരു നിമിഷം, നോക്കട്ടെ.",
+        "shortAck": "ഒരു നിമിഷം.",
+        "romanized": "Shari, oru nimisham, nokkatte.",
+    },
+    "gu-IN": {
+        "phrase": "હા, એક સેકન્ડ, હું જોઉં છું.",
+        "shortAck": "બસ એક પળ.",
+        "romanized": "Ha, ek second, hu jou chhu.",
+    },
+    "pa-IN": {
+        "phrase": "ਜੀ, ਇੱਕ ਸਕਿੰਟ, ਮੈਂ ਦੇਖ ਰਹੀ ਹਾਂ।",
+        "shortAck": "ਇੱਕ ਪਲ ਰੁਕੋ।",
+        "romanized": "Ji, ikk second, main dekh rahi haan.",
+    },
+    "od-IN": {
+        "phrase": "ହଁ, ଗୋଟିଏ ସେକେଣ୍ଡ, ମୁଁ ଦେଖୁଛି।",
+        "shortAck": "ଟିକିଏ ଅପେକ୍ଷା କରନ୍ତୁ।",
+        "romanized": "Han, gotie second, mun dekhuchhi.",
+    },
+    "en-IN": {
+        "phrase": "Sure, just a second while I check that.",
+        "shortAck": "One moment please.",
+        "romanized": "Sure, just a second while I check that.",
+    },
+}
+
+
+def _build_dual_level_fallback_policy(model: str, language: str) -> dict[str, Any]:
+    """Return dual-level fallback routing, aggressive per-step timeouts, and breaker config."""
+    same_provider_fallbacks = _pick_fallback_models(model)
+    return {
+        "fallbackLevels": [
+            {
+                "level": 1,
+                "name": "Level 1: Same-provider model swap",
+                "provider": "sarvam",
+                "primaryModel": model,
+                "fallbackModels": same_provider_fallbacks,
+                "timeoutMs": 1200,
+                "hardAbortMs": 1800,
+                "trigger": "HTTP 429/5xx, empty audio, TTFA > 1200 ms, or circuit breaker OPEN",
+            },
+            {
+                "level": 2,
+                "name": "Level 2: Cross-provider swap",
+                "provider": "secondary_tts_provider",
+                "adapterOptions": ["google-cloud-tts", "azure-speech", "cartesia"],
+                "languageCode": language,
+                "timeoutMs": 1500,
+                "hardAbortMs": 2200,
+                "trigger": "All Level 1 Sarvam models failed, timed out, or breaker OPEN",
+            },
+        ],
+        "stepTimeoutsMs": {
+            "cacheLookupMs": 20,
+            "sttEndpointingMs": 350,
+            "llmTtftMs": 700,
+            "llmTotalTurnMs": 1500,
+            "ttsTtfaMs": 1200,
+            "ttsHardAbort24kWavMs": 1800,
+            "ttsHardAbort8kMulawMs": 2200,
+        },
+        "circuitBreaker": {
+            "key": "(provider, model)",
+            "failureThreshold": 3,
+            "slowLatencyMs": 2500,
+            "recoveryTimeoutSec": 30,
+            "halfOpenMaxProbes": 1,
+            "stateMachine": "closed -> open -> half_open -> closed",
+        },
+    }
+
+
+def _build_backchannel_recommendation(
+    language: str, ttfa_ms: int | None
+) -> dict[str, Any] | None:
+    """Return a localized backchannel filler recommendation when TTFA exceeds 1200 ms."""
+    if ttfa_ms is None or ttfa_ms <= BACKCHANNEL_TTFA_THRESHOLD_MS:
+        return None
+    entry = _BACKCHANNEL_PHRASES.get(language) or _BACKCHANNEL_PHRASES["en-IN"]
+    english = _BACKCHANNEL_PHRASES["en-IN"]
+    return {
+        "triggered": True,
+        "observedTtfaMs": ttfa_ms,
+        "thresholdMs": BACKCHANNEL_TTFA_THRESHOLD_MS,
+        "triggerAfterMs": _BACKCHANNEL_PLAY_AT_MS,
+        "language": language,
+        "phrase": entry["phrase"],
+        "shortAck": entry["shortAck"],
+        "romanized": entry["romanized"],
+        "englishFallback": english["phrase"],
+    }
+
 
 class RemediationRequest(CamelModel):
     """Validated request payload for POST /v1/remediate."""
@@ -564,6 +692,7 @@ def _render_implementation_markdown(
     action_payload: dict[str, Any],
     upstream_model_recommendation: str,
     rfc: dict[str, Any],
+    ttfa_ms: int | None = None,
 ) -> str:
     """Render a comprehensive, implementation-ready Markdown remediation playbook."""
     delta_str = f"+{trust_score_delta:.1f}" if trust_score_delta > 0 else f"{trust_score_delta:.1f}"
@@ -608,6 +737,13 @@ def _render_implementation_markdown(
     safe_case = re.sub(r"[^a-zA-Z0-9_]+", "_", case_id).strip("_").lower() or "case"
     if safe_case[0].isdigit():
         safe_case = f"c_{safe_case}"
+    fallback_policy = _build_dual_level_fallback_policy(model, language)
+    backchannel = _build_backchannel_recommendation(language, ttfa_ms)
+    l1 = fallback_policy["fallbackLevels"][0]
+    l2 = fallback_policy["fallbackLevels"][1]
+    timeouts = fallback_policy["stepTimeoutsMs"]
+    cb_cfg = fallback_policy["circuitBreaker"]
+
     api_config = {
         "tts": {
             "model": model,
@@ -623,12 +759,41 @@ def _render_implementation_markdown(
             "auto_chunk_max_sec": 25.0,
             "keyterms": action_payload.get("keyterms", []),
         },
+        "resilience": {
+            "cache_lookup_deadline_ms": timeouts["cacheLookupMs"],
+            "step_timeouts_ms": timeouts,
+            "fallback_levels": fallback_policy["fallbackLevels"],
+            "circuit_breaker": cb_cfg,
+            **({"backchannel": backchannel} if backchannel is not None else {}),
+        },
         "strategy_payload": action_payload,
     }
     api_config_json = json.dumps(api_config, ensure_ascii=False, indent=2)
     input_json = json.dumps(input_text, ensure_ascii=False)
     verb_json = json.dumps(verbatim_transcript, ensure_ascii=False)
     mix_json = json.dumps(codemix_transcript, ensure_ascii=False)
+    l1_models_json = json.dumps(l1["fallbackModels"], ensure_ascii=False)
+    l2_adapters_json = json.dumps(l2["adapterOptions"], ensure_ascii=False)
+
+    backchannel_section = ""
+    if backchannel is not None:
+        backchannel_section = f"""
+## 9. Localized Backchannel Recommendation (TTFA `{backchannel['observedTtfaMs']} ms` > `{backchannel['thresholdMs']} ms`)
+
+Observed TTFA (`{backchannel['observedTtfaMs']} ms`) exceeds the `{backchannel['thresholdMs']} ms` perceived-silence cliff. Pre-synthesize and cache a short localized filler phrase so callers do not think the line dropped while primary synthesis or fallback routing finishes:
+
+| Field | Value |
+| --- | --- |
+| Locale | `{backchannel['language']}` |
+| Primary backchannel filler | `{backchannel['phrase']}` |
+| Romanized guide | `{backchannel['romanized']}` |
+| Ultra-short ack | `{backchannel['shortAck']}` |
+| English fallback | `{backchannel['englishFallback']}` |
+| Play trigger | Fire at `{backchannel['triggerAfterMs']} ms` if no primary audio chunk arrived yet |
+
+- Pre-warm the backchannel clip in the Fact-Safe Smart TTS Cache keyed by `(model, speaker, language, dict_id, speech_sample_rate, output_audio_codec)` so playback starts at `0 ms` synthesis cost.
+- Play at most once per turn, and immediately cancel/duck the filler clip as soon as the primary TTS stream emits its first audio chunk.
+"""
 
     return f"""# ToneOps Remediation Playbook: `{case_id}`
 
@@ -727,7 +892,41 @@ def test_regression_{safe_case}() -> None:
 - [ ] Verify multi-sentence (3-4 line) paragraphs chunk cleanly under `25.0s` per STT call with aligned word timestamps.
 - [ ] Confirm PRAMA-5L Trust Score meets or exceeds `{min_trust_gate}` in CI before promoting to production traffic.
 - [ ] Set rollback trigger if p95 TTFA exceeds `1200 ms` (24 kHz WAV) or entity recall drops below `99.5%`.
-"""
+
+## 8. Dual-Level Fallback Policy, Aggressive Timeouts & Circuit Breaker
+
+Route live TTS traffic through a two-tier fallback chain protected by a per-`(provider, model)` circuit breaker (`{cb_cfg['stateMachine']}`):
+
+| Fallback Tier | Scope | Targets | Per-Step Timeout | Hard Abort | Trigger |
+| --- | --- | --- | ---: | ---: | --- |
+| Level 1 | Same-provider model swap (`sarvam`) | `{model}` -> `{", ".join(l1["fallbackModels"])}` | `{l1['timeoutMs']} ms` | `{l1['hardAbortMs']} ms` | {l1['trigger']} |
+| Level 2 | Cross-provider swap (`secondary_tts_provider`) | `{", ".join(l2["adapterOptions"])}` (`{language}`) | `{l2['timeoutMs']} ms` | `{l2['hardAbortMs']} ms` | {l2['trigger']} |
+
+**Aggressive per-step latency budget:**
+
+| Pipeline Step | Timeout Budget | Fallback / Degradation |
+| --- | ---: | --- |
+| Fact-safe Smart TTS Cache lookup | `{timeouts['cacheLookupMs']} ms` | Treat timeout or error as cache miss (never block call) |
+| STT endpointing / VAD turn-end | `{timeouts['sttEndpointingMs']} ms` | Finalize turn cleanly without double-wait |
+| LLM first token (TTFT) | `{timeouts['llmTtftMs']} ms` | Total turn cap `{timeouts['llmTotalTurnMs']} ms`; stream partial |
+| TTS first audio (TTFA) | `{timeouts['ttsTtfaMs']} ms` | Hard abort `{timeouts['ttsHardAbort24kWavMs']} ms` (24 kHz WAV) / `{timeouts['ttsHardAbort8kMulawMs']} ms` (8 kHz mulaw) |
+| Per-model circuit breaker | `{cb_cfg['failureThreshold']}` consecutive fails or `>= {cb_cfg['slowLatencyMs']} ms` spikes | Open `{cb_cfg['recoveryTimeoutSec']} s`, then `{cb_cfg['halfOpenMaxProbes']}` half-open probe |
+
+```python
+from toneops.model_breaker import ModelCircuitBreaker
+
+breaker = ModelCircuitBreaker(
+    failure_threshold={cb_cfg['failureThreshold']},
+    recovery_timeout_sec={cb_cfg['recoveryTimeoutSec']}.0,
+    slow_latency_ms={cb_cfg['slowLatencyMs']},
+)
+LEVEL_1_SARVAM = [("sarvam", m) for m in ["{model}", *{l1_models_json}]]
+LEVEL_2_CROSS_PROVIDER = [("secondary", p) for p in {l2_adapters_json}]
+
+def pick_tts_route() -> tuple[str, str] | None:
+    return breaker.select_candidate(LEVEL_1_SARVAM + LEVEL_2_CROSS_PROVIDER)
+```
+{backchannel_section}"""
 
 
 def build_remediation_plan(
@@ -796,6 +995,7 @@ def build_remediation_plan(
             action_payload={},
             upstream_model_recommendation=rec,
             rfc=rfc,
+            ttfa_ms=ttfa_ms,
         )
         return RemediationPlan(
             case_id=case_id,
@@ -863,6 +1063,7 @@ def build_remediation_plan(
             action_payload=payload,
             upstream_model_recommendation=rec,
             rfc=rfc,
+            ttfa_ms=ttfa_ms,
         )
         return RemediationPlan(
             case_id=case_id,
@@ -943,6 +1144,7 @@ def build_remediation_plan(
             action_payload=payload,
             upstream_model_recommendation=rec,
             rfc=rfc,
+            ttfa_ms=ttfa_ms,
         )
         return RemediationPlan(
             case_id=case_id,
@@ -981,9 +1183,13 @@ def build_remediation_plan(
 
     if attr == "acoustic_anomaly":
         fallback_models = _pick_fallback_models(model)
+        dual_policy = _build_dual_level_fallback_policy(model, language)
         payload = {
             "currentModel": model,
             "fallbackModels": fallback_models,
+            "fallbackLevels": dual_policy["fallbackLevels"],
+            "stepTimeoutsMs": dual_policy["stepTimeoutsMs"],
+            "circuitBreaker": dual_policy["circuitBreaker"],
             "recommendedPace": 0.95,
             "maxTtfaMs": 1200,
         }
@@ -1023,6 +1229,7 @@ def build_remediation_plan(
             action_payload=payload,
             upstream_model_recommendation=rec,
             rfc=rfc,
+            ttfa_ms=ttfa_ms,
         )
         return RemediationPlan(
             case_id=case_id,
@@ -1132,6 +1339,7 @@ def build_remediation_plan(
         action_payload=payload,
         upstream_model_recommendation=rec,
         rfc=rfc,
+        ttfa_ms=ttfa_ms,
     )
     return RemediationPlan(
         case_id=case_id,

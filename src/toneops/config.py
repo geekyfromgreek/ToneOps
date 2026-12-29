@@ -72,6 +72,9 @@ class Settings(BaseSettings):
     langfuse_secret_key: SecretStr | None = Field(default=None, alias="LANGFUSE_SECRET_KEY")
     langfuse_host: str = Field(default="https://cloud.langfuse.com", alias="LANGFUSE_HOST")
     redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+    cache_lookup_deadline_ms: float = Field(
+        default=20.0, gt=0.0, alias="TONEOPS_CACHE_LOOKUP_DEADLINE_MS"
+    )
 
     # Optional zero-credit self-ping to prevent free-tier hosts from idling
     keepalive_url: str = Field(default="", alias="TONEOPS_KEEPALIVE_URL")

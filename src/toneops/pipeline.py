@@ -16,8 +16,10 @@ from typing import Protocol
 
 from sarvamai import SarvamAI
 
+from toneops.cache import VoiceEvalCache
 from toneops.checkers import evaluate_case_deterministic
 from toneops.credit_breaker import CreditBreaker, estimate_single_case_credits
+from toneops.model_breaker import ModelCircuitBreaker
 from toneops.packs import EvalCaseSpec
 from toneops.schemas import (
     CaseEvaluation,
@@ -591,6 +593,42 @@ def deterministic_rewrite_fallback(text: str) -> str:
     return re.sub(r"\s+", " ", rewritten).strip()[:500]
 
 
+def _is_timeout_error(exc: BaseException) -> bool:
+    return (
+        isinstance(exc, TimeoutError)
+        or "timeout" in type(exc).__name__.lower()
+        or "timeout" in str(exc).lower()
+    )
+
+
+def _call_synthesize(
+    client: SarvamVoiceClient,
+    *,
+    text: str,
+    language_code: str,
+    model: str,
+    speaker: str,
+    dict_id: str = "",
+    speech_sample_rate: int | None = None,
+    output_audio_codec: str = "wav",
+) -> SynthesisResult:
+    """Invoke `client.synthesize`, forwarding cache-key audio options when non-default."""
+    kwargs: dict[str, object] = {
+        "text": text,
+        "language_code": language_code,
+        "model": model,
+        "speaker": speaker,
+    }
+    if dict_id:
+        kwargs["dict_id"] = dict_id
+    if speech_sample_rate is not None:
+        kwargs["speech_sample_rate"] = speech_sample_rate
+    codec_norm = (output_audio_codec or "wav").strip().lower()
+    if codec_norm and codec_norm != "wav":
+        kwargs["output_audio_codec"] = codec_norm
+    return client.synthesize(**kwargs)  # type: ignore[arg-type]
+
+
 def evaluate_case(
     *,
     run_id: str,
@@ -600,6 +638,12 @@ def evaluate_case(
     client: SarvamVoiceClient,
     breaker: CreditBreaker,
     audio_root: Path = AUDIO_ROOT,
+    cache: VoiceEvalCache | None = None,
+    model_breaker: ModelCircuitBreaker | None = None,
+    provider: str = "sarvam",
+    dict_id: str = "",
+    speech_sample_rate: int | None = None,
+    output_audio_codec: str = "wav",
 ) -> CaseEvaluation:
     """Execute TTS -> dual STT -> deterministic checks for one case under CreditBreaker."""
     estimate = estimate_single_case_credits(
@@ -616,12 +660,63 @@ def evaluate_case(
     wav_path = run_dir / wav_name
 
     try:
-        synth = client.synthesize(
-            text=spec.text,
-            language_code=spec.language,
-            model=model,
-            speaker=speaker,
-        )
+        tts_cache_hit = False
+        cached_audio: bytes | None = None
+        lookup_ms = 0
+        if cache is not None:
+            t_lookup = time.perf_counter()
+            cached_audio = cache.get_tts_audio(
+                text=spec.text,
+                language=spec.language,
+                speaker=speaker,
+                model=model,
+                dict_id=dict_id,
+                speech_sample_rate=speech_sample_rate,
+                output_audio_codec=output_audio_codec,
+            )
+            lookup_ms = round((time.perf_counter() - t_lookup) * 1000)
+
+        if cached_audio is not None:
+            tts_cache_hit = True
+            synth = SynthesisResult(
+                audio_bytes=cached_audio,
+                latency_ms=lookup_ms,
+                duration_sec=_estimate_wav_duration(cached_audio),
+            )
+        else:
+            try:
+                synth = _call_synthesize(
+                    client,
+                    text=spec.text,
+                    language_code=spec.language,
+                    model=model,
+                    speaker=speaker,
+                    dict_id=dict_id,
+                    speech_sample_rate=speech_sample_rate,
+                    output_audio_codec=output_audio_codec,
+                )
+            except Exception as exc:
+                if model_breaker is not None:
+                    model_breaker.record_failure(
+                        provider,
+                        model,
+                        reason="timeout" if _is_timeout_error(exc) else "error",
+                    )
+                raise
+            if model_breaker is not None:
+                model_breaker.record_success(provider, model, latency_ms=synth.latency_ms)
+            if cache is not None:
+                cache.set_tts_audio(
+                    text=spec.text,
+                    language=spec.language,
+                    speaker=speaker,
+                    model=model,
+                    audio_bytes=synth.audio_bytes,
+                    dict_id=dict_id,
+                    speech_sample_rate=speech_sample_rate,
+                    output_audio_codec=output_audio_codec,
+                )
+
         wav_path.write_bytes(synth.audio_bytes)
         stt = client.transcribe_dual(audio_path=wav_path, language_code=spec.language)
         check = evaluate_case_deterministic(
@@ -634,7 +729,11 @@ def evaluate_case(
         final_status = check.status
         final_f1 = check.entity_f1
         final_failed_fields = check.failed_fields
-        final_cost = estimate.total
+        final_cost = (
+            round(max(0.0, estimate.total - estimate.tts_credits), 4)
+            if tts_cache_hit
+            else estimate.total
+        )
 
         # Run sarvam-105b semantic judge whenever deterministic rules raise a flag.
         # This eliminates false alarms on valid spoken equivalences while keeping real bugs flagged.
@@ -696,6 +795,12 @@ def repair_case_once(
     client: SarvamVoiceClient,
     breaker: CreditBreaker,
     audio_root: Path = AUDIO_ROOT,
+    cache: VoiceEvalCache | None = None,
+    model_breaker: ModelCircuitBreaker | None = None,
+    provider: str = "sarvam",
+    dict_id: str = "",
+    speech_sample_rate: int | None = None,
+    output_audio_codec: str = "wav",
 ) -> FixAttempt:
     """Propose one repair, resynthesize once, re-audit, and compare WER."""
     reason = item.failed_fields[0].reason if item.failed_fields else "Entity mismatch detected."
@@ -720,12 +825,60 @@ def repair_case_once(
         if not rewritten.strip():
             rewritten = deterministic_rewrite_fallback(item.input_text)
 
-        synth = client.synthesize(
-            text=rewritten,
-            language_code=item.language,
-            model=item.model,
-            speaker=item.speaker,
-        )
+        tts_cache_hit = False
+        cached_audio: bytes | None = None
+        if cache is not None:
+            cached_audio = cache.get_tts_audio(
+                text=rewritten,
+                language=item.language,
+                speaker=item.speaker,
+                model=item.model,
+                dict_id=dict_id,
+                speech_sample_rate=speech_sample_rate,
+                output_audio_codec=output_audio_codec,
+            )
+
+        if cached_audio is not None:
+            tts_cache_hit = True
+            synth = SynthesisResult(
+                audio_bytes=cached_audio,
+                latency_ms=0,
+                duration_sec=_estimate_wav_duration(cached_audio),
+            )
+        else:
+            try:
+                synth = _call_synthesize(
+                    client,
+                    text=rewritten,
+                    language_code=item.language,
+                    model=item.model,
+                    speaker=item.speaker,
+                    dict_id=dict_id,
+                    speech_sample_rate=speech_sample_rate,
+                    output_audio_codec=output_audio_codec,
+                )
+            except Exception as exc:
+                if model_breaker is not None:
+                    model_breaker.record_failure(
+                        provider,
+                        item.model,
+                        reason="timeout" if _is_timeout_error(exc) else "error",
+                    )
+                raise
+            if model_breaker is not None:
+                model_breaker.record_success(provider, item.model, latency_ms=synth.latency_ms)
+            if cache is not None:
+                cache.set_tts_audio(
+                    text=rewritten,
+                    language=item.language,
+                    speaker=item.speaker,
+                    model=item.model,
+                    audio_bytes=synth.audio_bytes,
+                    dict_id=dict_id,
+                    speech_sample_rate=speech_sample_rate,
+                    output_audio_codec=output_audio_codec,
+                )
+
         after_path.write_bytes(synth.audio_bytes)
         stt = client.transcribe_dual(audio_path=after_path, language_code=item.language)
         after_check = evaluate_case_deterministic(
@@ -746,7 +899,12 @@ def repair_case_once(
         else:
             outcome = "unchanged"
 
-        reservation.commit(estimate.total)
+        final_cost = (
+            round(max(0.0, estimate.total - estimate.tts_credits), 4)
+            if tts_cache_hit
+            else estimate.total
+        )
+        reservation.commit(final_cost)
         return FixAttempt(
             method="text_rewrite",
             proposal_note="One-retry rewrite applied and verified against dual STT.",
