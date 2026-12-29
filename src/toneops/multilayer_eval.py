@@ -135,7 +135,9 @@ _ANGLE_TAG_RE = re.compile(r"<(/?)([a-zA-Z_][a-zA-Z0-9_-]*)>")
 _UNCLOSED_ANGLE_RE = re.compile(r"<[^>]*$")
 _STRAY_CLOSE_ANGLE_RE = re.compile(r"^[^<]*>")
 _BRACKET_TAG_RE = re.compile(r"\[([A-Za-z0-9_ -]+)\]")
-_SLASH_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
+_SLASH_DATE_RE = re.compile(
+    r"(?<![0-9A-Za-z/])(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?![0-9A-Za-z/])"
+)
 _IFSC_RE = re.compile(r"\b([A-Z]{4}0[A-Z0-9]{6})\b")
 _UNGROUPED_INR_RE = re.compile(r"(?:₹|rs\.?|inr)\s*([0-9]{6,})\b", re.IGNORECASE)
 _WESTERN_GROUPED_INR_RE = re.compile(
@@ -543,11 +545,32 @@ def _extract_ifsc_codes(text: str) -> list[str]:
     return list(dict.fromkeys(_IFSC_RE.findall(normalize_digits(text).upper())))
 
 
-def _word_to_int(token: str) -> int | None:
-    low = token.lower().strip(".,;:!?।\"'()[]")
+_INDIC_NUM_WORDS_BY_LEN: tuple[tuple[str, int], ...] = tuple(
+    sorted(
+        (
+            (word, val)
+            for word, val in _NUM_WORD_MAP.items()
+            if len(word) >= 3 and any(ord(ch) > 127 for ch in word)
+        ),
+        key=lambda kv: len(kv[0]),
+        reverse=True,
+    )
+)
+
+
+def _word_to_int(token: str, *, allow_indic_suffix: bool = False) -> int | None:
+    low = token.lower().strip(".,;:!?।\"'()[]-")
     if low.isdigit():
         return int(low)
-    return _NUM_WORD_MAP.get(low)
+    exact = _NUM_WORD_MAP.get(low)
+    if exact is not None:
+        return exact
+    if allow_indic_suffix and any(ord(ch) > 127 for ch in low):
+        # Match agglutinative Indic case suffixes (e.g. Tamil "பதினொன்றுக்குள்" -> 11).
+        for word, val in _INDIC_NUM_WORDS_BY_LEN:
+            if low.startswith(word):
+                return val
+    return None
 
 
 def _detect_fraction_date_read(input_text: str, transcript: str) -> str | None:
@@ -557,8 +580,8 @@ def _detect_fraction_date_read(input_text: str, transcript: str) -> str | None:
         return None
     date_pairs = {(int(m.group(1)), int(m.group(2))) for m in slash_matches}
     for fm in _FRACTION_BY_RE.finditer(normalize_digits(transcript)):
-        left = _word_to_int(fm.group(1))
-        right = _word_to_int(fm.group(2))
+        left = _word_to_int(fm.group(1), allow_indic_suffix=True)
+        right = _word_to_int(fm.group(2), allow_indic_suffix=True)
         if left is not None and right is not None and (left, right) in date_pairs:
             return fm.group(0)
     return None

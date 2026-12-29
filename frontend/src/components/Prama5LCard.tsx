@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CaseEvaluation } from "@/lib/types";
 
 interface LayerResult {
@@ -22,6 +22,60 @@ interface MultiLayerReport {
   layers: LayerResult[];
   repairsSuggested: string[];
 }
+
+type RemediationStrategy =
+  | "keyterms_stt"
+  | "pronunciation_dict"
+  | "model_voice_fallback"
+  | "middleware_policy"
+  | "none";
+
+interface RemediationPlan {
+  caseId: string;
+  language: string;
+  model: string;
+  attribution: string;
+  strategy: RemediationStrategy;
+  headline: string;
+  summary: string;
+  whyNotSimpleRewrite: string;
+  preservesOriginalInput: boolean;
+  beforeVerdict: "ship" | "review" | "block";
+  beforeTrustScore: number;
+  projectedVerdict: "ship" | "review" | "block";
+  projectedTrustScore: number;
+  trustScoreDelta: number;
+  suggestedRewrite: string | null;
+  actionPayload: Record<string, unknown>;
+  upstreamModelRecommendation: string;
+  policyExport: Record<string, unknown>;
+}
+
+const STRATEGY_META: Record<
+  RemediationStrategy,
+  { label: string; className: string }
+> = {
+  keyterms_stt: {
+    label: "STT Keyterms Injection",
+    className: "bg-[#6750B9]/20 text-[#B9A8FF] border-[#6750B9]/40",
+  },
+  pronunciation_dict: {
+    label: "Pronunciation Dictionary",
+    className: "bg-[var(--review-bg)] text-[var(--review)] border-[var(--review)]/40",
+  },
+  model_voice_fallback: {
+    label: "Model / Voice Fallback",
+    className: "bg-[var(--review-bg)] text-[var(--review)] border-[var(--review)]/40",
+  },
+  middleware_policy: {
+    label: "Pre-Flight Middleware Policy",
+    className: "bg-[var(--fail-bg)] text-[var(--fail)] border-[var(--fail)]/40",
+  },
+  none: {
+    label: "Safe to Ship As-Is",
+    className: "bg-[var(--pass-bg)] text-[var(--pass)] border-[var(--pass)]/40",
+  },
+};
 
 interface CacheStats {
   backend: "redis" | "memory";
@@ -129,11 +183,28 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedLayer, setExpandedLayer] = useState<number | null>(null);
+  const [plan, setPlan] = useState<RemediationPlan | null>(null);
+  const [remediating, setRemediating] = useState(false);
+  const [remediateError, setRemediateError] = useState<string | null>(null);
+  const [showPolicyJson, setShowPolicyJson] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const remediateReqId = useRef(0);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let active = true;
+    remediateReqId.current += 1;
     setLoading(true);
     setError(null);
+    setPlan(null);
+    setRemediating(false);
+    setRemediateError(null);
+    setShowPolicyJson(false);
+    setCopyStatus("idle");
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
 
     fetch("/api/v1/eval/multilayer", {
       method: "POST",
@@ -171,6 +242,11 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
 
     return () => {
       active = false;
+      remediateReqId.current += 1;
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
     };
   }, [
     item.id,
@@ -181,7 +257,99 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
     item.durationSec,
     item.language,
     item.pack,
+    item.model,
+    item.caseId,
   ]);
+
+  async function handleRemediate() {
+    const reqId = ++remediateReqId.current;
+    setRemediating(true);
+    setRemediateError(null);
+    setCopyStatus("idle");
+
+    try {
+      const res = await fetch("/api/v1/remediate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId: item.caseId,
+          inputText: item.inputText,
+          verbatimTranscript: item.verbatimTranscript,
+          codemixTranscript: item.codemixTranscript,
+          language: item.language,
+          pack: item.pack,
+          model: item.model,
+          ttfaMs: item.ttfaMs,
+          durationSec: item.durationSec,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`Remediation unavailable (${res.status})`);
+      }
+      const data = (await res.json()) as RemediationPlan;
+      if (remediateReqId.current === reqId) {
+        setPlan(data);
+      }
+    } catch (err) {
+      if (remediateReqId.current === reqId) {
+        setRemediateError(
+          err instanceof Error ? err.message : "Could not generate remediation plan",
+        );
+      }
+    } finally {
+      if (remediateReqId.current === reqId) {
+        setRemediating(false);
+      }
+    }
+  }
+
+  async function handleCopyPolicy() {
+    if (!plan) return;
+    const text = JSON.stringify(plan.policyExport, null, 2);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (!ok) throw new Error("Copy unsupported");
+      }
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("error");
+    }
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      setCopyStatus("idle");
+      copyTimerRef.current = null;
+    }, 2200);
+  }
+
+  function handleDownloadPolicy() {
+    if (!plan) return;
+    const text = JSON.stringify(plan.policyExport, null, 2);
+    const safeCaseId = (plan.caseId || item.caseId || "case")
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    const filename = `toneops-policy-${safeCaseId || "case"}-${plan.strategy}.json`;
+    const blob = new Blob([text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
 
   const verdict = report ? VERDICT_META[report.verdict] : null;
   const attribution = report
@@ -389,6 +557,191 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
               {report.repairsSuggested.map(humanizeFinding).join(" · ")}
             </div>
           ) : null}
+
+          {/* One-click Root-Cause Remediation */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="text-sm font-semibold text-[var(--text)]">
+                  Root-Cause Remediation
+                </div>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Compute the runtime fix, projected Trust Score lift, and exportable policy JSON (zero credits).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRemediate}
+                disabled={remediating}
+                className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full border border-[#6750B9]/60 bg-[#6750B9] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer disabled:cursor-wait"
+              >
+                {remediating
+                  ? "Building Plan..."
+                  : plan
+                    ? "Recompute Plan"
+                    : "Get Remediation Plan"}
+              </button>
+            </div>
+
+            {remediateError ? (
+              <div className="rounded-xl border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3 py-2 text-xs text-[var(--fail)]">
+                {remediateError}
+              </div>
+            ) : null}
+
+            <AnimatePresence initial={false}>
+              {plan ? (
+                <motion.div
+                  key={`${plan.caseId}-${plan.strategy}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                  className="space-y-3 pt-3 border-t border-[var(--border)]"
+                >
+                  {(() => {
+                    const stratMeta = STRATEGY_META[plan.strategy] ?? STRATEGY_META.none;
+                    const projectedVerdictMeta = VERDICT_META[plan.projectedVerdict];
+                    const deltaFormatted =
+                      plan.trustScoreDelta > 0
+                        ? `+${plan.trustScoreDelta.toFixed(1)}`
+                        : plan.trustScoreDelta.toFixed(1);
+                    const deltaClass =
+                      plan.trustScoreDelta > 0
+                        ? "text-[var(--pass)]"
+                        : plan.trustScoreDelta < 0
+                          ? "text-[var(--fail)]"
+                          : "text-[var(--text-muted)]";
+
+                    return (
+                      <>
+                        {/* Strategy + Score Lift Header */}
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                          <div className="space-y-1.5 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border font-mono ${stratMeta.className}`}
+                              >
+                                {plan.strategy}
+                              </span>
+                              <span className="text-xs font-medium text-[var(--text-muted)]">
+                                {stratMeta.label}
+                              </span>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
+                                {plan.preservesOriginalInput
+                                  ? "Preserves original input"
+                                  : "Applies pre-TTS rewrite"}
+                              </span>
+                            </div>
+                            <h4 className="text-sm font-semibold text-[var(--text)]">
+                              {plan.headline}
+                            </h4>
+                            <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                              {plan.summary}
+                            </p>
+                          </div>
+
+                          <div className="shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 flex items-center gap-3 tabular-nums">
+                            <div>
+                              <div className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+                                Projected Lift
+                              </div>
+                              <div className="flex items-baseline gap-1.5 mt-0.5">
+                                <span className="text-xs text-[var(--text-muted)]">
+                                  {plan.beforeTrustScore.toFixed(1)}
+                                </span>
+                                <span className="text-xs text-[var(--text-muted)]">→</span>
+                                <span className="text-base font-bold text-[var(--text)]">
+                                  {plan.projectedTrustScore.toFixed(1)}
+                                </span>
+                                <span className={`text-xs font-bold ${deltaClass}`}>
+                                  ({deltaFormatted})
+                                </span>
+                              </div>
+                            </div>
+                            {projectedVerdictMeta ? (
+                              <span
+                                className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${projectedVerdictMeta.className}`}
+                              >
+                                {projectedVerdictMeta.label}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        {/* Why not simple rewrite */}
+                        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs">
+                          <span className="font-semibold text-[var(--text)]">
+                            Why not a simple rewrite:{" "}
+                          </span>
+                          <span className="text-[var(--text-muted)]">
+                            {plan.whyNotSimpleRewrite}
+                          </span>
+                        </div>
+
+                        {/* Optional suggested rewrite */}
+                        {plan.suggestedRewrite ? (
+                          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs space-y-1">
+                            <div className="font-semibold text-[var(--text)]">
+                              Suggested Pre-TTS Text
+                            </div>
+                            <div className="font-mono text-[11px] text-[var(--text-muted)] break-words">
+                              {plan.suggestedRewrite}
+                            </div>
+                          </div>
+                        ) : null}
+
+                        {/* Upstream Sarvam model recommendation */}
+                        <div className="rounded-xl border border-[#6750B9]/35 bg-[#6750B9]/10 px-3.5 py-2.5 text-xs space-y-1">
+                          <div className="font-semibold text-[#B9A8FF]">
+                            Upstream Sarvam Model Recommendation
+                          </div>
+                          <p className="text-[var(--text)] leading-relaxed">
+                            {plan.upstreamModelRecommendation}
+                          </p>
+                        </div>
+
+                        {/* Policy JSON Actions */}
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={handleDownloadPolicy}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[#6750B9]/60 transition-colors cursor-pointer"
+                          >
+                            Download Policy JSON
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleCopyPolicy}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[#6750B9]/60 transition-colors cursor-pointer"
+                          >
+                            {copyStatus === "copied"
+                              ? "Copied Policy JSON"
+                              : copyStatus === "error"
+                                ? "Copy Failed"
+                                : "Copy Policy JSON"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowPolicyJson((prev) => !prev)}
+                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                          >
+                            {showPolicyJson ? "Hide Policy JSON" : "View Policy JSON"}
+                          </button>
+                        </div>
+
+                        {showPolicyJson ? (
+                          <pre className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-[11px] font-mono text-[var(--text-muted)] overflow-x-auto max-h-64">
+                            {JSON.stringify(plan.policyExport, null, 2)}
+                          </pre>
+                        ) : null}
+                      </>
+                    );
+                  })()}
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </div>
         </>
       ) : null}
     </motion.div>

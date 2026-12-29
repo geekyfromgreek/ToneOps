@@ -93,3 +93,21 @@ def test_remediate_api_endpoint_zero_credit(tmp_path) -> None:
         assert body["strategy"] == "middleware_policy"
         assert "policyExport" in body
         assert body["upstreamModelRecommendation"]
+
+
+def test_tamil_agglutinative_slash_date_remediation() -> None:
+    plan = build_remediation_plan(
+        "உங்கள் EMI ₹1,840, தயவுசெய்து 3/11க்குள் செலுத்தவும்.",
+        verbatim_transcript=(
+            "உங்கள் இஎம்ஐ ஆயிரத்து எண்ணூற்று நாற்பது ருப்பீஸ் தயவுசெய்து மூன்று பை பதினொன்றுக்குள் செலுத்தவும்"
+        ),
+        codemix_transcript="உங்கள் EMI ₹1840 தயவுசெய்து 3/11-க்குள் செலுத்தவும்.",
+        language="ta-IN",
+        pack="banking",
+        model="beta-voice",
+        ttfa_ms=2887,
+    )
+    assert plan.attribution == "template_ambiguity"
+    assert plan.strategy == "middleware_policy"
+    assert "expand_indian_dd_mm_slash_dates" in plan.action_payload["middlewareRules"]
+    assert plan.projected_trust_score > plan.before_trust_score

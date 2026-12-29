@@ -336,3 +336,40 @@ def test_indic_fraction_date_helper_across_scripts() -> None:
     # Non-matching pair must not trigger false positive.
     assert _detect_fraction_date_read("देय 3/11", "देय चार बाय ग्यारह") is None
     assert _detect_fraction_date_read("Step by step", "Step by step") is None
+
+
+def test_tamil_agglutinative_slash_date_and_boundary_negative_controls() -> None:
+    report = evaluate_multilayer(
+        "உங்கள் EMI ₹1,840, தயவுசெய்து 3/11க்குள் செலுத்தவும்.",
+        verbatim_transcript=(
+            "உங்கள் இஎம்ஐ ஆயிரத்து எண்ணூற்று நாற்பது ருப்பீஸ் தயவுசெய்து மூன்று பை பதினொன்றுக்குள் செலுத்தவும்"
+        ),
+        codemix_transcript="உங்கள் EMI ₹1840 தயவுசெய்து 3/11-க்குள் செலுத்தவும்.",
+        ttfa_ms=2887,
+        language="ta-IN",
+        pack="banking",
+    )
+    l1 = next(layer for layer in report.layers if layer.layer == 1)
+    l3 = next(layer for layer in report.layers if layer.layer == 3)
+    assert l1.status == "review"
+    assert l1.attribution == "template_ambiguity"
+    assert l3.status == "fail"
+    assert l3.attribution == "template_ambiguity"
+    assert any("மூன்று பை பதினொன்றுக்குள்" in f for f in l3.findings)
+    assert report.primary_attribution == "template_ambiguity"
+    assert report.verdict == "block"
+
+    # Negative controls: version strings, chained ratios, and ASCII suffixes must not trigger L1.
+    for text in (
+        "Use endpoint v3/11 for migration.",
+        "Ratio 1/2/3/4 is invalid.",
+        "Ref 3/11abc is internal.",
+    ):
+        neg = evaluate_multilayer(
+            text,
+            verbatim_transcript=text,
+            codemix_transcript=text,
+            language="en-IN",
+            pack="banking",
+        )
+        assert neg.layers[0].status == "pass", f"Unexpected L1 flag for {text}"

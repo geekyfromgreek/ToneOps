@@ -38,7 +38,9 @@ RemediationStrategy = Literal[
 _IFSC_RE = re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")
 _ACRONYM_RE = re.compile(r"\b[A-Z]{2,6}\b")
 _BAD_TAG_RE = re.compile(r"<([a-zA-Z_]{2,24})>")
-_SLASH_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
+_SLASH_DATE_RE = re.compile(
+    r"(?<![0-9A-Za-z/])(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?![0-9A-Za-z/])"
+)
 
 
 class RemediationPlan(CamelModel):

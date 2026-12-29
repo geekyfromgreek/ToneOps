@@ -374,7 +374,7 @@ def enforce_indian_date_order(original: str, rewritten: str) -> str:
         "December",
     )
     result = rewritten
-    for match in re.finditer(r"\b(\d{1,2})/(\d{1,2})\b", original):
+    for match in re.finditer(r"(?<![0-9A-Za-z/])(\d{1,2})/(\d{1,2})(?![0-9A-Za-z/])", original):
         day, mon = int(match.group(1)), int(match.group(2))
         if 1 <= day <= 12 and 1 <= mon <= 12 and day != mon:
             indian = f"{day} {months[mon]}"
@@ -412,7 +412,11 @@ def deterministic_rewrite_fallback(text: str) -> str:
         return match.group(0)
 
     rewritten = re.sub(r"<[^>]+>|\[[A-Z]+\]", " ", text)
-    rewritten = re.sub(r"\b(\d{1,2})/(\d{1,2})\b", _expand_date, rewritten)
+    rewritten = re.sub(
+        r"(?<![0-9A-Za-z/])(\d{1,2})/(\d{1,2})(?![0-9A-Za-z/])",
+        _expand_date,
+        rewritten,
+    )
     rewritten = re.sub(r"([0-9]),([0-9]{2,3})", r"\1\2", rewritten)
     rewritten = rewritten.replace("₹", "Rs. ")
 
