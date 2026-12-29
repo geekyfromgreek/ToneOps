@@ -230,3 +230,53 @@ def test_valid_variant_non_ship_does_not_fall_through_to_middleware() -> None:
     assert plan.strategy == "none"
     assert plan.preserves_original_input is True
     assert plan.policy_export["action"] == "review"
+
+
+def test_remediation_generates_implementation_markdown_and_rfc_without_em_dashes() -> None:
+    plan = build_remediation_plan(
+        "<exctied>Your refund of ₹1.5L clears on 3/11. Call 24/7.",
+        verbatim_transcript=(
+            "Less than exceed greater than your refund of one point five rupees L "
+            "clears on three by eleven call twenty four by seven"
+        ),
+        codemix_transcript="Your refund of 1.5 rupees L clears on 3/11.",
+        language="en-IN",
+        pack="expressive",
+        model="beta-voice",
+        case_id="BETA-PARA-EXPR-EN",
+    )
+    assert plan.strategy == "middleware_policy"
+    assert "expand_indian_currency_shorthand_before_rupee_symbol" in plan.action_payload["middlewareRules"]
+    assert "validate_and_strip_unknown_angle_tags" in plan.action_payload["middlewareRules"]
+    assert "expand_indian_dd_mm_slash_dates" in plan.action_payload["middlewareRules"]
+    assert plan.internal_model_rfc["rfcId"].startswith("RFC-")
+    md = plan.implementation_markdown
+    assert "## 1. Root Cause Summary" in md
+    assert "## 2. Why Not a Simple Input Rewrite" in md
+    assert "## 3. Concrete Production Fix" in md
+    assert "## 4. Recommended Sarvam API & Runtime Configuration" in md
+    assert "## 5. Internal Model-Level RFC Suggestions" in md
+    assert "## 6. CI Regression Gate Snippet" in md
+    assert "## 7. Verification Checklist" in md
+    assert "arXiv:" in md
+    assert "\u2014" not in md
+    assert ("bulbul:" + "v4-pro") not in md.lower()
+    assert ("v4 " + "pro") not in md.lower()
+    assert ("31-" + "paper") not in md.lower()
+
+
+def test_remediation_stt_slip_markdown_cites_thutmose_and_roundtrip_masking() -> None:
+    plan = build_remediation_plan(
+        "Please verify IFSC code SBIN0001234 before sending money.",
+        verbatim_transcript="Please verify I F S C Code S B I N zero zero zero one two three four before sending money.",
+        codemix_transcript="Please verify IFSC code SBI N 00001234 before sending money.",
+        language="en-IN",
+        pack="banking",
+        case_id="ADV-IFSC-EN",
+    )
+    assert plan.strategy == "keyterms_stt"
+    assert plan.internal_model_rfc["rfcId"] == "RFC-SAARAS-ITN-01"
+    assert "arXiv:2208.00064" in plan.implementation_markdown
+    assert "arXiv:2608.10606" in plan.implementation_markdown
+    assert "SBIN0001234" in plan.implementation_markdown
+    assert "\u2014" not in plan.implementation_markdown

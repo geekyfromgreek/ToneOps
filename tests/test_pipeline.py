@@ -134,3 +134,114 @@ def test_audio_route_blocks_path_traversal(tmp_path: Path) -> None:
     client = TestClient(create_app(cfg, voice_client=FakeSarvamClient(), audio_root=tmp_path))
     resp = client.get("/v1/audio/..%2F..%2Fetc/passwd")
     assert resp.status_code == 404
+
+
+def test_deterministic_rewrite_expands_shorthand_and_preserves_24_7() -> None:
+    out = deterministic_rewrite_fallback(
+        "<exctied>Loan ₹2.5Cr, fee ₹1.5L, charge ₹45k. Helpline 24/7. Due 3/11."
+    )
+    assert "Rs. 2.5 crore" in out
+    assert "Rs. 1.5 lakh" in out
+    assert "Rs. 45 thousand" in out
+    assert "24 by 7" in out
+    assert "24 July" not in out
+    assert "3 November" in out
+    assert "<exctied>" not in out
+
+
+def test_split_wav_chunks_splits_long_pcm_and_preserves_short(tmp_path: Path) -> None:
+    import wave
+
+    from toneops.pipeline import split_wav_chunks
+
+    sample_rate = 8000
+    short_wav = tmp_path / "short.wav"
+    with wave.open(str(short_wav), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sample_rate)
+        w.writeframes(b"\x00\x00" * (sample_rate * 10))
+    chunks_short, temps_short = split_wav_chunks(short_wav, max_chunk_sec=25.0)
+    assert len(chunks_short) == 1
+    assert chunks_short[0] == (short_wav, 0.0)
+    assert temps_short == []
+
+    long_wav = tmp_path / "long.wav"
+    with wave.open(str(long_wav), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sample_rate)
+        w.writeframes(b"\x00\x00" * (sample_rate * 52))
+    chunks_long, temps_long = split_wav_chunks(long_wav, max_chunk_sec=25.0)
+    try:
+        assert len(chunks_long) == 3
+        assert chunks_long[0][1] == 0.0
+        assert chunks_long[1][1] == 25.0
+        assert chunks_long[2][1] == 50.0
+        assert len(temps_long) == 3
+    finally:
+        for t in temps_long:
+            t.unlink(missing_ok=True)
+
+
+def test_execute_run_marks_failed_on_unexpected_exception_and_keeps_partial(tmp_path: Path) -> None:
+    class FailingSecondClient(FakeSarvamClient):
+        def synthesize(self, *, text, language_code, model, speaker, dict_id=None):
+            if self.synth_calls >= 1:
+                raise RuntimeError("Simulated upstream STT timeout")
+            return super().synthesize(
+                text=text, language_code=language_code, model=model, speaker=speaker, dict_id=dict_id
+            )
+
+    cfg = Settings(_env_file=None, SARVAM_API_KEY="sk_mock", TONEOPS_SESSION_CREDIT_CAP=80.0)
+    client = TestClient(create_app(cfg, voice_client=FailingSecondClient(), audio_root=tmp_path))
+    created = client.post(
+        "/v1/runs",
+        json={
+            "title": "Partial failure safety test",
+            "packs": [],
+            "models": ["bulbul:v4-flash"],
+            "speaker": "aparna_en_companion",
+            "creditCap": 10.0,
+            "customCases": [
+                {"text": "Your EMI is ₹1,840.", "language": "en-IN", "pack": "banking"},
+                {"text": "Your OTP is 004190.", "language": "en-IN", "pack": "banking"},
+            ],
+        },
+    )
+    assert created.status_code == 201
+    run_id = created.json()["id"]
+
+    exec_resp = client.post(f"/v1/runs/{run_id}/execute")
+    assert exec_resp.status_code == 502
+    fetched = client.get(f"/v1/runs/{run_id}")
+    assert fetched.status_code == 200
+    body = fetched.json()
+    assert body["status"] == "failed"
+    assert body["completedCases"] == 1
+    assert len(body["items"]) == 1
+
+
+def test_execute_run_is_idempotent_when_completed(tmp_path: Path) -> None:
+    fake = FakeSarvamClient()
+    cfg = Settings(_env_file=None, SARVAM_API_KEY="sk_mock", TONEOPS_SESSION_CREDIT_CAP=80.0)
+    client = TestClient(create_app(cfg, voice_client=fake, audio_root=tmp_path))
+    created = client.post(
+        "/v1/runs",
+        json={
+            "title": "Idempotent run test",
+            "packs": ["banking"],
+            "models": ["bulbul:v4-flash"],
+            "speaker": "ishita_hi_banking",
+            "creditCap": 10.0,
+            "languages": ["hi-IN"],
+            "maxCases": 1,
+        },
+    )
+    run_id = created.json()["id"]
+    first = client.post(f"/v1/runs/{run_id}/execute")
+    assert first.status_code == 200
+    assert fake.synth_calls == 1
+    second = client.post(f"/v1/runs/{run_id}/execute")
+    assert second.status_code == 200
+    assert fake.synth_calls == 1

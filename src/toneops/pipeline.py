@@ -7,7 +7,9 @@ import json
 import logging
 import re
 import struct
+import tempfile
 import time
+import wave
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -112,7 +114,56 @@ def _estimate_wav_duration(audio_bytes: bytes, default_sec: float = 3.5) -> floa
     return round(max(0.5, (len(audio_bytes) - 44) / 44100.0), 2)
 
 
-def _extract_word_timestamps(stt_resp: object) -> list[WordTimestamp] | None:
+def split_wav_chunks(
+    audio_path: Path,
+    *,
+    max_chunk_sec: float = 25.0,
+) -> tuple[list[tuple[Path, float]], list[Path]]:
+    """Split a PCM WAV file longer than max_chunk_sec into sequential WAV chunks.
+
+    Returns (chunks, temp_paths) where each chunk is (path, offset_sec).
+    Falls back to [(audio_path, 0.0)] when the file fits inside max_chunk_sec
+    or is not a standard PCM WAV readable by Python's wave module.
+    """
+    try:
+        with wave.open(str(audio_path), "rb") as reader:
+            params = reader.getparams()
+            if params.framerate <= 0 or params.nframes <= 0:
+                return [(audio_path, 0.0)], []
+            total_sec = params.nframes / float(params.framerate)
+            if total_sec <= max_chunk_sec:
+                return [(audio_path, 0.0)], []
+            frames_per_chunk = max(1, int(params.framerate * max_chunk_sec))
+            chunks: list[tuple[Path, float]] = []
+            temp_paths: list[Path] = []
+            frame_offset = 0
+            while frame_offset < params.nframes:
+                frames_to_read = min(frames_per_chunk, params.nframes - frame_offset)
+                raw = reader.readframes(frames_to_read)
+                if not raw:
+                    break
+                with tempfile.NamedTemporaryFile(
+                    suffix=".wav", prefix="toneops_chunk_", delete=False
+                ) as tmp:
+                    tmp_path = Path(tmp.name)
+                with wave.open(str(tmp_path), "wb") as writer:
+                    writer.setnchannels(params.nchannels)
+                    writer.setsampwidth(params.sampwidth)
+                    writer.setframerate(params.framerate)
+                    writer.writeframes(raw)
+                chunks.append((tmp_path, frame_offset / float(params.framerate)))
+                temp_paths.append(tmp_path)
+                frame_offset += frames_to_read
+            return (chunks or [(audio_path, 0.0)]), temp_paths
+    except (wave.Error, EOFError, OSError):
+        return [(audio_path, 0.0)], []
+
+
+def _extract_word_timestamps(
+    stt_resp: object,
+    *,
+    offset_sec: float = 0.0,
+) -> list[WordTimestamp] | None:
     words = getattr(stt_resp, "words", None)
     if not words:
         return None
@@ -122,7 +173,13 @@ def _extract_word_timestamps(stt_resp: object) -> list[WordTimestamp] | None:
         start = getattr(w, "start", None)
         end = getattr(w, "end", None)
         if text is not None and start is not None and end is not None:
-            parsed.append(WordTimestamp(text=str(text), start_sec=float(start), end_sec=float(end)))
+            parsed.append(
+                WordTimestamp(
+                    text=str(text),
+                    start_sec=round(float(start) + offset_sec, 3),
+                    end_sec=round(float(end) + offset_sec, 3),
+                )
+            )
     return parsed or None
 
 
@@ -214,31 +271,51 @@ class LiveSarvamVoiceClient:
         language_code: str,
         keyterms: list[str] | None = None,
     ) -> TranscriptionResult:
-        with audio_path.open("rb") as f_verb:
-            verb_resp = self._client.speech_to_text.transcribe(
-                file=f_verb,
-                model=self._stt_model,
-                mode="verbatim",
-                language_code=language_code,
-                with_timestamps=True,
-                timestamp_granularity="word",
-            )
-        mix_kwargs: dict[str, object] = {
-            "file": None,
-            "model": self._stt_model,
-            "mode": "codemix",
-            "language_code": language_code,
-        }
+        chunks, temp_paths = split_wav_chunks(audio_path, max_chunk_sec=25.0)
         clean_terms = sanitize_keyterms(keyterms)
-        if clean_terms:
-            mix_kwargs["keyterms"] = clean_terms
-        with audio_path.open("rb") as f_mix:
-            mix_kwargs["file"] = f_mix
-            mix_resp = self._client.speech_to_text.transcribe(**mix_kwargs)  # type: ignore[arg-type]
+        verb_parts: list[str] = []
+        mix_parts: list[str] = []
+        all_timestamps: list[WordTimestamp] = []
+        try:
+            for chunk_path, offset_sec in chunks:
+                with chunk_path.open("rb") as f_verb:
+                    verb_resp = self._client.speech_to_text.transcribe(
+                        file=f_verb,
+                        model=self._stt_model,
+                        mode="verbatim",
+                        language_code=language_code,
+                        with_timestamps=True,
+                        timestamp_granularity="word",
+                    )
+                mix_kwargs: dict[str, object] = {
+                    "file": None,
+                    "model": self._stt_model,
+                    "mode": "codemix",
+                    "language_code": language_code,
+                }
+                if clean_terms:
+                    mix_kwargs["keyterms"] = clean_terms
+                with chunk_path.open("rb") as f_mix:
+                    mix_kwargs["file"] = f_mix
+                    mix_resp = self._client.speech_to_text.transcribe(**mix_kwargs)  # type: ignore[arg-type]
+
+                if verb_resp.transcript and verb_resp.transcript.strip():
+                    verb_parts.append(verb_resp.transcript.strip())
+                if mix_resp.transcript and mix_resp.transcript.strip():
+                    mix_parts.append(mix_resp.transcript.strip())
+                chunk_ts = _extract_word_timestamps(verb_resp, offset_sec=offset_sec)
+                if chunk_ts:
+                    all_timestamps.extend(chunk_ts)
+        finally:
+            for tmp in temp_paths:
+                try:
+                    tmp.unlink(missing_ok=True)
+                except OSError:
+                    pass
         return TranscriptionResult(
-            verbatim=verb_resp.transcript or "",
-            codemix=mix_resp.transcript or "",
-            word_timestamps=_extract_word_timestamps(verb_resp),
+            verbatim=" ".join(verb_parts),
+            codemix=" ".join(mix_parts),
+            word_timestamps=all_timestamps or None,
         )
 
     def propose_repair(
@@ -407,6 +484,8 @@ def deterministic_rewrite_fallback(text: str) -> str:
 
     def _expand_date(match: re.Match[str]) -> str:
         day, mon = int(match.group(1)), int(match.group(2))
+        if day == 24 and mon == 7:
+            return "24 by 7"
         if 1 <= day <= 31 and 1 <= mon <= 12:
             expanded = f"{day} {months[mon]}"
             src = match.string
@@ -417,11 +496,24 @@ def deterministic_rewrite_fallback(text: str) -> str:
             return expanded
         return match.group(0)
 
-    rewritten = re.sub(r"<[^>]+>|\[[A-Z]+\]", " ", text)
+    rewritten = re.sub(r"<[^>]+>|\[[A-Z_]+\]", " ", text)
     rewritten = re.sub(
         r"(?<![0-9A-Za-z/])(\d{1,2})/(\d{1,2})(?![0-9A-Za-z/])",
         _expand_date,
         rewritten,
+    )
+    # Expand Indian currency shorthand before replacing '₹' so suffix stays grouped.
+    def _expand_inr_shorthand(match: re.Match[str]) -> str:
+        num = match.group(1)
+        unit = match.group(2).lower()
+        spoken_unit = {"cr": "crore", "l": "lakh", "k": "thousand"}.get(unit, unit)
+        return f"Rs. {num} {spoken_unit}"
+
+    rewritten = re.sub(
+        r"(?:₹|rs\.?|inr)\s*([0-9]+(?:\.[0-9]+)?)\s*(cr|l|k)\b",
+        _expand_inr_shorthand,
+        rewritten,
+        flags=re.IGNORECASE,
     )
     rewritten = re.sub(r"([0-9]),([0-9]{2,3})", r"\1\2", rewritten)
     rewritten = rewritten.replace("₹", "Rs. ")

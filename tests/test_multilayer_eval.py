@@ -214,7 +214,11 @@ def test_real_showcase_24_clips_exact_verdict_agreement() -> None:
     )
     data = json.loads(showcase_path.read_text(encoding="utf-8"))
     items = data["items"]
-    assert len(items) == 24
+    assert len(items) == 48
+    multiline_count = sum(1 for item in items if "\n" in item["inputText"])
+    single_line_count = len(items) - multiline_count
+    assert multiline_count == 24
+    assert single_line_count == 24
 
     expected_by_label = {
         "confirmed_bug": "block",
@@ -227,6 +231,8 @@ def test_real_showcase_24_clips_exact_verdict_agreement() -> None:
     for item in items:
         case_id = item["caseId"]
         label = item["humanLabel"]
+        if label == "unreviewed":
+            continue
         expected_verdict = "review" if case_id in allow_review_ids else expected_by_label[label]
         report = evaluate_multilayer(
             item["inputText"],

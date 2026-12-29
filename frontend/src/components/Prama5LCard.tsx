@@ -30,6 +30,15 @@ type RemediationStrategy =
   | "middleware_policy"
   | "none";
 
+interface InternalModelRfc {
+  rfcId?: string;
+  targetComponent?: string;
+  problemStatement?: string;
+  architecturalProposal?: string[];
+  researchCitations?: string[];
+  acceptanceMetrics?: string[];
+}
+
 interface RemediationPlan {
   caseId: string;
   language: string;
@@ -48,6 +57,8 @@ interface RemediationPlan {
   suggestedRewrite: string | null;
   actionPayload: Record<string, unknown>;
   upstreamModelRecommendation: string;
+  internalModelRfc?: InternalModelRfc;
+  implementationMarkdown?: string;
   policyExport: Record<string, unknown>;
 }
 
@@ -186,8 +197,9 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
   const [plan, setPlan] = useState<RemediationPlan | null>(null);
   const [remediating, setRemediating] = useState(false);
   const [remediateError, setRemediateError] = useState<string | null>(null);
+  const [showPlaybookMd, setShowPlaybookMd] = useState(true);
   const [showPolicyJson, setShowPolicyJson] = useState(false);
-  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied_md" | "copied_json" | "error">("idle");
   const remediateReqId = useRef(0);
   const clipVersionRef = useRef(0);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -201,6 +213,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
     setPlan(null);
     setRemediating(false);
     setRemediateError(null);
+    setShowPlaybookMd(true);
     setShowPolicyJson(false);
     setCopyStatus("idle");
     if (copyTimerRef.current) {
@@ -306,10 +319,8 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
     }
   }
 
-  async function handleCopyPolicy() {
-    if (!plan) return;
+  async function copyText(text: string, mode: "copied_md" | "copied_json") {
     const clipVersion = clipVersionRef.current;
-    const text = JSON.stringify(plan.policyExport, null, 2);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
@@ -326,7 +337,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
         if (!ok) throw new Error("Copy unsupported");
       }
       if (clipVersionRef.current !== clipVersion) return;
-      setCopyStatus("copied");
+      setCopyStatus(mode);
     } catch {
       if (clipVersionRef.current !== clipVersion) return;
       setCopyStatus("error");
@@ -340,14 +351,45 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
     }, 2200);
   }
 
+  function safePlanSlug(p: RemediationPlan): string {
+    return (
+      (p.caseId || item.caseId || "case")
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "case"
+    );
+  }
+
+  async function handleCopyPlaybook() {
+    if (!plan) return;
+    const text = plan.implementationMarkdown || JSON.stringify(plan.policyExport, null, 2);
+    await copyText(text, "copied_md");
+  }
+
+  function handleDownloadPlaybook() {
+    if (!plan) return;
+    const text = plan.implementationMarkdown || JSON.stringify(plan.policyExport, null, 2);
+    const filename = `toneops-playbook-${safePlanSlug(plan)}-${plan.strategy}.md`;
+    const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function handleCopyPolicy() {
+    if (!plan) return;
+    await copyText(JSON.stringify(plan.policyExport, null, 2), "copied_json");
+  }
+
   function handleDownloadPolicy() {
     if (!plan) return;
     const text = JSON.stringify(plan.policyExport, null, 2);
-    const safeCaseId = (plan.caseId || item.caseId || "case")
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    const filename = `toneops-policy-${safeCaseId || "case"}-${plan.strategy}.json`;
+    const filename = `toneops-policy-${safePlanSlug(plan)}-${plan.strategy}.json`;
     const blob = new Blob([text], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -576,7 +618,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
                   Root-Cause Remediation
                 </div>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Compute the runtime fix, projected Trust Score lift, and exportable policy JSON (zero credits).
+                  Generate a copy-paste Markdown playbook (`.md`) with SDK/middleware code, CI gate, and internal model-level RFC guidance (zero credits).
                 </p>
               </div>
               <button
@@ -704,52 +746,121 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
                           </div>
                         ) : null}
 
-                        {/* Upstream Sarvam model recommendation */}
-                        <div className="rounded-xl border border-[#6750B9]/35 bg-[#6750B9]/10 px-3.5 py-2.5 text-xs space-y-1">
-                          <div className="font-semibold text-[#593DB8] dark:text-[#C4B5FD]">
-                            Upstream Sarvam Model Recommendation
+                        {/* Upstream Sarvam model recommendation + Internal Model RFC */}
+                        <div className="rounded-xl border border-[#6750B9]/35 bg-[#6750B9]/10 px-3.5 py-3 text-xs space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-[#593DB8] dark:text-[#C4B5FD]">
+                              Internal Model-Level RFC Suggestion
+                            </span>
+                            {plan.internalModelRfc?.rfcId ? (
+                              <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#6750B9]/40 bg-[var(--surface)] text-[#593DB8] dark:text-[#C4B5FD]">
+                                {plan.internalModelRfc.rfcId}
+                              </span>
+                            ) : null}
                           </div>
                           <p className="text-[var(--text)] leading-relaxed">
                             {plan.upstreamModelRecommendation}
                           </p>
+                          {plan.internalModelRfc?.targetComponent ? (
+                            <div className="text-[11px] text-[var(--text-muted)]">
+                              <strong className="text-[var(--text)]">Target component: </strong>
+                              <span className="font-mono">{plan.internalModelRfc.targetComponent}</span>
+                            </div>
+                          ) : null}
+                          {plan.internalModelRfc?.architecturalProposal &&
+                          plan.internalModelRfc.architecturalProposal.length > 0 ? (
+                            <ul className="space-y-1 text-[11px] text-[var(--text)] list-disc pl-4">
+                              {plan.internalModelRfc.architecturalProposal.map((line, i) => (
+                                <li key={i} className="leading-snug">
+                                  {line}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          {plan.internalModelRfc?.researchCitations &&
+                          plan.internalModelRfc.researchCitations.length > 0 ? (
+                            <div className="text-[10px] text-[var(--text-muted)] pt-1 border-t border-[#6750B9]/20">
+                              <strong className="text-[var(--text)]">Research basis: </strong>
+                              {plan.internalModelRfc.researchCitations.join(" | ")}
+                            </div>
+                          ) : null}
                         </div>
 
-                        {/* Policy JSON Actions */}
+                        {/* Primary Playbook (.md) Actions */}
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <button
                               type="button"
-                              onClick={handleDownloadPolicy}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/45 bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-semibold text-[#593DB8] dark:text-[#C4B5FD] hover:opacity-90 transition-opacity cursor-pointer"
+                              onClick={handleDownloadPlaybook}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[#6750B9]/60 bg-[#6750B9] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                             >
-                              Download Policy JSON
+                              Download .md Playbook
                             </button>
                             <button
                               type="button"
-                              onClick={handleCopyPolicy}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[#6750B9]/60 transition-colors cursor-pointer"
+                              onClick={handleCopyPlaybook}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/45 bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-semibold text-[#593DB8] dark:text-[#C4B5FD] hover:opacity-90 transition-opacity cursor-pointer"
                             >
-                              {copyStatus === "copied"
-                                ? "Copied Policy JSON"
+                              {copyStatus === "copied_md"
+                                ? "Copied .md Playbook"
                                 : copyStatus === "error"
                                   ? "Copy Failed"
-                                  : "Copy Policy JSON"}
+                                  : "Copy .md Playbook"}
                             </button>
                           </div>
-                          <button
-                            type="button"
-                            aria-expanded={showPolicyJson}
-                            onClick={() => setShowPolicyJson((prev) => !prev)}
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
-                          >
-                            {showPolicyJson ? "Hide Policy JSON" : "View Policy JSON"}
-                          </button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              aria-expanded={showPlaybookMd}
+                              onClick={() => setShowPlaybookMd((prev) => !prev)}
+                              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                            >
+                              {showPlaybookMd ? "Hide Playbook" : "View Playbook"}
+                            </button>
+                            <button
+                              type="button"
+                              aria-expanded={showPolicyJson}
+                              onClick={() => setShowPolicyJson((prev) => !prev)}
+                              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                            >
+                              {showPolicyJson ? "Hide JSON" : "JSON"}
+                            </button>
+                          </div>
                         </div>
 
-                        {showPolicyJson ? (
-                          <pre className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-[11px] font-mono text-[var(--text-muted)] overflow-x-auto max-h-64">
-                            {JSON.stringify(plan.policyExport, null, 2)}
+                        {showPlaybookMd && plan.implementationMarkdown ? (
+                          <pre className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-[11px] font-mono text-[var(--text)] leading-relaxed overflow-x-auto max-h-96 whitespace-pre-wrap break-words">
+                            {plan.implementationMarkdown}
                           </pre>
+                        ) : null}
+
+                        {showPolicyJson ? (
+                          <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                                Secondary Policy Export (JSON)
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={handleCopyPolicy}
+                                  className="rounded-full border border-[var(--border-strong)] px-3 py-1 text-[11px] font-medium text-[var(--text)] hover:border-[#6750B9]/60 cursor-pointer"
+                                >
+                                  {copyStatus === "copied_json" ? "Copied JSON" : "Copy JSON"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleDownloadPolicy}
+                                  className="rounded-full border border-[var(--border-strong)] px-3 py-1 text-[11px] font-medium text-[var(--text)] hover:border-[#6750B9]/60 cursor-pointer"
+                                >
+                                  Download JSON
+                                </button>
+                              </div>
+                            </div>
+                            <pre className="text-[11px] font-mono text-[var(--text-muted)] overflow-x-auto max-h-64">
+                              {JSON.stringify(plan.policyExport, null, 2)}
+                            </pre>
+                          </div>
                         ) : null}
                       </>
                     );

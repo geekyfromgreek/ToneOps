@@ -136,6 +136,9 @@ export function BeforeAfterPlayer({
               <div className="text-xs text-[var(--text-muted)]">Heard after fix (saaras:v4 verbatim)</div>
               <p className="text-sm text-[var(--pass)] font-medium">{fixAttempt.afterHeardTranscript}</p>
             </div>
+            <p className="text-[11px] text-[var(--text-muted)] pt-1 border-t border-[var(--pass)]/20">
+              Need a durable system fix? Use <strong className="text-[var(--text)]">Get Remediation Plan</strong> below to copy or download the implementation-ready <code className="font-mono">.md</code> playbook and internal model-level RFC.
+            </p>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1000,51 +1000,73 @@ def create_app(
         cb: BreakerDep,
         store: StoreDep,
     ) -> BenchmarkRun:
+        log = logging.getLogger(__name__)
         run = store.get(run_id)
         if run is None:
             raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        if run.status == "completed":
+            return run
 
         meta = request.app.state.run_meta.get(run_id, {})
         specs: list[EvalCaseSpec] = meta.get("specs") or select_cases(packs=run.packs, max_cases=3)
         client = get_or_create_voice_client(request)
         root: Path = request.app.state.audio_root
 
-        stopped_for_cap = False
-        for model in run.models:
-            speaker = pick_speaker_for_model(model, run.speaker)
-            for spec in specs:
-                try:
-                    evaluation = evaluate_case(
-                        run_id=run_id,
-                        spec=spec,
-                        model=model,
-                        speaker=speaker,
-                        client=client,
-                        breaker=cb,
-                        audio_root=root,
-                    )
-                except CreditCapExceededError:
-                    stopped_for_cap = True
-                    break
+        # Reset run state cleanly when resuming a previously failed run.
+        if run.status == "failed":
+            run.status = "running"
+        done_keys = {(item.case_id, item.model) for item in run.items}
 
-                run.items.append(evaluation)
-                run.completed_cases = len(run.items)
-                run.credits_used = round(run.credits_used + evaluation.cost_credits, 4)
-                if evaluation.status == "fail":
-                    run.failed_count += 1
-                elif evaluation.status == "review":
-                    run.review_count += 1
-                else:
-                    run.pass_count += 1
-            if stopped_for_cap:
-                break
+        stopped_for_cap = False
+        try:
+            for model in run.models:
+                speaker = pick_speaker_for_model(model, run.speaker)
+                for spec in specs:
+                    if (spec.case_id, model) in done_keys:
+                        continue
+                    try:
+                        evaluation = await asyncio.to_thread(
+                            evaluate_case,
+                            run_id=run_id,
+                            spec=spec,
+                            model=model,
+                            speaker=speaker,
+                            client=client,
+                            breaker=cb,
+                            audio_root=root,
+                        )
+                    except CreditCapExceededError:
+                        stopped_for_cap = True
+                        break
+
+                    run.items.append(evaluation)
+                    run.completed_cases = len(run.items)
+                    run.credits_used = round(run.credits_used + evaluation.cost_credits, 4)
+                    if evaluation.status == "fail":
+                        run.failed_count += 1
+                    elif evaluation.status == "review":
+                        run.review_count += 1
+                    else:
+                        run.pass_count += 1
+
+                    # Persist each completed case immediately so multi-case runs never lose progress.
+                    wav_name = evaluation.audio_url.rsplit("/", 1)[-1]
+                    wav_file = root / run_id / wav_name
+                    if wav_file.is_file():
+                        persistence.save_audio(run_id, wav_name, wav_file.read_bytes())
+                    persistence.save_run(run, specs)
+                if stopped_for_cap:
+                    break
+        except Exception as exc:
+            run.status = "failed"
+            persistence.save_run(run, specs)
+            log.exception("Run %s failed during execution", run_id)
+            raise HTTPException(
+                status_code=502,
+                detail=f"Run '{run_id}' failed during execution ({type(exc).__name__}: {exc}).",
+            ) from exc
 
         run.status = "stopped_cap" if stopped_for_cap else "completed"
-        for item in run.items:
-            wav_name = item.audio_url.rsplit("/", 1)[-1]
-            wav_file = root / run_id / wav_name
-            if wav_file.is_file():
-                persistence.save_audio(run_id, wav_name, wav_file.read_bytes())
         persistence.save_run(run, specs)
         return run
 
