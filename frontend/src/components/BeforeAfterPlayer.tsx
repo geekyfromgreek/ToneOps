@@ -76,19 +76,29 @@ export function BeforeAfterPlayer({
       </div>
 
       {showMethodNote ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)] bg-[var(--surface-subtle)] px-3 py-2 rounded">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)] bg-[var(--surface-subtle)] px-3.5 py-2.5 rounded-xl">
           <span>
             Method: <strong className="text-[var(--text)]">{fixAttempt.method}</strong>. {fixAttempt.proposalNote}
           </span>
           <button
             type="button"
             onClick={() => setShowMethodNote(false)}
-            className="text-xs underline hover:text-[var(--text)]"
+            className="text-xs font-medium underline hover:text-[var(--text)] cursor-pointer"
           >
             Hide note
           </button>
         </div>
-      ) : null}
+      ) : (
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowMethodNote(true)}
+            className="text-xs font-medium text-[var(--accent)] dark:text-[#C4B5FD] hover:underline cursor-pointer"
+          >
+            Show method note
+          </button>
+        </div>
+      )}
 
       <AnimatePresence mode="wait">
         {activeTrack === "before" ? (

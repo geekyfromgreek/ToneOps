@@ -15,6 +15,8 @@ import {
 import { SAMPLE_RUNS } from "@/lib/fixtures";
 import type { ModelId } from "@/lib/types";
 
+export type StudioTab = "translate" | "doc" | "dictate" | "studio";
+
 interface StudioAsset {
   assetId: string;
   runId: string;
@@ -42,16 +44,39 @@ const LOCALES = [
   { code: "en-IN", label: "Indian English (en-IN)" },
 ];
 
+const STUDIO_TABS: Array<{ id: StudioTab; label: string }> = [
+  { id: "translate", label: "Translate + Audit" },
+  { id: "doc", label: "Doc to Tests" },
+  { id: "dictate", label: "Dictate to Test" },
+  { id: "studio", label: "Content Studio" },
+];
+
 export function StudioWorkflows({
   liveAvailable,
   betaVoiceConfigured,
   onRunCreated,
+  activeTab,
+  onTabChange,
+  onSwitchToLive,
 }: {
   liveAvailable: boolean;
   betaVoiceConfigured: boolean;
   onRunCreated?: (runId: string) => void;
+  activeTab?: StudioTab;
+  onTabChange?: (next: StudioTab) => void;
+  onSwitchToLive?: () => void;
 }) {
-  const [tab, setTab] = useState<"translate" | "doc" | "dictate" | "studio" | "external">("translate");
+  const [internalTab, setInternalTab] = useState<StudioTab>("translate");
+  const tab = activeTab ?? internalTab;
+  const setTab = (next: StudioTab) => {
+    setError(null);
+    if (onTabChange) {
+      onTabChange(next);
+    } else {
+      setInternalTab(next);
+    }
+  };
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,66 +99,6 @@ export function StudioWorkflows({
   // Tab 4: Content Studio (QA Asset Catalog)
   const [assets, setAssets] = useState<StudioAsset[]>([]);
   const [assetFilter, setAssetFilter] = useState<"all" | "fail" | "review" | "pass">("all");
-  // Tab 5: External Agent (BYO API webhook or audio upload)
-  const [extExpected, setExtExpected] = useState("Your appointment is scheduled for 3/11 at 10:05 AM.");
-  const [extLang, setExtLang] = useState("en-IN");
-  const [extUrl, setExtUrl] = useState("");
-  const [extToken, setExtToken] = useState("");
-  const [extResult, setExtResult] = useState<{
-    source: string;
-    audioUrl: string;
-    verbatimTranscript: string;
-    codemixTranscript: string;
-    prama5l: { verdict: string; trustScore: number; primaryAttribution: string };
-  } | null>(null);
-
-  const handleExternalWebhook = async () => {
-    setError(null);
-    setExtResult(null);
-    setBusy(true);
-    try {
-      const res = await fetch("/api/v1/audit-webhook", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          url: extUrl,
-          expectedText: extExpected,
-          language: extLang,
-          pack: "banking",
-          authToken: extToken || undefined,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.detail || `Webhook audit failed (${res.status})`);
-      setExtResult(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Webhook audit failed.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleExternalAudioUpload = async (file: File) => {
-    setError(null);
-    setExtResult(null);
-    setBusy(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("expectedText", extExpected);
-      fd.append("language", extLang);
-      fd.append("pack", "banking");
-      const res = await fetch("/api/v1/audit-audio", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.detail || `Audio audit failed (${res.status})`);
-      setExtResult(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Audio audit failed.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const [assetsSource, setAssetsSource] = useState<"live" | "showcase">("showcase");
 
   useEffect(() => {
@@ -352,76 +317,77 @@ export function StudioWorkflows({
     }
   };
 
+  const betaToggle = betaVoiceConfigured ? (
+    <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] cursor-pointer">
+      <input
+        type="checkbox"
+        checked={useBeta}
+        onChange={(e) => setUseBeta(e.target.checked)}
+        className="accent-[var(--accent)]"
+      />
+      <span>Use Beta Voice (Early Access)</span>
+    </label>
+  ) : null;
+
+  const liveNotice =
+    !liveAvailable && tab !== "studio" ? (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-xs text-[var(--text-muted)]">
+        <span>Requires a connected Live Sarvam backend to run this workflow.</span>
+        {onSwitchToLive ? (
+          <button
+            type="button"
+            onClick={onSwitchToLive}
+            className="font-semibold text-[var(--accent)] dark:text-[#C4B5FD] hover:underline cursor-pointer"
+          >
+            Switch to Live
+          </button>
+        ) : null}
+      </div>
+    ) : null;
+
   return (
-    <div id="workflows" className="scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-        <div>
-          <h3 className="font-display text-base font-semibold text-[var(--text)]">
-            Multi-product Sarvam workflows
+    <section
+      id="workflows"
+      className="scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5 shadow-sm"
+    >
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+        <div className="space-y-0.5">
+          <h3 className="font-display text-lg font-semibold text-[var(--text)]">
+            Sarvam Studio workflows
           </h3>
           <p className="text-xs text-[var(--text-muted)]">
-            Combine Mayura, Document AI, Dictate, Content Studio, Bulbul, and Saaras in one flow.
+            Prepare and inspect tests with Mayura, Document AI, Dictate, and Content Studio.
           </p>
         </div>
-        <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setTab("translate")}
-            className={`px-3 py-1 rounded-full font-medium ${
-              tab === "translate" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
-            }`}
-          >
-            Translate + Audit
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("doc")}
-            className={`px-3 py-1 rounded-full font-medium ${
-              tab === "doc" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
-            }`}
-          >
-            Doc to Tests
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("dictate")}
-            className={`px-3 py-1 rounded-full font-medium ${
-              tab === "dictate" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
-            }`}
-          >
-            Dictate to Test
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("studio")}
-            className={`px-3 py-1 rounded-full font-medium ${
-              tab === "studio" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
-            }`}
-          >
-            Content Studio
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("external")}
-            className={`px-3 py-1 rounded-full font-medium ${
-              tab === "external" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"
-            }`}
-          >
-            External Agent
-          </button>
+
+        <div
+          role="tablist"
+          aria-label="Sarvam studio workflow"
+          className="inline-flex flex-wrap items-center gap-1 rounded-2xl sm:rounded-full border border-[var(--border)] bg-[var(--bg)] p-1 text-xs"
+        >
+          {STUDIO_TABS.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(item.id)}
+                className={`px-3.5 py-1.5 rounded-full font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  active
+                    ? "bg-[var(--accent)] text-white shadow-sm"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {betaVoiceConfigured ? (
-        <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text)]">
-          <input
-            type="checkbox"
-            checked={useBeta}
-            onChange={(e) => setUseBeta(e.target.checked)}
-          />
-          Use Beta Voice (Early Access) for workflow audits
-        </label>
-      ) : null}
+      {liveNotice}
 
       {tab === "translate" ? (
         <div className="space-y-3">
@@ -429,26 +395,31 @@ export function StudioWorkflows({
             rows={2}
             value={srcText}
             onChange={(e) => setSrcText(e.target.value)}
+            aria-label="English script to translate and audit"
             placeholder="Paste an English banking, travel, or health script..."
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
           />
-          <div className="flex flex-wrap items-center gap-3">
-            <select
-              value={targetLang}
-              onChange={(e) => setTargetLang(e.target.value)}
-              className="px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
-            >
-              {LOCALES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                value={targetLang}
+                onChange={(e) => setTargetLang(e.target.value)}
+                aria-label="Target language"
+                className="px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+              >
+                {LOCALES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+              {betaToggle}
+            </div>
             <button
               type="button"
               disabled={!liveAvailable || busy}
               onClick={handleTranslateAudit}
-              className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--action)] text-white disabled:opacity-50"
+              className="pixgro-cta px-5 py-2 text-xs font-semibold rounded-full text-white disabled:opacity-50 disabled:shadow-none disabled:transform-none cursor-pointer disabled:cursor-not-allowed"
             >
               {busy ? "Running..." : "Translate, Speak & Audit"}
             </button>
@@ -462,87 +433,115 @@ export function StudioWorkflows({
             rows={3}
             value={docText}
             onChange={(e) => setDocText(e.target.value)}
+            aria-label="Document text to extract voice test cases from"
             placeholder="Paste invoice, ticket, or prescription text, or upload a file below..."
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
           />
-          <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              value={docLang}
-              onChange={(e) => setDocLang(e.target.value)}
-              className="px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
-            >
-              {LOCALES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={docLang}
+                onChange={(e) => setDocLang(e.target.value)}
+                aria-label="Document language"
+                className="px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
+              >
+                {LOCALES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+
+              <label
+                className={`px-3.5 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] transition-colors ${
+                  busy ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-[var(--accent)]"
+                }`}
+              >
+                Upload .txt / .csv / .pdf
+                <input
+                  type="file"
+                  accept=".txt,.csv,.md,.json,.pdf,text/plain,application/pdf"
+                  disabled={busy}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void handleDocFileUpload(f);
+                  }}
+                />
+              </label>
+
+              <label
+                className={`px-3.5 py-2 text-xs font-medium rounded-full border border-[var(--accent)]/45 bg-[var(--accent-soft)] text-[#593DB8] dark:text-[#C4B5FD] transition-opacity ${
+                  busy ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:opacity-90"
+                }`}
+              >
+                Parse with Document AI
+                <input
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg,.webp"
+                  disabled={busy}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void handleDocAiParse(f);
+                  }}
+                />
+              </label>
+            </div>
+
             <button
               type="button"
               disabled={!liveAvailable || busy}
               onClick={handleDocExtract}
-              className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--action)] text-white disabled:opacity-50"
+              className="pixgro-cta px-5 py-2 text-xs font-semibold rounded-full text-white disabled:opacity-50 disabled:shadow-none disabled:transform-none cursor-pointer disabled:cursor-not-allowed"
             >
               {busy ? "Extracting..." : "Extract voice test cases"}
             </button>
-            <label className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] cursor-pointer">
-              Upload file (.txt/.csv/.pdf)
-              <input
-                type="file"
-                accept=".txt,.csv,.md,.json,.pdf,text/plain,application/pdf"
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void handleDocFileUpload(f);
-                }}
-              />
-            </label>
-            <label className="px-4 py-2 text-xs font-medium rounded-full border border-[#6750B9]/50 bg-[#6750B9]/10 text-[#B9A8FF] cursor-pointer hover:bg-[#6750B9]/20">
-              Parse with Document AI
-              <input
-                type="file"
-                accept=".pdf,.png,.jpg,.jpeg,.webp"
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void handleDocAiParse(f);
-                }}
-              />
-            </label>
-            {docCandidates.length > 0 ? (
-              <button
-                type="button"
-                disabled={!liveAvailable || busy}
-                onClick={() =>
-                  void runCasesDirect(
-                    `Doc audit (${docFilename || "pasted text"})`,
-                    docCandidates.map((c) => ({
-                      text: c.text,
-                      language: c.language,
-                      pack: c.pack,
-                    })),
-                  )
-                }
-                className="px-4 py-2 text-xs font-medium rounded-full bg-[var(--pass)] text-white disabled:opacity-50"
-              >
-                Test & Audit all ({docCandidates.length})
-              </button>
-            ) : null}
           </div>
+
+          {betaToggle ? <div className="pt-0.5">{betaToggle}</div> : null}
+
           {docFilename ? (
             <div className="text-xs text-[var(--text-muted)]">Loaded file: {docFilename}</div>
           ) : null}
+
           {docAiJobResult ? (
-            <div className="rounded-lg border border-[var(--pass)]/40 bg-[var(--pass-bg)] px-3 py-2 text-xs text-[var(--pass)]">
+            <div className="rounded-xl border border-[var(--pass)]/40 bg-[var(--pass-bg)] px-3.5 py-2.5 text-xs text-[var(--pass)]">
               {docAiJobResult}
             </div>
           ) : null}
+
           {docCandidates.length > 0 ? (
-            <div className="space-y-2">
+            <div className="space-y-2.5 pt-2 border-t border-[var(--border)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--text)]">
+                  Extracted candidates ({docCandidates.length})
+                </span>
+                <button
+                  type="button"
+                  disabled={!liveAvailable || busy}
+                  onClick={() =>
+                    void runCasesDirect(
+                      `Doc audit (${docFilename || "pasted text"})`,
+                      docCandidates.map((c) => ({
+                        text: c.text,
+                        language: c.language,
+                        pack: c.pack,
+                      })),
+                    )
+                  }
+                  className="px-4 py-1.5 text-xs font-semibold rounded-full bg-[var(--pass)] text-white disabled:opacity-50 cursor-pointer"
+                >
+                  Test &amp; Audit all ({docCandidates.length})
+                </button>
+              </div>
               {docCandidates.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs flex flex-wrap items-center justify-between gap-2"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-xs flex flex-wrap items-center justify-between gap-2"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="font-semibold text-[var(--text)]">
@@ -563,9 +562,9 @@ export function StudioWorkflows({
                         { text: c.text, language: c.language, pack: c.pack },
                       ])
                     }
-                    className="shrink-0 px-3 py-1.5 rounded-full bg-[var(--accent)] text-white font-medium disabled:opacity-50"
+                    className="shrink-0 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-white font-medium disabled:opacity-50 cursor-pointer"
                   >
-                    Test & Audit
+                    Test &amp; Audit
                   </button>
                 </div>
               ))}
@@ -576,32 +575,49 @@ export function StudioWorkflows({
 
       {tab === "dictate" ? (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={!liveAvailable || busy}
-              onClick={toggleMic}
-              className={`px-4 py-2 text-xs font-medium rounded-full ${
-                recording ? "bg-[var(--fail)] text-white" : "bg-[var(--action)] text-white"
-              } disabled:opacity-50`}
-            >
-              {recording ? "Stop & Transcribe" : "Record voice note"}
-            </button>
-            <label className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] cursor-pointer">
-              Upload WAV / WebM
-              <input
-                type="file"
-                accept="audio/*"
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void handleDictateBlob(f, f.name);
-                }}
-              />
-            </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                disabled={!liveAvailable || busy}
+                onClick={toggleMic}
+                className={`px-5 py-2 text-xs font-semibold rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  recording
+                    ? "bg-[var(--fail)] text-white"
+                    : "pixgro-cta text-white"
+                }`}
+              >
+                {recording ? "Stop & Transcribe" : "Record voice note"}
+              </button>
+              <label
+                className={`px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] transition-colors ${
+                  busy ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-[var(--accent)]"
+                }`}
+              >
+                Upload WAV / WebM
+                <input
+                  type="file"
+                  accept="audio/*"
+                  disabled={busy}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void handleDictateBlob(f, f.name);
+                  }}
+                />
+              </label>
+            </div>
+            {betaToggle}
           </div>
+          {recording ? (
+            <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--fail)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--fail)] animate-pulse" />
+              <span>Recording microphone input... click Stop &amp; Transcribe when done.</span>
+            </div>
+          ) : null}
           {dictateOut ? (
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs space-y-2">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs space-y-2">
               <div className="font-medium text-[var(--text)]">
                 Transcript ({dictateOut.languageCode}
                 {dictateOut.scriptCode ? ` · ${dictateOut.scriptCode}` : ""}):{" "}
@@ -628,9 +644,9 @@ export function StudioWorkflows({
                       },
                     ])
                   }
-                  className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-white font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-white font-semibold disabled:opacity-50 cursor-pointer"
                 >
-                  Test & Audit transcript
+                  Test &amp; Audit transcript
                 </button>
               </div>
             </div>
@@ -638,15 +654,15 @@ export function StudioWorkflows({
         </div>
       ) : null}
 
-      {lastSummary ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text)]">
+      {tab !== "studio" && lastSummary ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs text-[var(--text)]">
           <span>{lastSummary}</span>
           {lastRunId ? (
             <Link
               href={`/runs/${lastRunId}`}
-              className="text-[var(--accent)] font-semibold hover:underline"
+              className="px-3 py-1 rounded-full bg-[var(--accent)] text-white font-semibold hover:opacity-90"
             >
-              Open audio
+              Open Diagnostics
             </Link>
           ) : null}
         </div>
@@ -665,10 +681,10 @@ export function StudioWorkflows({
                   key={status}
                   type="button"
                   onClick={() => setAssetFilter(status)}
-                  className={`px-2.5 py-1 rounded-full font-medium capitalize ${
+                  className={`px-2.5 py-1 rounded-full font-medium capitalize cursor-pointer ${
                     assetFilter === status
                       ? "bg-[var(--accent)] text-white"
-                      : "text-[var(--text-muted)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   {status}
@@ -696,12 +712,15 @@ export function StudioWorkflows({
                       <span className="text-xs font-semibold text-[var(--text)] truncate">
                         {asset.caseId}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}`}>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}`}
+                      >
                         {asset.qaStatus}
                       </span>
                     </div>
                     <div className="text-[11px] text-[var(--text-muted)]">
-                      {asset.model} · {asset.language} · {asset.pack} · {asset.durationSec.toFixed(1)}s
+                      {asset.model} · {asset.language} · {asset.pack} ·{" "}
+                      {asset.durationSec.toFixed(1)}s
                     </div>
                     <audio
                       controls
@@ -715,7 +734,7 @@ export function StudioWorkflows({
                       </span>
                       <Link
                         href={`/runs/${asset.runId}`}
-                        className="text-[#B9A8FF] hover:underline font-medium"
+                        className="text-[var(--accent)] dark:text-[#C4B5FD] hover:underline font-semibold"
                       >
                         Inspect
                       </Link>
@@ -727,103 +746,14 @@ export function StudioWorkflows({
         </div>
       ) : null}
 
-      {tab === "external" ? (
-        <div className="space-y-3">
-          <p className="text-xs text-[var(--text-muted)]">
-            Audit any voice agent via HTTPS webhook or uploaded audio. Credentials stay memory-only,
-            never logged or stored, with strict SSRF protection and a 10 MB cap.
-          </p>
-          <textarea
-            rows={2}
-            value={extExpected}
-            onChange={(e) => setExtExpected(e.target.value)}
-            placeholder="Expected sentence the agent should speak..."
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            <input
-              type="url"
-              value={extUrl}
-              onChange={(e) => setExtUrl(e.target.value)}
-              placeholder="https://your-agent.example.com/tts"
-              className="md:col-span-2 px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
-            />
-            <select
-              value={extLang}
-              onChange={(e) => setExtLang(e.target.value)}
-              className="px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
-            >
-              {LOCALES.map((loc) => (
-                <option key={loc.code} value={loc.code}>
-                  {loc.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <input
-            type="password"
-            value={extToken}
-            onChange={(e) => setExtToken(e.target.value)}
-            placeholder="Optional Bearer / API key (memory-only, never saved)"
-            className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={!liveAvailable || busy || !extUrl.trim() || !extExpected.trim()}
-              onClick={() => void handleExternalWebhook()}
-              className="px-4 py-2 text-xs font-semibold rounded-full bg-[var(--action)] text-white disabled:opacity-50"
-            >
-              {busy ? "Auditing..." : "Test External API"}
-            </button>
-            <label className="px-4 py-2 text-xs font-medium rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] cursor-pointer">
-              Upload WAV / MP3 / WebM
-              <input
-                type="file"
-                accept="audio/*"
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void handleExternalAudioUpload(f);
-                }}
-              />
-            </label>
-          </div>
-          {extResult ? (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 space-y-2.5 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[var(--text)]">
-                  Source: {extResult.source} · Attribution: {extResult.prama5l.primaryAttribution}
-                </span>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full font-bold uppercase ${
-                    extResult.prama5l.verdict === "ship"
-                      ? "bg-[var(--pass-bg)] text-[var(--pass)]"
-                      : extResult.prama5l.verdict === "review"
-                        ? "bg-[var(--review-bg)] text-[var(--review)]"
-                        : "bg-[var(--fail-bg)] text-[var(--fail)]"
-                  }`}
-                >
-                  {extResult.prama5l.verdict} · {extResult.prama5l.trustScore.toFixed(1)}/100
-                </span>
-              </div>
-              <audio controls src={resolveAudioUrl(extResult.audioUrl)} className="w-full h-8" />
-              <div className="text-[var(--text-muted)]">
-                <strong className="text-[var(--text)]">Verbatim:</strong> {extResult.verbatimTranscript}
-              </div>
-              <div className="text-[var(--text-muted)]">
-                <strong className="text-[var(--text)]">Codemix:</strong> {extResult.codemixTranscript}
-              </div>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
       {error ? (
-        <div className="rounded-lg border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3 py-2 text-xs text-[var(--fail)]">
+        <div
+          role="alert"
+          className="rounded-xl border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-3.5 py-2.5 text-xs text-[var(--fail)]"
+        >
           {error}
         </div>
       ) : null}
-    </div>
+    </section>
   );
 }

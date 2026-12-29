@@ -96,9 +96,9 @@ export function ScrollProductStage() {
         </span>
         <Link
           href="/runs/run-sample-001"
-          className="font-medium text-[var(--accent)] hover:underline"
+          className="font-semibold text-[var(--accent)] dark:text-[#C4B5FD] hover:underline"
         >
-          Open waveform
+          Open in Diagnostics →
         </Link>
       </div>
     </div>

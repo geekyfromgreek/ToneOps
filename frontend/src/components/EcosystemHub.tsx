@@ -207,7 +207,7 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
   };
 
   return (
-    <section id="ecosystem" className="pt-8 border-t border-[var(--border)] space-y-6">
+    <div className="pt-4 border-t border-[var(--border)] space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-xs font-medium text-[var(--accent)]">
@@ -220,7 +220,7 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
             Direct API wrappers for speech, reasoning, translation, dictation, and document parsing, with honest status labels for platform roadmap items.
           </p>
         </div>
-        <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
+        <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)]">
           11 Products Integrated
         </span>
       </div>
@@ -343,6 +343,6 @@ export function EcosystemHub({ liveAvailable }: { liveAvailable: boolean }) {
           </pre>
         ) : null}
       </div>
-    </section>
+    </div>
   );
 }

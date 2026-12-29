@@ -530,7 +530,8 @@ export function StorySection() {
 
             <Link
               href="/runs/run-sample-001"
-              aria-label="Inspect flagged BANK-HI-01 failure"
+              title="Open Audio Diagnostics"
+              aria-label="Open Audio Diagnostics for flagged BANK-HI-01 failure"
               className="hidden sm:flex absolute left-1/2 -top-[58px] -translate-x-1/2 z-30 w-[124px] h-[124px] rounded-full bg-[#1b1a21] border-4 border-[var(--bg)] items-center justify-center shadow-lg group"
             >
               <motion.svg
@@ -547,13 +548,13 @@ export function StorySection() {
                 </defs>
                 <text className="fill-current text-[8.4px] font-semibold tracking-[1.4px] uppercase">
                   <textPath href="#toneops-badge-circle">
-                    AI VOICE GUARDRAIL • VERIFY BEFORE RELEASE •
+                    OPEN DIAGNOSTICS • VERIFY BEFORE RELEASE •
                   </textPath>
                 </text>
               </motion.svg>
               <span className="absolute w-10 h-10 rounded-full border border-white/25 flex items-center justify-center text-white group-hover:bg-[#6958cc] transition-colors">
-                <svg className="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 5v14l11-7z" />
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <path d="M7 17L17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
             </Link>
@@ -598,7 +599,7 @@ export function StorySection() {
                       href="/runs/run-sample-001"
                       className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 transition-colors"
                     >
-                      Open Inspector →
+                      Open Diagnostics →
                     </Link>
                   </div>
                 </>
@@ -681,6 +682,14 @@ export function StorySection() {
           <p className="text-sm sm:text-base text-[#57576b] dark:text-white/70">
             Three hard multilingual speech failure modes caught and guarded by ToneOps.
           </p>
+          <div className="pt-1">
+            <Link
+              href="/runs/run-sample-001"
+              className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)] transition-colors"
+            >
+              Inspect real clips in Diagnostics
+            </Link>
+          </div>
         </motion.div>
 
         <div className="space-y-8">

@@ -30,55 +30,60 @@ export function useUiState() {
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/#prama-5l", label: "PRAMA-5L" },
-  { href: "/#run-launcher", label: "Harness" },
   { href: "/runs/run-sample-001", label: "Diagnostics" },
   { href: "/scorecard", label: "Scorecard" },
 ];
 
 const NAV_SERVICES: NavServiceItem[] = [
   {
-    id: "arena",
-    title: "A/B Arena",
-    subtitle: "Compare models side by side",
-    href: "/#run-launcher",
+    id: "external-agent",
+    title: "External / Custom Agent",
+    subtitle: "Audit your webhook or audio file",
+    href: "/#external-agent",
+  },
+  {
+    id: "benchmark-packs",
+    title: "Benchmark Packs",
+    subtitle: "Banking, Railways, Health suites",
+    href: "/#benchmark-packs",
   },
   {
     id: "translate",
     title: "Translate + Audit",
     subtitle: "Mayura code-mix + dual STT",
-    href: "/#workflows",
+    href: "/#workflow-translate",
   },
   {
     id: "doc-tests",
     title: "Doc to Tests",
     subtitle: "Extract entities from docs",
-    href: "/#workflows",
+    href: "/#workflow-doc",
   },
   {
     id: "dictate",
     title: "Dictate to Test",
     subtitle: "Voice note to runnable test",
-    href: "/#workflows",
+    href: "/#workflow-dictate",
   },
   {
     id: "content-studio",
     title: "Content Studio",
     subtitle: "Audio asset QA gate catalog",
-    href: "/#workflows",
-  },
-  {
-    id: "prama-5l",
-    title: "PRAMA-5L",
-    subtitle: "5-layer voice safety check",
-    href: "/#prama-5l",
+    href: "/#workflow-studio",
   },
   {
     id: "ecosystem",
     title: "Ecosystem",
-    subtitle: "6 core Sarvam integrations",
+    subtitle: "All 11 Sarvam integrations",
     href: "/#ecosystem",
   },
 ];
+
+function emitToneOpsNav(href: string) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("toneops:nav", { detail: href }));
+  }
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -170,11 +175,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 logoAlt="ToneOps"
                 items={NAV_ITEMS}
                 services={NAV_SERVICES}
+                servicesLabel="Tools"
                 activeHref={pathname}
                 isDark={isDark}
                 onToggleDark={toggleDark}
-                ctaHref="/runs/run-sample-001"
-                ctaLabel="Open Diagnostics"
+                ctaHref="/#run-launcher"
+                ctaLabel="Test Your Agent"
+                onNavigate={emitToneOpsNav}
               />
             </div>
 
@@ -258,67 +265,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                     <div className="pt-3 border-t border-white/10 space-y-2">
                       <div className="text-[11px] font-medium text-white/50 px-1">
-                        Studio & workflows
+                        Tools &amp; workflows
                       </div>
                       <div className="grid grid-cols-2 gap-1.5 text-xs">
-                        <Link
-                          href="/#run-launcher"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Custom & A/B Arena
-                        </Link>
-                        <Link
-                          href="/#workflows"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Translate + Audit
-                        </Link>
-                        <Link
-                          href="/#workflows"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Doc to Tests
-                        </Link>
-                        <Link
-                          href="/#workflows"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Dictate to Test
-                        </Link>
-                        <Link
-                          href="/#ecosystem"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Sarvam Ecosystem
-                        </Link>
-                        <Link
-                          href="/#prama-5l"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-[#6750B9]/25 text-[#D5CAFF] font-medium hover:bg-[#6750B9]/35"
-                        >
-                          PRAMA-5L · 5-Step Audit
-                        </Link>
-                        <Link
-                          href="/scorecard"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
-                        >
-                          Scorecard
-                        </Link>
+                        {NAV_SERVICES.map((svc) => (
+                          <Link
+                            key={svc.id}
+                            href={svc.href}
+                            onClick={() => {
+                              setMobileMenuOpen(false);
+                              emitToneOpsNav(svc.href);
+                            }}
+                            className={`px-3 py-2 rounded-xl transition-colors ${
+                              svc.id === "external-agent"
+                                ? "bg-[#6750B9]/25 text-[#D5CAFF] font-medium hover:bg-[#6750B9]/35"
+                                : "bg-white/[0.06] text-white/90 hover:bg-white/[0.12]"
+                            }`}
+                          >
+                            {svc.title}
+                          </Link>
+                        ))}
                       </div>
                     </div>
 
                     <Link
-                      href="/runs/run-sample-001"
-                      onClick={() => setMobileMenuOpen(false)}
+                      href="/#run-launcher"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        emitToneOpsNav("/#run-launcher");
+                      }}
                       className="pixgro-cta w-full inline-flex items-center justify-center py-2.5 text-sm font-semibold rounded-full text-white"
                     >
-                      Open Diagnostics
+                      Test Your Agent
                     </Link>
                   </div>
                 </motion.div>
@@ -344,31 +322,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                 <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
                   <div className="space-y-3">
-                    <div className="text-xs font-semibold tracking-wider text-white/90">MENUS</div>
+                    <div className="text-xs font-semibold tracking-wider text-white/90">EXPLORE</div>
                     <ul className="space-y-2.5 text-white/70">
                       <li>
-                        <Link href="/" className="hover:text-white transition-colors">
+                        <Link href="/" onClick={() => emitToneOpsNav("/")} className="hover:text-white transition-colors">
                           Home
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#About" className="hover:text-white transition-colors">
-                          Introduction
+                        <Link href="/#prama-5l" onClick={() => emitToneOpsNav("/#prama-5l")} className="hover:text-white transition-colors">
+                          PRAMA-5L
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#Work" className="hover:text-white transition-colors">
+                        <Link href="/#Work" onClick={() => emitToneOpsNav("/#Work")} className="hover:text-white transition-colors">
                           Recent Audits
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#Service" className="hover:text-white transition-colors">
-                          Harness
+                        <Link href="/#run-launcher" onClick={() => emitToneOpsNav("/#run-launcher")} className="hover:text-white transition-colors">
+                          Test Your Agent
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#run-launcher" className="hover:text-white transition-colors">
-                          Run Suite
+                        <Link href="/#external-agent" onClick={() => emitToneOpsNav("/#external-agent")} className="hover:text-white transition-colors">
+                          External Agent
                         </Link>
                       </li>
                     </ul>
@@ -379,21 +357,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <ul className="space-y-2.5 text-white/70">
                       <li>
                         <Link href="/runs/run-sample-001" className="hover:text-white transition-colors">
-                          Failure Inspector
+                          Audio Diagnostics
                         </Link>
                       </li>
                       <li>
                         <Link href="/scorecard" className="hover:text-white transition-colors">
-                          Judge Scorecard
+                          Scorecard
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#Testimonial" className="hover:text-white transition-colors">
-                          Audit Evidence
+                        <Link href="/#ecosystem" onClick={() => emitToneOpsNav("/#ecosystem")} className="hover:text-white transition-colors">
+                          Integrations
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#FAQ" className="hover:text-white transition-colors">
+                        <Link href="/#FAQ" onClick={() => emitToneOpsNav("/#FAQ")} className="hover:text-white transition-colors">
                           FAQ
                         </Link>
                       </li>
@@ -471,7 +449,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-white/60">
                   <span>Built for the Sarvam Year-End Hackathon</span>
-                  <span className="text-[#8B76DF]">Sample data shown for Day 1 review</span>
+                  <span className="text-[#B9A8FF]">5-layer safety harness for Indian multilingual voice agents</span>
                 </div>
               </div>
             </div>

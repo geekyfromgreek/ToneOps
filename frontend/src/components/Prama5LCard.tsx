@@ -57,7 +57,7 @@ const STRATEGY_META: Record<
 > = {
   keyterms_stt: {
     label: "STT Keyterms Injection",
-    className: "bg-[#6750B9]/20 text-[#B9A8FF] border-[#6750B9]/40",
+    className: "bg-[#6750B9]/20 text-[#593DB8] dark:text-[#C4B5FD] border-[#6750B9]/40",
   },
   pronunciation_dict: {
     label: "Pronunciation Dictionary",
@@ -378,7 +378,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide bg-[#6750B9]/20 text-[#B9A8FF] border border-[#6750B9]/40">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide bg-[#6750B9]/20 text-[#593DB8] dark:text-[#C4B5FD] border border-[#6750B9]/40">
               PRAMA-5L · Built in ToneOps
             </span>
             <span className="text-xs text-[var(--text-muted)]">
@@ -484,7 +484,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
                     className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="shrink-0 w-7 h-7 rounded-full bg-[#6750B9]/20 border border-[#6750B9]/40 text-[#B9A8FF] text-xs font-bold inline-flex items-center justify-center">
+                      <span className="shrink-0 w-7 h-7 rounded-full bg-[#6750B9]/20 border border-[#6750B9]/40 text-[#593DB8] dark:text-[#C4B5FD] text-xs font-bold inline-flex items-center justify-center">
                         {layer.layer}
                       </span>
                       <span className="text-sm font-semibold text-[var(--text)] truncate">
@@ -561,7 +561,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
 
           {report.repairsSuggested.length > 0 ? (
             <div className="rounded-2xl border border-[#6750B9]/35 bg-[#6750B9]/10 px-4 py-3 text-xs sm:text-sm text-[var(--text)]">
-              <strong className="text-[#B9A8FF]">How to fix: </strong>
+              <strong className="text-[#593DB8] dark:text-[#C4B5FD]">How to fix: </strong>
               {report.repairsSuggested.map(humanizeFinding).join(" · ")}
             </div>
           ) : null}
@@ -701,7 +701,7 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
 
                         {/* Upstream Sarvam model recommendation */}
                         <div className="rounded-xl border border-[#6750B9]/35 bg-[#6750B9]/10 px-3.5 py-2.5 text-xs space-y-1">
-                          <div className="font-semibold text-[#B9A8FF]">
+                          <div className="font-semibold text-[#593DB8] dark:text-[#C4B5FD]">
                             Upstream Sarvam Model Recommendation
                           </div>
                           <p className="text-[var(--text)] leading-relaxed">
@@ -710,25 +710,27 @@ export function Prama5LCard({ item }: { item: CaseEvaluation }) {
                         </div>
 
                         {/* Policy JSON Actions */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={handleDownloadPolicy}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[#6750B9]/60 transition-colors cursor-pointer"
-                          >
-                            Download Policy JSON
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleCopyPolicy}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[#6750B9]/60 transition-colors cursor-pointer"
-                          >
-                            {copyStatus === "copied"
-                              ? "Copied Policy JSON"
-                              : copyStatus === "error"
-                                ? "Copy Failed"
-                                : "Copy Policy JSON"}
-                          </button>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={handleDownloadPolicy}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/45 bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-semibold text-[#593DB8] dark:text-[#C4B5FD] hover:opacity-90 transition-opacity cursor-pointer"
+                            >
+                              Download Policy JSON
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleCopyPolicy}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[#6750B9]/60 transition-colors cursor-pointer"
+                            >
+                              {copyStatus === "copied"
+                                ? "Copied Policy JSON"
+                                : copyStatus === "error"
+                                  ? "Copy Failed"
+                                  : "Copy Policy JSON"}
+                            </button>
+                          </div>
                           <button
                             type="button"
                             aria-expanded={showPolicyJson}

@@ -203,9 +203,9 @@ export default function InspectorPage() {
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="text-xs font-medium text-white/65 flex flex-wrap items-center gap-1.5">
-              <Link href="/" className="hover:text-white transition-colors">
-                Home
+            <div className="text-xs font-medium text-white/70 flex flex-wrap items-center gap-1.5">
+              <Link href="/#run-launcher" className="hover:text-white transition-colors">
+                ← Back to Runs
               </Link>
               <span>/</span>
               <span>{run?.title ?? runId}</span>
@@ -219,46 +219,11 @@ export default function InspectorPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-full bg-white/10 border border-white/15 p-1">
-              <button
-                type="button"
-                onClick={() => setFilterMode("all")}
-                className={`relative px-3.5 py-1 text-xs font-medium rounded-full transition-colors ${
-                  filterMode === "all" ? "text-white" : "text-white/70 hover:text-white"
-                }`}
-              >
-                {filterMode === "all" ? (
-                  <motion.span
-                    layoutId="diag-filter-pill"
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 rounded-full bg-[#6958cc]"
-                  />
-                ) : null}
-                <span className="relative z-10">All ({counts.total})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterMode("flagged")}
-                className={`relative px-3.5 py-1 text-xs font-medium rounded-full transition-colors ${
-                  filterMode === "flagged" ? "text-white" : "text-white/70 hover:text-white"
-                }`}
-              >
-                {filterMode === "flagged" ? (
-                  <motion.span
-                    layoutId="diag-filter-pill"
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 rounded-full bg-[#6958cc]"
-                  />
-                ) : null}
-                <span className="relative z-10">Flagged ({counts.fail + counts.review})</span>
-              </button>
-            </div>
-
             <button
               type="button"
               onClick={() => moveFailure(-1)}
               disabled={flaggedItems.length === 0}
-              className="px-3.5 py-1.5 text-xs font-medium rounded-full border border-white/20 bg-white/[0.06] text-white hover:bg-white/15 disabled:opacity-40 transition-colors"
+              className="px-3.5 py-1.5 text-xs font-medium rounded-full border border-white/20 bg-white/[0.06] text-white hover:bg-white/15 disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               Prev (K)
             </button>
@@ -266,7 +231,7 @@ export default function InspectorPage() {
               type="button"
               onClick={() => moveFailure(1)}
               disabled={flaggedItems.length === 0}
-              className="px-3.5 py-1.5 text-xs font-medium rounded-full border border-white/20 bg-white/[0.06] text-white hover:bg-white/15 disabled:opacity-40 transition-colors"
+              className="px-3.5 py-1.5 text-xs font-medium rounded-full border border-white/20 bg-white/[0.06] text-white hover:bg-white/15 disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               Next (J)
             </button>
@@ -274,7 +239,7 @@ export default function InspectorPage() {
               type="button"
               onClick={handleExportReport}
               disabled={!run}
-              className="px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-[#1b1a21] hover:bg-white/90 disabled:opacity-50 transition-colors"
+              className="px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-[#1b1a21] hover:bg-white/90 disabled:opacity-50 transition-colors cursor-pointer"
             >
               {exported ? "Report saved" : "Export report"}
             </button>
@@ -317,18 +282,80 @@ export default function InspectorPage() {
         partialBannerText="Some clips are missing word-level timestamps or pending retest."
         onRetry={() => setViewState("ready")}
       >
-        {selectedItem ? (
+        {allItems.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Queue Rail */}
             <aside className="lg:col-span-3 lg:sticky lg:top-6 rounded-[26px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-sm">
-              <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-                <span className="text-xs font-semibold text-[var(--text)]">Case queue</span>
-                <span className="text-xs text-[var(--text-muted)] tabular-nums">{items.length}</span>
+              <div className="px-4 py-3 border-b border-[var(--border)] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[var(--text)]">Case queue</span>
+                  <span className="text-xs text-[var(--text-muted)] tabular-nums">
+                    {items.length} / {counts.total}
+                  </span>
+                </div>
+                <div
+                  role="tablist"
+                  aria-label="Filter case queue"
+                  className="grid grid-cols-2 rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filterMode === "all"}
+                    onClick={() => setFilterMode("all")}
+                    className={`relative px-2.5 py-1 font-medium rounded-full transition-colors cursor-pointer ${
+                      filterMode === "all"
+                        ? "text-white"
+                        : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                    }`}
+                  >
+                    {filterMode === "all" ? (
+                      <motion.span
+                        layoutId="diag-filter-pill"
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                      />
+                    ) : null}
+                    <span className="relative z-10">All ({counts.total})</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filterMode === "flagged"}
+                    onClick={() => setFilterMode("flagged")}
+                    className={`relative px-2.5 py-1 font-medium rounded-full transition-colors cursor-pointer ${
+                      filterMode === "flagged"
+                        ? "text-white"
+                        : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                    }`}
+                  >
+                    {filterMode === "flagged" ? (
+                      <motion.span
+                        layoutId="diag-filter-pill"
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                      />
+                    ) : null}
+                    <span className="relative z-10">Flagged ({counts.fail + counts.review})</span>
+                  </button>
+                </div>
               </div>
               <div className="divide-y divide-[var(--border)]">
-                {items.map((item) => {
+                {items.length === 0 ? (
+                  <div className="px-4 py-6 text-xs text-[var(--text-muted)] text-center space-y-2">
+                    <p>No flagged clips in this run.</p>
+                    <button
+                      type="button"
+                      onClick={() => setFilterMode("all")}
+                      className="text-[var(--accent)] dark:text-[#C4B5FD] font-semibold hover:underline cursor-pointer"
+                    >
+                      Show all clips
+                    </button>
+                  </div>
+                ) : (
+                  items.map((item) => {
                   const statusMeta = evalStatusLabel(item.status);
-                  const active = item.id === selectedItem.id;
+                  const active = item.id === selectedItem?.id;
                   const werPct = Math.min(100, Math.round(item.wer * 100));
                   return (
                     <button
@@ -367,12 +394,15 @@ export default function InspectorPage() {
                       </div>
                     </button>
                   );
-                })}
+                  })
+                )}
               </div>
             </aside>
 
             {/* Main Diagnostic Canvas */}
             <section className="lg:col-span-9 space-y-4 min-w-0">
+              {selectedItem ? (
+              <>
               {/* Case Telemetry Strip */}
               <div className="rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5 min-w-0">
@@ -398,7 +428,7 @@ export default function InspectorPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-3 sm:gap-5 text-xs tabular-nums">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-xs tabular-nums">
                   <div className="rounded-xl bg-[var(--bg)] px-3 py-2 text-center">
                     <div className="text-[var(--text-muted)]">WER</div>
                     <div className="text-sm font-bold text-[var(--text)] mt-0.5">
@@ -489,15 +519,16 @@ export default function InspectorPage() {
               ) : null}
 
               {/* Human Verdict & Repair Action Dock */}
-              <div className="rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-[var(--text-muted)] mr-1">
+                  <span className="text-xs font-medium text-[var(--text-muted)] mr-1 w-full sm:w-auto">
                     Human verdict:
                   </span>
                   <button
                     type="button"
+                    aria-pressed={selectedItem.humanLabel === "confirmed_bug"}
                     onClick={() => handleLabelChange(selectedItem.id, "confirmed_bug")}
-                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors ${
+                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
                       selectedItem.humanLabel === "confirmed_bug"
                         ? "border-[var(--fail)] bg-[var(--fail-bg)] text-[var(--fail)]"
                         : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
@@ -507,8 +538,9 @@ export default function InspectorPage() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={selectedItem.humanLabel === "stt_error"}
                     onClick={() => handleLabelChange(selectedItem.id, "stt_error")}
-                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors ${
+                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
                       selectedItem.humanLabel === "stt_error"
                         ? "border-[var(--review)] bg-[var(--review-bg)] text-[var(--review)]"
                         : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
@@ -518,8 +550,9 @@ export default function InspectorPage() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={selectedItem.humanLabel === "valid_variant"}
                     onClick={() => handleLabelChange(selectedItem.id, "valid_variant")}
-                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors ${
+                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition-colors cursor-pointer ${
                       selectedItem.humanLabel === "valid_variant"
                         ? "border-[var(--pass)] bg-[var(--pass-bg)] text-[var(--pass)]"
                         : "border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]"
@@ -529,15 +562,35 @@ export default function InspectorPage() {
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleRetest(selectedItem.id)}
-                  disabled={retestingId === selectedItem.id}
-                  className="pixgro-cta px-5 py-2 text-xs sm:text-sm font-semibold rounded-full text-white disabled:opacity-50"
-                >
-                  {retestingId === selectedItem.id ? "Retesting..." : "Retest with fix"}
-                </button>
+                <div className="pt-3 border-t border-[var(--border)] sm:pt-0 sm:border-t-0 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleRetest(selectedItem.id)}
+                    disabled={retestingId === selectedItem.id}
+                    className="pixgro-cta w-full sm:w-auto px-5 py-2 text-xs sm:text-sm font-semibold rounded-full text-white disabled:opacity-50 cursor-pointer"
+                  >
+                    {retestingId === selectedItem.id ? "Retesting..." : "Retest with fix"}
+                  </button>
+                </div>
               </div>
+              </>
+              ) : (
+                <div className="rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-3">
+                  <h2 className="font-display text-xl font-semibold text-[var(--text)]">
+                    All clips passed
+                  </h2>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    There are no fail or review clips matching the Flagged filter.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setFilterMode("all")}
+                    className="pixgro-cta px-5 py-2 text-xs font-semibold rounded-full text-white cursor-pointer"
+                  >
+                    Show all clips ({counts.total})
+                  </button>
+                </div>
+              )}
             </section>
           </div>
         ) : null}

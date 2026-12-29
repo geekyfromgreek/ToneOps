@@ -214,7 +214,7 @@ export function WaveformInspector({
             <button
               type="button"
               onClick={() => setIsMuted((m) => !m)}
-              className="px-2 py-1 rounded border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors duration-150"
+              className="px-3 py-1 rounded-full border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors duration-150 cursor-pointer"
             >
               {isMuted ? "Unmute" : "Mute"}
             </button>
@@ -239,7 +239,7 @@ export function WaveformInspector({
           <a
             href={resolvedAudioUrl}
             download
-            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors duration-150"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors duration-150"
           >
             <svg
               width="13"

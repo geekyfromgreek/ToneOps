@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useUiState } from "@/components/AppShell";
 import { EcosystemHub } from "@/components/EcosystemHub";
-import { RunForm } from "@/components/RunForm";
+import { RunForm, type LauncherMode } from "@/components/RunForm";
 import { StatePanel } from "@/components/StatePanel";
 import { StatusPill, runStatusLabel } from "@/components/StatusPill";
 import { StorySection } from "@/components/StorySection";
-import { StudioWorkflows } from "@/components/StudioWorkflows";
+import { StudioWorkflows, type StudioTab } from "@/components/StudioWorkflows";
 import {
   type BackendHealth,
   checkBackendHealth,
@@ -30,6 +30,64 @@ export default function RunsPage() {
   const [runActionError, setRunActionError] = useState<string | null>(null);
   const [lastCompletedRunId, setLastCompletedRunId] = useState<string | null>(null);
   const [showEcosystem, setShowEcosystem] = useState(false);
+  const [launcherMode, setLauncherMode] = useState<LauncherMode>("custom");
+  const [studioTab, setStudioTab] = useState<StudioTab>("translate");
+
+  useEffect(() => {
+    const applyRouteHash = (rawTarget: string) => {
+      const hashIdx = rawTarget.indexOf("#");
+      const hash = hashIdx >= 0 ? rawTarget.slice(hashIdx + 1) : rawTarget.replace(/^#/, "");
+      if (!hash) return;
+
+      const scrollToId = (id: string) => {
+        window.requestAnimationFrame(() => {
+          document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      };
+
+      if (hash === "external-agent") {
+        setLauncherMode("external");
+        scrollToId("run-launcher");
+      } else if (hash === "benchmark-packs") {
+        setLauncherMode("packs");
+        scrollToId("run-launcher");
+      } else if (hash === "run-launcher") {
+        scrollToId("run-launcher");
+      } else if (hash === "workflow-translate") {
+        setStudioTab("translate");
+        scrollToId("workflows");
+      } else if (hash === "workflow-doc") {
+        setStudioTab("doc");
+        scrollToId("workflows");
+      } else if (hash === "workflow-dictate") {
+        setStudioTab("dictate");
+        scrollToId("workflows");
+      } else if (hash === "workflow-studio") {
+        setStudioTab("studio");
+        scrollToId("workflows");
+      } else if (hash === "ecosystem") {
+        setShowEcosystem(true);
+        scrollToId("ecosystem");
+      }
+    };
+
+    if (window.location.hash) {
+      applyRouteHash(window.location.hash);
+    }
+
+    const onCustomNav = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (typeof detail === "string") applyRouteHash(detail);
+    };
+    const onHashChange = () => applyRouteHash(window.location.hash);
+
+    window.addEventListener("toneops:nav", onCustomNav);
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      window.removeEventListener("toneops:nav", onCustomNav);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -109,10 +167,10 @@ export default function RunsPage() {
       <StorySection />
 
       {/* Dedicated calm editorial highlight for our original PRAMA-5L method */}
-      <section id="prama-5l" className="pt-8 border-t border-[var(--border)] space-y-6">
+      <section id="prama-5l" className="scroll-mt-24 pt-8 border-t border-[var(--border)] space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6750B9]/15 border border-[#6750B9]/35 text-[11px] font-bold tracking-wide text-[#B9A8FF]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6750B9]/15 border border-[#6750B9]/35 text-[11px] font-bold tracking-wide text-[#593DB8] dark:text-[#C4B5FD]">
               <span>INVENTED IN TONEOPS</span>
               <span>·</span>
               <span>ORIGINAL SAFETY INFRASTRUCTURE</span>
@@ -129,9 +187,9 @@ export default function RunsPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/runs/run-sample-001"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#6750B9] hover:bg-[#7761c9] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+              className="pixgro-cta inline-flex items-center justify-center px-5 py-2.5 rounded-full text-white text-xs sm:text-sm font-semibold whitespace-nowrap"
             >
-              Try in Diagnostics
+              Open Diagnostics
             </Link>
           </div>
         </div>
@@ -174,7 +232,7 @@ export default function RunsPage() {
               className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-2"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex w-7 h-7 items-center justify-center rounded-full bg-[#6750B9]/20 border border-[#6750B9]/40 text-[#B9A8FF] text-xs font-bold">
+                <span className="inline-flex w-7 h-7 items-center justify-center rounded-full bg-[#6750B9]/20 border border-[#6750B9]/40 text-[#593DB8] dark:text-[#C4B5FD] text-xs font-bold">
                   {step.n}
                 </span>
                 <span className="text-[11px] font-mono-tech text-[var(--text-muted)]">
@@ -188,22 +246,41 @@ export default function RunsPage() {
         </div>
       </section>
 
-      <section id="run-launcher" className="pt-8 border-t border-[var(--border)] space-y-5">
+      <section id="run-launcher" className="scroll-mt-24 pt-8 border-t border-[var(--border)] space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <h2 className="font-display text-2xl md:text-3xl font-semibold text-[var(--text)]">
               Test your voice agent
             </h2>
             <p className="text-sm text-[var(--text-muted)]">
-              Audit multilingual speech across Indian locales and verify fixes before release.
+              Run a custom sentence, curated benchmark pack, or audit your own external agent webhook/audio.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  dataMode === "live" && health?.sarvamKeyConfigured
+                    ? "bg-[var(--pass)]"
+                    : "bg-[var(--review)]"
+                }`}
+              />
+              <span>
+                {dataMode === "live" && health?.sarvamKeyConfigured
+                  ? "Live API ready"
+                  : "Showcase preview"}
+              </span>
+            </span>
+            <div
+              role="group"
+              aria-label="Data mode"
+              className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs"
+            >
               <button
                 type="button"
-                onClick={() => switchMode("live")}
-                className={`px-3 py-1 rounded-full font-medium transition-colors duration-150 ${
+                aria-pressed={dataMode === "live"}
+                onClick={() => void switchMode("live")}
+                className={`px-3.5 py-1 rounded-full font-medium transition-colors duration-150 cursor-pointer ${
                   dataMode === "live"
                     ? "bg-[var(--accent)] text-white"
                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -213,22 +290,17 @@ export default function RunsPage() {
               </button>
               <button
                 type="button"
-                onClick={() => switchMode("sample")}
-                className={`px-3 py-1 rounded-full font-medium transition-colors duration-150 ${
+                aria-pressed={dataMode === "sample"}
+                onClick={() => void switchMode("sample")}
+                className={`px-3.5 py-1 rounded-full font-medium transition-colors duration-150 cursor-pointer ${
                   dataMode === "sample"
-                    ? "bg-[var(--text)] text-[var(--bg)]"
+                    ? "bg-[var(--accent)] text-white"
                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
                 Showcase
               </button>
             </div>
-            <Link
-              href="/runs/run-sample-001"
-              className="px-3.5 py-1.5 text-xs font-medium rounded-full border border-[#6750B9]/40 bg-[#6750B9]/10 text-[#B9A8FF] hover:bg-[#6750B9]/20 transition-colors"
-            >
-              PRAMA-5L · 5-Step Audit
-            </Link>
           </div>
         </div>
 
@@ -236,9 +308,13 @@ export default function RunsPage() {
           onSubmit={handleCreateRun}
           disabled={effectiveState === "loading"}
           dataMode={dataMode}
+          liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)}
           hackathonDay={health?.hackathonDay ?? 2}
           maxCreditCap={health?.sessionCreditCap ?? 160}
           betaVoiceConfigured={Boolean(health?.betaVoiceConfigured)}
+          mode={launcherMode}
+          onModeChange={setLauncherMode}
+          onSwitchToLive={() => void switchMode("live")}
         />
 
         {runActionNote ? (
@@ -249,7 +325,7 @@ export default function RunsPage() {
                 href={`/runs/${lastCompletedRunId}`}
                 className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-white font-medium hover:opacity-90"
               >
-                Listen & inspect
+                Open Diagnostics
               </Link>
             ) : null}
           </div>
@@ -257,6 +333,12 @@ export default function RunsPage() {
         {runActionError ? (
           <div className="rounded-xl border border-[var(--fail)]/40 bg-[var(--fail-bg)] px-4 py-2.5 text-xs text-[var(--fail)]">
             {runActionError}
+          </div>
+        ) : null}
+
+        {liveHasZeroRuns && !loading ? (
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
+            No live runs saved yet. Showing the pinned Showcase run below until you launch your first live test.
           </div>
         ) : null}
 
@@ -339,13 +421,22 @@ export default function RunsPage() {
                       </span>
                     </div>
                   </div>
+
+                  <div className="pt-2 border-t border-[var(--border)] flex justify-end">
+                    <Link
+                      href={`/runs/${run.id}`}
+                      className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[var(--accent-soft)] text-[var(--accent)] dark:text-[#C4B5FD] hover:opacity-90 transition-opacity"
+                    >
+                      Inspect run
+                    </Link>
+                  </div>
                 </div>
               );
             })}
           </div>
 
           {/* Desktop table */}
-          <div className="hidden md:block border-y border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+          <div className="hidden md:block rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
@@ -357,6 +448,7 @@ export default function RunsPage() {
                     <th className="py-3 px-3">Flags</th>
                     <th className="py-3 px-3 text-right">Credits</th>
                     <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)]">
@@ -426,6 +518,14 @@ export default function RunsPage() {
                         <td className="py-3 px-3 align-top">
                           <StatusPill kind={statusMeta.kind} label={statusMeta.text} />
                         </td>
+                        <td className="py-3 px-3 align-top text-right whitespace-nowrap">
+                          <Link
+                            href={`/runs/${run.id}`}
+                            className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full border border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[#593DB8] dark:text-[#C4B5FD] hover:opacity-90 transition-opacity"
+                          >
+                            Inspect
+                          </Link>
+                        </td>
                       </motion.tr>
                     );
                   })}
@@ -439,6 +539,9 @@ export default function RunsPage() {
       <StudioWorkflows
         liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)}
         betaVoiceConfigured={Boolean(health?.betaVoiceConfigured)}
+        activeTab={studioTab}
+        onTabChange={setStudioTab}
+        onSwitchToLive={() => void switchMode("live")}
         onRunCreated={() => {
           void listRuns(false).then((res) => {
             if (!res.isSampleData) setRuns(res.data);
@@ -446,19 +549,33 @@ export default function RunsPage() {
         }}
       />
 
-      <div id="ecosystem" className="pt-4 border-t border-[var(--border)] space-y-4">
-        <button
-          type="button"
-          onClick={() => setShowEcosystem((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-medium text-[var(--text)] hover:border-[#6750B9]/50 transition-colors"
-        >
-          <span>{showEcosystem ? "Hide" : "Show"} all 11 platform integrations</span>
-          <span aria-hidden="true">{showEcosystem ? "−" : "+"}</span>
-        </button>
+      <section
+        id="ecosystem"
+        className="scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <h3 className="font-display text-lg font-semibold text-[var(--text)]">
+              Sarvam platform integrations
+            </h3>
+            <p className="text-xs text-[var(--text-muted)]">
+              Inspect all 11 integrated products and run quick Translate, Language ID, or Document AI checks.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-expanded={showEcosystem}
+            onClick={() => setShowEcosystem((v) => !v)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg)] text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+          >
+            <span>{showEcosystem ? "Hide integrations" : "Show all 11 integrations"}</span>
+            <span aria-hidden="true">{showEcosystem ? "−" : "+"}</span>
+          </button>
+        </div>
         {showEcosystem ? (
           <EcosystemHub liveAvailable={dataMode === "live" && Boolean(health?.sarvamKeyConfigured)} />
         ) : null}
-      </div>
+      </section>
     </div>
   );
 }

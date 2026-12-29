@@ -21,11 +21,13 @@ export interface PillNavProps {
   logoAlt?: string;
   items: PillNavItem[];
   services?: NavServiceItem[];
+  servicesLabel?: string;
   activeHref: string;
   isDark?: boolean;
   onToggleDark?: () => void;
   ctaHref?: string;
   ctaLabel?: string;
+  onNavigate?: (href: string) => void;
 }
 
 export default function PillNav({
@@ -33,11 +35,13 @@ export default function PillNav({
   logoAlt = "ToneOps",
   items,
   services = [],
+  servicesLabel = "Tools",
   activeHref,
   isDark = true,
   onToggleDark,
-  ctaHref = "/runs/run-sample-001",
-  ctaLabel = "Diagnostics",
+  ctaHref = "/#run-launcher",
+  ctaLabel = "Test Your Agent",
+  onNavigate,
 }: PillNavProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -101,9 +105,10 @@ export default function PillNav({
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => onNavigate?.(item.href)}
               onMouseEnter={() => setHovered(item.href)}
-              className={`relative px-4 py-1.5 text-[13px] rounded-full transition-colors duration-150 whitespace-nowrap ${
-                active ? "text-white font-semibold" : "text-white/70 hover:text-white font-medium"
+              className={`relative px-3 lg:px-4 py-1.5 text-[13px] rounded-full transition-colors duration-150 whitespace-nowrap ${
+                active ? "text-white font-semibold" : "text-white/75 hover:text-white font-medium"
               }`}
             >
               {isHover && !active ? (
@@ -133,8 +138,8 @@ export default function PillNav({
               aria-haspopup="menu"
               onMouseEnter={() => setHovered("__services__")}
               onClick={() => setServicesOpen((v) => !v)}
-              className={`relative inline-flex items-center gap-1 px-4 py-1.5 text-[13px] font-medium rounded-full transition-colors duration-150 whitespace-nowrap ${
-                servicesOpen ? "text-white bg-white/[0.10]" : "text-white/70 hover:text-white"
+              className={`relative inline-flex items-center gap-1 px-3 lg:px-4 py-1.5 text-[13px] font-medium rounded-full transition-colors duration-150 whitespace-nowrap ${
+                servicesOpen ? "text-white bg-white/[0.10]" : "text-white/75 hover:text-white"
               }`}
             >
               {hovered === "__services__" && !servicesOpen ? (
@@ -144,7 +149,7 @@ export default function PillNav({
                   className="absolute inset-0 rounded-full bg-white/[0.08]"
                 />
               ) : null}
-              <span className="relative z-10">Services</span>
+              <span className="relative z-10">{servicesLabel}</span>
               <svg
                 className={`relative z-10 w-3.5 h-3.5 transition-transform duration-150 ${
                   servicesOpen ? "rotate-180" : ""
@@ -174,7 +179,10 @@ export default function PillNav({
                         key={svc.id}
                         href={svc.href}
                         role="menuitem"
-                        onClick={() => setServicesOpen(false)}
+                        onClick={() => {
+                          setServicesOpen(false);
+                          onNavigate?.(svc.href);
+                        }}
                         className="rounded-xl px-3 py-2.5 hover:bg-white/[0.07] transition-colors text-left"
                       >
                         <div className="text-[13px] font-semibold text-white">{svc.title}</div>
@@ -198,7 +206,7 @@ export default function PillNav({
             type="button"
             onClick={onToggleDark}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="w-9 h-9 rounded-full inline-flex items-center justify-center border border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors"
+            className="w-9 h-9 rounded-full inline-flex items-center justify-center border border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur text-[var(--text)] hover:bg-[var(--surface-subtle)] transition-colors"
           >
             {isDark ? (
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
@@ -214,7 +222,8 @@ export default function PillNav({
         ) : null}
         <Link
           href={ctaHref}
-          className="pixgro-cta inline-flex items-center justify-center px-5 py-2 text-[13px] font-semibold rounded-full text-white whitespace-nowrap"
+          onClick={() => onNavigate?.(ctaHref)}
+          className="pixgro-cta inline-flex items-center justify-center px-4 lg:px-5 py-2 text-[13px] font-semibold rounded-full text-white whitespace-nowrap"
         >
           {ctaLabel}
         </Link>

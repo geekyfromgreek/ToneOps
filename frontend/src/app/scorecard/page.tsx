@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useUiState } from "@/components/AppShell";
 import { StatePanel } from "@/components/StatePanel";
@@ -130,9 +131,23 @@ export default function ScorecardPage() {
             audio and credit spend per case.
           </p>
         </div>
-        <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
-          {isSampleData ? "Showcase Suite" : "Live Results"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="px-3 py-1 text-xs font-mono-tech rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
+            {isSampleData ? "Showcase Suite" : "Live Results"}
+          </span>
+          <Link
+            href="/runs/run-sample-001"
+            className="px-4 py-2 text-xs font-semibold rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)] transition-colors whitespace-nowrap"
+          >
+            Open Diagnostics
+          </Link>
+          <Link
+            href="/#run-launcher"
+            className="pixgro-cta px-4 py-2 text-xs font-semibold rounded-full text-white whitespace-nowrap"
+          >
+            Test Your Agent
+          </Link>
+        </div>
       </div>
 
       <StatePanel
@@ -146,7 +161,7 @@ export default function ScorecardPage() {
       >
         {scorecard ? (
           <div className="space-y-8">
-            <div className="border border-[var(--border)] bg-[var(--surface)] rounded-md px-4 py-2.5 text-xs text-[var(--text-muted)]">
+            <div className="border border-[var(--border)] bg-[var(--surface)] rounded-2xl px-4 py-3 text-xs text-[var(--text-muted)]">
               {scorecard.sampleNotice}
             </div>
 
@@ -297,13 +312,21 @@ export default function ScorecardPage() {
               </div>
             </div>
 
-            <div className="border border-[var(--fail)]/40 bg-[var(--fail-bg)] rounded-md p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+            <div className="border border-[var(--fail)]/40 bg-[var(--fail-bg)] rounded-2xl p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
               <div className="md:col-span-3 font-display text-base font-semibold text-[var(--fail)]">
                 Unsolved failure note
               </div>
-              <p className="md:col-span-9 text-sm text-[var(--text)] leading-relaxed">
+              <p className="md:col-span-6 text-sm text-[var(--text)] leading-relaxed">
                 {scorecard.honestFailureNote}
               </p>
+              <div className="md:col-span-3 md:text-right">
+                <Link
+                  href="/runs/run-sample-001"
+                  className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-full border border-[var(--fail)]/40 bg-[var(--surface)] text-[var(--fail)] hover:bg-[var(--fail-bg)] transition-colors whitespace-nowrap"
+                >
+                  Inspect failures
+                </Link>
+              </div>
             </div>
           </div>
         ) : null}
