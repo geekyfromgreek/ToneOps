@@ -27,7 +27,7 @@
 
 <p align="center">
   <sub>
-    <a href="#toneops-launch-demo-1080p--153">Demo Video</a> ·
+    <a href="#toneops-launch-demo-1080p--156">Demo Video</a> ·
     <a href="#prama-5l-our-original-5-layer-evaluation-protocol">PRAMA-5L</a> ·
     <a href="#root-cause-remediation-beyond-rewriting-input">Remediation</a> ·
     <a href="#real-adversarial-findings-24-recorded-clips">Findings</a> ·
@@ -39,16 +39,16 @@
 
 ---
 
-## ToneOps Launch Demo (1080p · 1:53)
+## ToneOps Launch Demo (1080p · 1:56)
 
 <p align="center">
   <a href="https://toneops.vercel.app/videos/toneops-launch-demo.mp4">
-    <img src="frontend/public/images/toneops-launch-demo-poster.jpg" alt="Watch ToneOps Launch Demo (1080p, 30 fps, 3 Sarvam voices)" width="88%" />
+    <img src="frontend/public/images/toneops-launch-demo-poster.jpg" alt="Watch ToneOps Launch Demo (1080p, 30 fps, real UI + 3 Sarvam voices)" width="88%" />
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://toneops.vercel.app/videos/toneops-launch-demo.mp4">Play ToneOps Launch Demo (1080p · 1:53 MP4)</a></strong>
+  <strong><a href="https://toneops.vercel.app/videos/toneops-launch-demo.mp4">Play ToneOps Launch Demo (1080p · 1:56 MP4)</a></strong>
   &nbsp;·&nbsp;
   <a href="https://github.com/geekyfromgreek/ToneOps/releases/download/v3.0/ToneOps-Launch-Demo.mp4">GitHub Release Mirror</a>
   <br />
