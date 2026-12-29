@@ -3,16 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/geekyfromgreek/ToneOps/releases/tag/v3.0"><img src="https://img.shields.io/badge/Release-v3.0-D97757?style=flat-square" alt="Release v3.0" /></a>
-  <a href="https://toneops.vercel.app"><img src="https://img.shields.io/badge/Web_App-toneops.vercel.app-6750B9?style=flat-square" alt="ToneOps Web App" /></a>
-  <a href="https://toneops.onrender.com/docs"><img src="https://img.shields.io/badge/OpenAPI-Reference-1F7A55?style=flat-square" alt="OpenAPI Reference" /></a>
-  <a href="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml"><img src="https://github.com/geekyfromgreek/ToneOps/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <img src="https://img.shields.io/badge/Tests-109_passed-1F7A55?style=flat-square" alt="109 tests passed" />
-  <img src="https://img.shields.io/badge/Audio_Corpus-24_real_clips-6750B9?style=flat-square" alt="24 real audio clips" />
-  <img src="https://img.shields.io/badge/TTS_Locales-11_codes-4B3B96?style=flat-square" alt="11 TTS locales" />
-</p>
-
-<p align="center">
   <img src="https://img.shields.io/badge/Next.js-App_Router-334155?style=flat-square&amp;labelColor=0F172A&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js App Router" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&amp;labelColor=0F172A&amp;logo=typescript&amp;logoColor=white" alt="TypeScript 5.7" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-0284C7?style=flat-square&amp;labelColor=0F172A&amp;logo=tailwindcss&amp;logoColor=white" alt="Tailwind CSS v4" />
